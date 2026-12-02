@@ -6,7 +6,7 @@ import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
-import wiki.ecohub.data.playerbase.forEachSavedProfile
+import wiki.ecohub.data.playerbase.forEachSavedPlayerOwned
 import wiki.ecohub.game.entity.player.PlayerUtils
 
 object CommandResetWins : EcoCratesSubcommand(
@@ -30,13 +30,12 @@ object CommandResetWins : EcoCratesSubcommand(
     private fun resetWinsForAll(sender: CommandSender) {
         sender.sendMessage(plugin.langYml.getMessage("resetting-wins").replace("%user%", "all"))
 
-        forEachSavedProfile(plugin) { uuid ->
-            resetWins(Bukkit.getOfflinePlayer(uuid))
-        }.thenRun {
-            plugin.scheduler.global().run {
-                sender.sendMessage(plugin.langYml.getMessage("reset-wins").replace("%user%", "all"))
-            }
-        }
+        forEachSavedPlayerOwned(
+            plugin,
+            "Failed to reset crate wins for every player",
+            then = { sender.sendMessage(plugin.langYml.getMessage("reset-wins").replace("%user%", "all")) },
+            action = ::resetWins
+        )
     }
 
     private fun resetWinsFor(sender: CommandSender, player: OfflinePlayer) {
