@@ -6,12 +6,12 @@ import com.willfp.ecocrates.commands.target.LegacySyntax
 import com.willfp.ecocrates.commands.target.ParsedTarget
 import com.willfp.ecocrates.commands.target.TargetCommands
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
 import wiki.ecohub.game.entity.player.PlayerUtils
+import wiki.ecohub.game.entity.runOwned
 
 /**
  * `/ecocrates give <player> <key|envoy|pouch> <id> [variant] [amount]`.
@@ -50,7 +50,7 @@ object CommandGive : EcoCratesSubcommand(
         val online = player.player
 
         if (online != null) {
-            online.runOwned { give(sender, args, player, target, resolved) }
+            online.runOwned(plugin) { give(sender, args, player, target, resolved) }
         } else {
             give(sender, args, player, target, resolved)
         }

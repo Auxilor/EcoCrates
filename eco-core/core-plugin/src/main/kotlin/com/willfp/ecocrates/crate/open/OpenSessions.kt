@@ -1,8 +1,8 @@
 package com.willfp.ecocrates.crate.open
 
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.entity.Player
+import wiki.ecohub.game.entity.runOwned
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -46,7 +46,7 @@ internal object OpenSessions {
      */
     fun finalizeAll(queueForLater: Boolean) {
         for (session in sessions.values.toList()) {
-            session.player.runOwned {
+            session.player.runOwned(plugin) {
                 runCatching { session.finishAll(queueForLater) }
                     .onFailure { plugin.logger.warning("Error while force-finishing a crate open: $it") }
             }

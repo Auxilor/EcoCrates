@@ -1,9 +1,9 @@
 package com.willfp.ecocrates.crate.placed
 
-import com.willfp.ecocrates.isInLoadedChunk
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import wiki.ecohub.core.scheduler.EcoTask
+import wiki.ecohub.game.world.isInLoadedChunk
+import wiki.ecohub.game.world.runOwned
 
 /**
  * Ticks every placed crate. The timers only fire the tick: each crate's own work runs on
@@ -29,7 +29,7 @@ object CrateDisplay {
         loadedCrates = PlacedCrates.values().filter { it.location.isInLoadedChunk }
 
         for (crate in loadedCrates) {
-            crate.location.runOwned {
+            crate.location.runOwned(plugin) {
                 if (crate.location.isInLoadedChunk) {
                     crate.tick(tick)
                 }
@@ -43,7 +43,7 @@ object CrateDisplay {
         val tick = tick
 
         for (crate in loadedCrates) {
-            crate.location.runOwned { crate.tickAsync(tick) }
+            crate.location.runOwned(plugin) { crate.tickAsync(tick) }
         }
     }
 }

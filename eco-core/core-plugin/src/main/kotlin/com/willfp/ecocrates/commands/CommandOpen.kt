@@ -3,11 +3,11 @@ package com.willfp.ecocrates.commands
 import com.willfp.ecocrates.crate.Crates
 import com.willfp.ecocrates.crate.OpenMethod
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.util.StringUtil
+import wiki.ecohub.game.entity.runOwned
 
 object CommandOpen : EcoCratesSubcommand(
     "open",
@@ -50,7 +50,7 @@ object CommandOpen : EcoCratesSubcommand(
             )
         }
 
-        target.runOwned { crate.openWithMethod(target, OpenMethod.VIRTUAL_KEY) }
+        target.runOwned(plugin) { crate.openWithMethod(target, OpenMethod.VIRTUAL_KEY) }
     }
 
     override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {

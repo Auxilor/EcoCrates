@@ -6,14 +6,14 @@ import com.willfp.ecocrates.envoy.compass.EnvoyCompasses
 import com.willfp.ecocrates.envoy.spawn.EnvoyPoints
 import com.willfp.ecocrates.envoy.spawn.SpawnLocationMode
 import com.willfp.ecocrates.envoy.spawn.SpawnLocator
-import com.willfp.ecocrates.isInLoadedChunk
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runGlobal
-import com.willfp.ecocrates.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import wiki.ecohub.core.platform.runGlobal
 import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.game.entity.player.PlayerUtils
+import wiki.ecohub.game.world.isInLoadedChunk
+import wiki.ecohub.game.world.runOwned
 import java.time.LocalTime
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -90,7 +90,7 @@ object EnvoySessions {
             return false
         }
 
-        runGlobal {
+        Bukkit.getServer().runGlobal(plugin) {
             val session = EnvoySession(category, category.duration)
             val planned = mutableListOf<Pair<EnvoyRarity, Location>>()
 
@@ -177,7 +177,7 @@ object EnvoySessions {
      * Runs on the global region, as it tears down state across every region.
      */
     fun end() {
-        runGlobal { endNow() }
+        Bukkit.getServer().runGlobal(plugin) { endNow() }
     }
 
     private fun endNow() {
@@ -233,7 +233,7 @@ object EnvoySessions {
                 continue
             }
 
-            spawn.blockLocation.runOwned { spawn.tick(tick) }
+            spawn.blockLocation.runOwned(plugin) { spawn.tick(tick) }
         }
 
         session.ticksRemaining--
@@ -259,7 +259,7 @@ object EnvoySessions {
         }
 
         for (spawn in session.spawns) {
-            spawn.blockLocation.runOwned { spawn.place(withFireworks = false) }
+            spawn.blockLocation.runOwned(plugin) { spawn.place(withFireworks = false) }
         }
 
         active = session

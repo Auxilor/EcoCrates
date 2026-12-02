@@ -4,7 +4,6 @@ import com.willfp.ecocrates.crate.OpenMethod
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.RewardSource
-import com.willfp.ecocrates.teleportCompat
 import com.willfp.ecocrates.util.RollItems
 import com.willfp.ecocrates.util.lerp
 import org.bukkit.Location
@@ -12,9 +11,10 @@ import org.bukkit.Sound
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
+import wiki.ecohub.game.entity.teleportRegionAware
 import wiki.ecohub.math.NumberUtils
-import kotlin.math.PI
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.math.PI
 
 /**
  * Items spiral inwards and upwards around the crate, and the funnel throws out a
@@ -109,7 +109,7 @@ class RollVortex private constructor(
             )
 
             item.velocity = Vector(0, 0, 0)
-            item.teleportCompat(target.toLocation(item.world))
+            item.teleportRegionAware(target.toLocation(item.world))
         }
 
         if (tick > 0 && tick % ejectInterval == 0 && orbiting.size > winners.size) {

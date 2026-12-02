@@ -5,7 +5,6 @@ import com.willfp.ecocrates.envoy.EnvoyFireworks
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.RewardSource
-import com.willfp.ecocrates.teleportCompat
 import com.willfp.ecocrates.util.RollItems
 import com.willfp.ecocrates.util.lerp
 import org.bukkit.Color
@@ -15,6 +14,7 @@ import org.bukkit.Sound
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
+import wiki.ecohub.game.entity.teleportRegionAware
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -78,7 +78,7 @@ class RollStrike private constructor(
         @Suppress("DEPRECATION")
         fun rise(tick: Int) {
             item.velocity = Vector(0, 0, 0)
-            item.teleportCompat(
+            item.teleportRegionAware(
                 start.clone().add(
                     Vector(0.0, lerp(start = 0.0, end = height, fraction = tick.toDouble() / riseTime), 0.0)
                 )

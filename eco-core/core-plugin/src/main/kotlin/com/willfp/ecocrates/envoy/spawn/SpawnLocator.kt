@@ -2,7 +2,7 @@ package com.willfp.ecocrates.envoy.spawn
 
 import com.willfp.ecocrates.plugin
 import org.bukkit.Location
-import wiki.ecohub.core.Eco
+import wiki.ecohub.game.world.isReachable
 
 object SpawnLocator {
     /**
@@ -39,7 +39,7 @@ object SpawnLocator {
                     (candidate.blockZ + z).toDouble()
                 )
 
-                if (!Eco.get().isOwnedByCurrentRegion(test)) {
+                if (!test.isReachable()) {
                     continue
                 }
 

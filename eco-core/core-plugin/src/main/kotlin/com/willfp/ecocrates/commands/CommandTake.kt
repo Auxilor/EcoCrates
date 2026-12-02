@@ -4,11 +4,11 @@ import com.willfp.ecocrates.commands.target.GiveTargets
 import com.willfp.ecocrates.commands.target.LegacySyntax
 import com.willfp.ecocrates.commands.target.TargetCommands
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
 import wiki.ecohub.game.entity.player.PlayerUtils
+import wiki.ecohub.game.entity.runOwned
 
 /**
  * `/ecocrates take <player> <type> <id> [variant] [amount]`. All-or-nothing:
@@ -35,7 +35,7 @@ object CommandTake : EcoCratesSubcommand(
         val parsed = TargetCommands.parse(sender, args.drop(1), GiveTargets.giveTypes, LegacySyntax.GIVE) ?: return
         val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return
 
-        player.runOwned {
+        player.runOwned(plugin) {
             val taken = target.take(player, resolved.id, resolved.variant, resolved.amount)
 
             sender.sendMessage(

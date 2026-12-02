@@ -2,8 +2,8 @@ package com.willfp.ecocrates.crate
 
 import com.willfp.ecocrates.crate.open.OpenSessions
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.entity.Player
+import wiki.ecohub.game.entity.runOwned
 import java.util.Collections
 import java.util.UUID
 
@@ -39,7 +39,7 @@ object ActiveRolls {
         for (uuid in snapshot) {
             val roll = active.remove(uuid) ?: continue
 
-            roll.player.runOwned {
+            roll.player.runOwned(plugin) {
                 try {
                     roll.finalize(queueForLater)
                 } catch (e: Exception) {

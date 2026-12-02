@@ -2,8 +2,6 @@ package com.willfp.ecocrates.crate.placed
 
 import com.willfp.ecocrates.crate.Crate
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
-import com.willfp.ecocrates.teleportCompat
 import com.willfp.ecocrates.util.CrateDisplayItems
 import com.willfp.ecocrates.util.RollItems
 import org.bukkit.Bukkit
@@ -11,6 +9,8 @@ import org.bukkit.Location
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
+import wiki.ecohub.game.entity.runOwned
+import wiki.ecohub.game.entity.teleportRegionAware
 import wiki.ecohub.provider.hologram.Hologram
 import wiki.ecohub.provider.hologram.HologramManager
 import java.util.UUID
@@ -59,7 +59,7 @@ class PlacedCrate(
         removed = true
         hologram?.remove()
         hologram = null
-        item?.let { it.runOwned { it.remove() } }
+        item?.let { it.runOwned(plugin) { it.remove() } }
         item = null
         hiddenFrom.clear()
     }
@@ -94,7 +94,7 @@ class PlacedCrate(
 
         for (uuid in hiddenFrom) {
             val player = Bukkit.getPlayer(uuid) ?: continue
-            player.runOwned { player.hideEntity(plugin, item) }
+            player.runOwned(plugin) { player.hideEntity(plugin, item) }
         }
     }
 
@@ -173,7 +173,7 @@ class PlacedCrate(
             item?.itemStack = reward.getDisplay()
             item?.customName = crate.randomRewardName.replace("%reward%", reward.displayName)
             item?.isCustomNameVisible = true
-            item?.teleportCompat(location.clone().add(0.0, crate.randomRewardHeight, 0.0))
+            item?.teleportRegionAware(location.clone().add(0.0, crate.randomRewardHeight, 0.0))
 
             if (isNewItem) {
                 hideNewItemFromHiddenPlayers()

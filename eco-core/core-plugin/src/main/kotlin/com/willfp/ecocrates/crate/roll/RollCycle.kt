@@ -5,13 +5,13 @@ import com.willfp.ecocrates.crate.placed.PlacedCrate
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.RewardSource
-import com.willfp.ecocrates.teleportCompat
 import com.willfp.ecocrates.util.RollItems
 import org.bukkit.Location
 import org.bukkit.Sound
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
+import wiki.ecohub.game.entity.teleportRegionAware
 import java.util.concurrent.CopyOnWriteArrayList
 
 class RollCycle private constructor(
@@ -61,7 +61,7 @@ class RollCycle private constructor(
 
         fun hover() {
             item.velocity = Vector(0.0, 0.0, 0.0)
-            item.teleportCompat(hoverLocation)
+            item.teleportRegionAware(hoverLocation)
         }
 
         @Suppress("DEPRECATION")

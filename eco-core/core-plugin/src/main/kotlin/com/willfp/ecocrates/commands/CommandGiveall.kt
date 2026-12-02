@@ -4,9 +4,9 @@ import com.willfp.ecocrates.commands.target.GiveTargets
 import com.willfp.ecocrates.commands.target.LegacySyntax
 import com.willfp.ecocrates.commands.target.TargetCommands
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
+import wiki.ecohub.game.entity.runOwned
 
 /** `/ecocrates giveall <type> <id> [variant] [amount]` - gives to every online player. */
 object CommandGiveall : EcoCratesSubcommand(
@@ -19,7 +19,7 @@ object CommandGiveall : EcoCratesSubcommand(
         val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return
 
         for (player in Bukkit.getOnlinePlayers()) {
-            player.runOwned { target.give(player, resolved.id, resolved.variant, resolved.amount) }
+            player.runOwned(plugin) { target.give(player, resolved.id, resolved.variant, resolved.amount) }
         }
 
         sender.sendMessage(

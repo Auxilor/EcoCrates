@@ -2,13 +2,14 @@ package com.willfp.ecocrates.envoy.session
 
 import com.willfp.ecocrates.envoy.EnvoyCategory
 import com.willfp.ecocrates.envoy.EnvoyRarity
-import com.willfp.ecocrates.runOwned
-import com.willfp.ecocrates.teleportCompat
+import com.willfp.ecocrates.plugin
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.entity.BlockDisplay
 import org.bukkit.entity.Item
 import org.bukkit.util.Vector
+import wiki.ecohub.game.entity.teleportRegionAware
+import wiki.ecohub.game.world.runOwned
 import wiki.ecohub.provider.hologram.Hologram
 import wiki.ecohub.provider.hologram.HologramManager
 import java.util.UUID
@@ -110,7 +111,7 @@ class SpawnedEnvoy(
         fallOffset -= fall.speed
 
         if (fallOffset > 0) {
-            display.teleportCompat(blockLocation.clone().add(0.0, fallOffset, 0.0))
+            display.teleportRegionAware(blockLocation.clone().add(0.0, fallOffset, 0.0))
             return true
         }
 
@@ -124,7 +125,7 @@ class SpawnedEnvoy(
      * Runs on the region owning the block, which also serialises it with [tick].
      */
     fun despawn() {
-        blockLocation.runOwned {
+        blockLocation.runOwned(plugin) {
             if (despawned) {
                 return@runOwned
             }
@@ -184,7 +185,7 @@ class SpawnedEnvoy(
             itemStack = reward.getDisplay()
             customName = rarity.itemDisplayName.replace("%reward%", reward.displayName)
             isCustomNameVisible = true
-            teleportCompat(displayLocation)
+            teleportRegionAware(displayLocation)
         }
     }
 

@@ -4,7 +4,6 @@ import com.willfp.ecocrates.crate.OpenMethod
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.RewardSource
-import com.willfp.ecocrates.teleportCompat
 import com.willfp.ecocrates.util.RollItems
 import com.willfp.ecocrates.util.lerp
 import org.bukkit.Location
@@ -12,9 +11,10 @@ import org.bukkit.Sound
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
+import wiki.ecohub.game.entity.teleportRegionAware
 import wiki.ecohub.math.NumberUtils
-import kotlin.math.PI
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.math.PI
 
 /**
  * Items orbit the crate, then collapse. Everything that isn't a winner falls inwards
@@ -192,7 +192,7 @@ class RollOrbitCollapse private constructor(
         val arrived = winner.location.toVector().distance(target) <= 0.3
 
         if (arrived) {
-            winner.teleportCompat(target.toLocation(winner.world))
+            winner.teleportRegionAware(target.toLocation(winner.world))
             winner.velocity = Vector(0, 0, 0)
         } else {
             winner.velocity = target.clone()

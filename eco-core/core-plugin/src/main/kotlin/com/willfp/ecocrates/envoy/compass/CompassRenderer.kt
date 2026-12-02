@@ -4,9 +4,10 @@ import com.willfp.ecocrates.envoy.EnvoyCompass
 import com.willfp.ecocrates.envoy.Envoys
 import com.willfp.ecocrates.envoy.session.EnvoySessions
 import com.willfp.ecocrates.envoy.session.SpawnedEnvoy
-import com.willfp.ecocrates.runOwned
+import com.willfp.ecocrates.plugin
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.ui.display.Waypoints
 
 /** Draws/updates the waypoints an active [ActiveCompass] shows on a player's locator bar. */
@@ -40,7 +41,7 @@ object CompassRenderer {
                 continue
             }
 
-            player.runOwned { refreshFor(player, compass) }
+            player.runOwned(plugin) { refreshFor(player, compass) }
         }
     }
 

@@ -4,7 +4,6 @@ import com.willfp.ecocrates.crate.OpenMethod
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.RewardSource
-import com.willfp.ecocrates.teleportCompat
 import com.willfp.ecocrates.util.RollItems
 import org.bukkit.Location
 import org.bukkit.Sound
@@ -14,6 +13,7 @@ import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
 import wiki.ecohub.game.entity.Entities
+import wiki.ecohub.game.entity.teleportRegionAware
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -138,7 +138,7 @@ class RollDelivery private constructor(
         val next = courier.location.clone().add(delta.clone().normalize().multiply(speed))
         next.direction = delta
 
-        courier.teleportCompat(next)
+        courier.teleportRegionAware(next)
 
         if (tick % 8 == 0) {
             player.playSound(player.location, Sound.ENTITY_ALLAY_AMBIENT_WITH_ITEM, 0.6f, 1.0f)

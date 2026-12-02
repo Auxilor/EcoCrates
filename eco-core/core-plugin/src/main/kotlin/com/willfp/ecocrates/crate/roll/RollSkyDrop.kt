@@ -4,13 +4,13 @@ import com.willfp.ecocrates.crate.OpenMethod
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.RewardSource
-import com.willfp.ecocrates.teleportCompat
 import com.willfp.ecocrates.util.RollItems
 import org.bukkit.Location
 import org.bukkit.Sound
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
+import wiki.ecohub.game.entity.teleportRegionAware
 import wiki.ecohub.math.NumberUtils
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
@@ -122,7 +122,7 @@ class RollSkyDrop private constructor(
 
         private fun rise(item: Item) {
             if (item.location.toVector().distance(apex) <= APEX_DISTANCE) {
-                item.teleportCompat(apex.toLocation(item.world))
+                item.teleportRegionAware(apex.toLocation(item.world))
                 item.velocity = Vector(0, 0, 0)
                 state.set(SkyDropState.PAUSE)
             } else {
@@ -141,7 +141,7 @@ class RollSkyDrop private constructor(
 
         private fun drop(item: Item) {
             if (item.location.toVector().distance(landingPoint) <= LANDING_DISTANCE) {
-                item.teleportCompat(landingPoint.toLocation(item.world))
+                item.teleportRegionAware(landingPoint.toLocation(item.world))
                 item.velocity = Vector(0, 0, 0)
 
                 if (timeSpentSettling.incrementAndGet() > settleTime) {

@@ -2,13 +2,13 @@ package com.willfp.ecocrates.envoy
 
 import com.willfp.ecocrates.envoy.session.EnvoySessions
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlot
+import wiki.ecohub.game.entity.runOwned
 
 /** Handles right-clicking an envoy flare item to manually start that flare's envoy category. */
 object FlareListener : Listener {
@@ -60,7 +60,7 @@ object FlareListener : Listener {
         }
 
         EnvoySessions.start(category) { started ->
-            player.runOwned { onStarted(player, category, flare, started) }
+            player.runOwned(plugin) { onStarted(player, category, flare, started) }
         }
     }
 

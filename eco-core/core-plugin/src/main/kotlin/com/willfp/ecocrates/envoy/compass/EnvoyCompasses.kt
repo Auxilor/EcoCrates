@@ -2,10 +2,10 @@ package com.willfp.ecocrates.envoy.compass
 
 import com.willfp.ecocrates.envoy.EnvoyCategory
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import wiki.ecohub.game.entity.getAttribute
+import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.ui.display.Waypoints
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -54,7 +54,7 @@ object EnvoyCompasses {
     fun deactivate(player: Player) {
         val compass = active.remove(player.uniqueId) ?: return
 
-        player.runOwned { restore(player, compass) }
+        player.runOwned(plugin) { restore(player, compass) }
     }
 
     private fun restore(player: Player, compass: ActiveCompass) {
