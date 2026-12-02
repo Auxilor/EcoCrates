@@ -91,7 +91,7 @@ allprojects {
     apply(plugin = "wiki.ecohub.eco-modules")
 
     configure<EcoModulesExtension> {
-        use("menus", "recipe", "effects-system")
+        use("menus", "recipe", "effects-system", "leaderboards")
     }
 
     repositories {

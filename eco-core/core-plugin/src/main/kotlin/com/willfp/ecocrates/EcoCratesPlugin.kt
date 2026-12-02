@@ -54,8 +54,8 @@ import org.bukkit.event.Listener
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.data.playerbase.leaderboard.Leaderboards
-import wiki.ecohub.data.playerbase.leaderboard.registerCategoryTopPlaceholders
+import wiki.ecohub.modules.leaderboards.Leaderboards
+import wiki.ecohub.modules.leaderboards.registerCategoryTopPlaceholders
 import wiki.ecohub.provider.ExternalProviderLoader
 import wiki.ecohub.provider.metrics.EcoMetricsChart
 import wiki.ecohub.rules.condition.Conditions

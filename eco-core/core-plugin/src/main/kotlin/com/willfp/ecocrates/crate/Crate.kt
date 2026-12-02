@@ -42,9 +42,9 @@ import wiki.ecohub.core.registry.KRegistrable
 import wiki.ecohub.core.stdlib.NamedValue
 import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.data.PersistentDataKeyType
-import wiki.ecohub.data.playerbase.leaderboard.Leaderboard
-import wiki.ecohub.data.playerbase.leaderboard.Leaderboards
-import wiki.ecohub.data.playerbase.leaderboard.registerStandardPlaceholders
+import wiki.ecohub.modules.leaderboards.Leaderboard
+import wiki.ecohub.modules.leaderboards.Leaderboards
+import wiki.ecohub.modules.leaderboards.registerStandardPlaceholders
 import wiki.ecohub.data.profile.ServerProfile
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.game.entity.player.profile
