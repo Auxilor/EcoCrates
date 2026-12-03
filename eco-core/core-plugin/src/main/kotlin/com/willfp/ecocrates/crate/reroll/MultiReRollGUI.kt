@@ -5,9 +5,9 @@ import com.willfp.ecocrates.crate.open.OpenSession
 import com.willfp.ecocrates.plugin
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.price.ConfiguredPrice
-import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.modules.menus.SlotLocation
+import wiki.ecohub.modules.menus.getConfigItem
 import wiki.ecohub.modules.menus.getSlotLocations
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.MenuBuilder
@@ -48,9 +48,9 @@ internal object MultiReRollGUI {
 
             for (location in plugin.configYml.getSlotLocations("reroll.multi.accept")) {
                 setSlot(
-                    location.row,
-                    location.column,
-                    slot(Items.lookup(plugin.configYml.getString("reroll.multi.accept.item")).getItem()) {
+                    row = location.row,
+                    column = location.column,
+                    slot = slot(plugin.configYml.getSubsection("reroll.multi.accept").getConfigItem()) {
                         onLeftClick { _, _, _ ->
                             if (isHandled.compareAndSet(false, true)) {
                                 player.setMetadata(metaKey, plugin.metadataValueFactory.create(true))
@@ -89,9 +89,9 @@ internal object MultiReRollGUI {
                 .takeIf { session.sessionSource.canReroll(session.player, pick) }
 
             setSlot(
-                location.row,
-                location.column,
-                slot(rewardItem(session, pick, price)) {
+                row = location.row,
+                column = location.column,
+                slot = slot(rewardItem(session, pick, price)) {
                     onLeftClick { _, _, _ ->
                         if (price != null && isHandled.compareAndSet(false, true)) {
                             reroll(session, picks, pick, price)

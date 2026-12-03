@@ -93,7 +93,8 @@ reroll:
       row: 4
       column: 5
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
-      item: 'lime_stained_glass_pane name:"&aAccept all"'
+      item: lime_stained_glass_pane
+      name: "&aAccept all"
     # Lines added to the lore of each reward that can be rerolled. %price% shows the cost of its next reroll.
     reroll-lore:
       - ""
@@ -162,14 +163,16 @@ keygui:
     volume: 1.0
 
   forwards-arrow: # The arrow for switching to the next page.
-    item: arrow name:"&fNext Page" # Shown when there is a next page
+    item: arrow # Shown when there is a next page
+    name: "&fNext Page"
     item-inactive: gray_dye name:"&7Next Page" # Shown on the last page. Remove to hide the button instead.
     row: 2
     column: 9
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   backwards-arrow: # The arrow for switching to the previous page.
-    item: arrow name:"&fPrevious Page" # Shown when there is a previous page
+    item: arrow # Shown when there is a previous page
+    name: "&fPrevious Page"
     item-inactive: gray_dye name:"&7Previous Page" # Shown on the first page. Remove to hide the button instead.
     row: 2
     column: 1
@@ -276,13 +279,15 @@ rolls:
       pitch: 1.0
       volume: 1.0
     forwards-arrow:
-      item: arrow name:"&fNext Page"
+      item: arrow
+      name: "&fNext Page"
       item-inactive: gray_dye name:"&7Next Page"
       row: 5
       column: 6
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
     backwards-arrow:
-      item: arrow name:"&fPrevious Page"
+      item: arrow
+      name: "&fPrevious Page"
       item-inactive: gray_dye name:"&7Previous Page"
       row: 5
       column: 4

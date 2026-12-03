@@ -134,7 +134,7 @@ configs:
       multi:
         title: "Accetti le ricompense?"
         accept:
-          item: "lime_stained_glass_pane name:\"&aAccetta tutto\""
+          name: "&aAccetta tutto"
         reroll-lore:
           - ""
           - "&fClicca per ritirare questa ricompensa"
@@ -150,10 +150,10 @@ configs:
     keygui:
       title: "Le tue chiavi (%page%/%max_page%)"
       forwards-arrow:
-        item: "arrow name:\"&fPagina successiva\""
+        name: "&fPagina successiva"
         item-inactive: "gray_dye name:\"&7Pagina successiva\""
       backwards-arrow:
-        item: "arrow name:\"&fPagina precedente\""
+        name: "&fPagina precedente"
         item-inactive: "gray_dye name:\"&7Pagina precedente\""
     rolls:
       elimination:
@@ -164,10 +164,10 @@ configs:
       choose:
         title: "Scegli la tua ricompensa! (%page%/%max_page%)"
         forwards-arrow:
-          item: "arrow name:\"&fPagina successiva\""
+          name: "&fPagina successiva"
           item-inactive: "gray_dye name:\"&7Pagina successiva\""
         backwards-arrow:
-          item: "arrow name:\"&fPagina precedente\""
+          name: "&fPagina precedente"
           item-inactive: "gray_dye name:\"&7Pagina precedente\""
       match:
         title: "Trova una coppia!"

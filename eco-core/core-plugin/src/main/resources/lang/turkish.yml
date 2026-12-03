@@ -134,7 +134,7 @@ configs:
       multi:
         title: "Ödüllerini kabul ediyor musun?"
         accept:
-          item: "lime_stained_glass_pane name:\"&aHepsini kabul et\""
+          name: "&aHepsini kabul et"
         reroll-lore:
           - ""
           - "&fBu ödülü yeniden çekmek için tıkla"
@@ -150,10 +150,10 @@ configs:
     keygui:
       title: "Anahtarların (%page%/%max_page%)"
       forwards-arrow:
-        item: "arrow name:\"&fSonraki Sayfa\""
+        name: "&fSonraki Sayfa"
         item-inactive: "gray_dye name:\"&7Sonraki Sayfa\""
       backwards-arrow:
-        item: "arrow name:\"&fÖnceki Sayfa\""
+        name: "&fÖnceki Sayfa"
         item-inactive: "gray_dye name:\"&7Önceki Sayfa\""
     rolls:
       elimination:
@@ -164,10 +164,10 @@ configs:
       choose:
         title: "Ödülünü seç! (%page%/%max_page%)"
         forwards-arrow:
-          item: "arrow name:\"&fSonraki Sayfa\""
+          name: "&fSonraki Sayfa"
           item-inactive: "gray_dye name:\"&7Sonraki Sayfa\""
         backwards-arrow:
-          item: "arrow name:\"&fÖnceki Sayfa\""
+          name: "&fÖnceki Sayfa"
           item-inactive: "gray_dye name:\"&7Önceki Sayfa\""
       match:
         title: "Bir çift bul!"

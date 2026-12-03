@@ -134,7 +134,7 @@ configs:
       multi:
         title: "¿Aceptar tus recompensas?"
         accept:
-          item: "lime_stained_glass_pane name:\"&aAceptar todo\""
+          name: "&aAceptar todo"
         reroll-lore:
           - ""
           - "&fHaz clic para volver a tirar esta recompensa"
@@ -150,10 +150,10 @@ configs:
     keygui:
       title: "Tus llaves (%page%/%max_page%)"
       forwards-arrow:
-        item: "arrow name:\"&fPágina siguiente\""
+        name: "&fPágina siguiente"
         item-inactive: "gray_dye name:\"&7Página siguiente\""
       backwards-arrow:
-        item: "arrow name:\"&fPágina anterior\""
+        name: "&fPágina anterior"
         item-inactive: "gray_dye name:\"&7Página anterior\""
     rolls:
       elimination:
@@ -164,10 +164,10 @@ configs:
       choose:
         title: "¡Elige tu recompensa! (%page%/%max_page%)"
         forwards-arrow:
-          item: "arrow name:\"&fPágina siguiente\""
+          name: "&fPágina siguiente"
           item-inactive: "gray_dye name:\"&7Página siguiente\""
         backwards-arrow:
-          item: "arrow name:\"&fPágina anterior\""
+          name: "&fPágina anterior"
           item-inactive: "gray_dye name:\"&7Página anterior\""
       match:
         title: "¡Encuentra una pareja!"

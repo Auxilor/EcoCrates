@@ -134,7 +134,7 @@ configs:
       multi:
         title: "Accepter tes récompenses ?"
         accept:
-          item: "lime_stained_glass_pane name:\"&aTout accepter\""
+          name: "&aTout accepter"
         reroll-lore:
           - ""
           - "&fClique pour relancer cette récompense"
@@ -150,10 +150,10 @@ configs:
     keygui:
       title: "Tes clés (%page%/%max_page%)"
       forwards-arrow:
-        item: "arrow name:\"&fPage suivante\""
+        name: "&fPage suivante"
         item-inactive: "gray_dye name:\"&7Page suivante\""
       backwards-arrow:
-        item: "arrow name:\"&fPage précédente\""
+        name: "&fPage précédente"
         item-inactive: "gray_dye name:\"&7Page précédente\""
     rolls:
       elimination:
@@ -164,10 +164,10 @@ configs:
       choose:
         title: "Choisis ta récompense ! (%page%/%max_page%)"
         forwards-arrow:
-          item: "arrow name:\"&fPage suivante\""
+          name: "&fPage suivante"
           item-inactive: "gray_dye name:\"&7Page suivante\""
         backwards-arrow:
-          item: "arrow name:\"&fPage précédente\""
+          name: "&fPage précédente"
           item-inactive: "gray_dye name:\"&7Page précédente\""
       match:
         title: "Trouve une paire !"

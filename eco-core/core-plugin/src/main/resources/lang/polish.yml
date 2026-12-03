@@ -134,7 +134,7 @@ configs:
       multi:
         title: "Przyjąć nagrody?"
         accept:
-          item: "lime_stained_glass_pane name:\"&aPrzyjmij wszystkie\""
+          name: "&aPrzyjmij wszystkie"
         reroll-lore:
           - ""
           - "&fKliknij, aby wylosować tę nagrodę ponownie"
@@ -150,10 +150,10 @@ configs:
     keygui:
       title: "Twoje klucze (%page%/%max_page%)"
       forwards-arrow:
-        item: "arrow name:\"&fNastępna strona\""
+        name: "&fNastępna strona"
         item-inactive: "gray_dye name:\"&7Następna strona\""
       backwards-arrow:
-        item: "arrow name:\"&fPoprzednia strona\""
+        name: "&fPoprzednia strona"
         item-inactive: "gray_dye name:\"&7Poprzednia strona\""
     rolls:
       elimination:
@@ -164,10 +164,10 @@ configs:
       choose:
         title: "Wybierz nagrodę! (%page%/%max_page%)"
         forwards-arrow:
-          item: "arrow name:\"&fNastępna strona\""
+          name: "&fNastępna strona"
           item-inactive: "gray_dye name:\"&7Następna strona\""
         backwards-arrow:
-          item: "arrow name:\"&fPoprzednia strona\""
+          name: "&fPoprzednia strona"
           item-inactive: "gray_dye name:\"&7Poprzednia strona\""
       match:
         title: "Znajdź parę!"

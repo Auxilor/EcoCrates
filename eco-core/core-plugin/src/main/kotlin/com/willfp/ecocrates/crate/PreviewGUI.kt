@@ -10,7 +10,6 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.Config
 import wiki.ecohub.game.item.FastItemStack
 import wiki.ecohub.game.sound.PlayableSound
-import wiki.ecohub.modules.menus.addCustomSlots
 import wiki.ecohub.modules.menus.addPage
 import wiki.ecohub.modules.menus.addPageChanger
 import wiki.ecohub.modules.menus.component.GUIComponent

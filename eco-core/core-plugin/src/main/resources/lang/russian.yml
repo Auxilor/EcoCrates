@@ -134,7 +134,7 @@ configs:
       multi:
         title: "Принять награды?"
         accept:
-          item: "lime_stained_glass_pane name:\"&aПринять всё\""
+          name: "&aПринять всё"
         reroll-lore:
           - ""
           - "&fНажми, чтобы перебросить эту награду"
@@ -150,10 +150,10 @@ configs:
     keygui:
       title: "Твои ключи (%page%/%max_page%)"
       forwards-arrow:
-        item: "arrow name:\"&fСледующая страница\""
+        name: "&fСледующая страница"
         item-inactive: "gray_dye name:\"&7Следующая страница\""
       backwards-arrow:
-        item: "arrow name:\"&fПредыдущая страница\""
+        name: "&fПредыдущая страница"
         item-inactive: "gray_dye name:\"&7Предыдущая страница\""
     rolls:
       elimination:
@@ -164,10 +164,10 @@ configs:
       choose:
         title: "Выбери награду! (%page%/%max_page%)"
         forwards-arrow:
-          item: "arrow name:\"&fСледующая страница\""
+          name: "&fСледующая страница"
           item-inactive: "gray_dye name:\"&7Следующая страница\""
         backwards-arrow:
-          item: "arrow name:\"&fПредыдущая страница\""
+          name: "&fПредыдущая страница"
           item-inactive: "gray_dye name:\"&7Предыдущая страница\""
       match:
         title: "Найди пару!"

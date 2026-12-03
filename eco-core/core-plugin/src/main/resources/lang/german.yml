@@ -134,7 +134,7 @@ configs:
       multi:
         title: "Belohnungen annehmen?"
         accept:
-          item: "lime_stained_glass_pane name:\"&aAlle annehmen\""
+          name: "&aAlle annehmen"
         reroll-lore:
           - ""
           - "&fKlicke, um diese Belohnung neu zu würfeln"
@@ -150,10 +150,10 @@ configs:
     keygui:
       title: "Deine Schlüssel (%page%/%max_page%)"
       forwards-arrow:
-        item: "arrow name:\"&fNächste Seite\""
+        name: "&fNächste Seite"
         item-inactive: "gray_dye name:\"&7Nächste Seite\""
       backwards-arrow:
-        item: "arrow name:\"&fVorherige Seite\""
+        name: "&fVorherige Seite"
         item-inactive: "gray_dye name:\"&7Vorherige Seite\""
     rolls:
       elimination:
@@ -164,10 +164,10 @@ configs:
       choose:
         title: "Wähle deine Belohnung! (%page%/%max_page%)"
         forwards-arrow:
-          item: "arrow name:\"&fNächste Seite\""
+          name: "&fNächste Seite"
           item-inactive: "gray_dye name:\"&7Nächste Seite\""
         backwards-arrow:
-          item: "arrow name:\"&fVorherige Seite\""
+          name: "&fVorherige Seite"
           item-inactive: "gray_dye name:\"&7Vorherige Seite\""
       match:
         title: "Finde ein Paar!"

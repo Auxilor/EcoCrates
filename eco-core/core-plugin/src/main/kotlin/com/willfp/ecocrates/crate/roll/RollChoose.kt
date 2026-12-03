@@ -118,7 +118,9 @@ class RollChoose private constructor(
                     pattern.forEachIndexed { rowIndex, line ->
                         line.forEachIndexed { colIndex, character ->
                             if (character.equals('i', ignoreCase = true)) {
-                                optionSlot(rewardIndex)?.let { setSlot(rowIndex + 1, colIndex + 1, it) }
+                                optionSlot(rewardIndex)?.let {
+                                    setSlot(row = rowIndex + 1, column = colIndex + 1, slot = it)
+                                }
 
                                 rewardIndex++
                             }

@@ -99,8 +99,7 @@ class EnvoyFlare(
 private val flareKey = plugin.namespacedKeyFactory.create("envoy_flare")
 
 internal var ItemStack.flareCategoryId: String?
-    get() = this.itemMeta?.persistentDataContainer
-        ?.get(flareKey, PersistentDataType.STRING)
+    get() = this.itemMeta?.run { persistentDataContainer.get(flareKey, PersistentDataType.STRING) }
     set(value) {
         val meta = this.itemMeta ?: return
 
