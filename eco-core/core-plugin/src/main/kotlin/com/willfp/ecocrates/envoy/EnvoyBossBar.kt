@@ -1,11 +1,9 @@
 package com.willfp.ecocrates.envoy
 
 import com.willfp.ecocrates.envoy.session.EnvoySession
-import com.willfp.ecocrates.plugin
-import org.bukkit.boss.BarColor
-import org.bukkit.boss.BarStyle
 import wiki.ecohub.config.Config
-import java.util.Locale
+import wiki.ecohub.ui.display.bossbar.getBossBarColor
+import wiki.ecohub.ui.display.bossbar.getBossBarOverlay
 
 /**
  * A category's session bossbar. Shown to every online player for the duration of that
@@ -28,9 +26,9 @@ class EnvoyBossBar(
         null
     }
 
-    val color = parseBarColor(config.getString("color"))
+    val color = config.getBossBarColor("color")
 
-    val style = parseBarStyle(config.getString("style"))
+    val style = config.getBossBarOverlay("style")
 
     /**
      * Renders the bar's current title for a still-running session. Recomputed on every
@@ -56,35 +54,5 @@ class EnvoyBossBar(
     private fun formatTicks(ticks: Int): String {
         val totalSeconds = (ticks / 20).coerceAtLeast(0)
         return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
-    }
-
-    private fun parseBarColor(raw: String): BarColor {
-        if (raw.isBlank()) {
-            return BarColor.WHITE
-        }
-
-        val normalized = raw.trim().replace("-", "_").replace(" ", "_").uppercase(Locale.ROOT)
-
-        return try {
-            BarColor.valueOf(normalized)
-        } catch (_: IllegalArgumentException) {
-            plugin.logger.warning("Invalid bossbar color '$raw' for an envoy, defaulting to WHITE.")
-            BarColor.WHITE
-        }
-    }
-
-    private fun parseBarStyle(raw: String): BarStyle {
-        if (raw.isBlank()) {
-            return BarStyle.SOLID
-        }
-
-        val normalized = raw.trim().replace("-", "_").replace(" ", "_").uppercase(Locale.ROOT)
-
-        return try {
-            BarStyle.valueOf(normalized)
-        } catch (_: IllegalArgumentException) {
-            plugin.logger.warning("Invalid bossbar style '$raw' for an envoy, defaulting to SOLID.")
-            BarStyle.SOLID
-        }
     }
 }

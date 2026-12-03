@@ -1,26 +1,24 @@
 package com.willfp.ecocrates.envoy.session
 
+import com.willfp.ecocrates.plugin
+import net.kyori.adventure.bossbar.BossBar
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
-import org.bukkit.boss.BossBar
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
+import wiki.ecohub.ui.display.bossbar.SharedBossBar
+import wiki.ecohub.ui.text.toComponent
 
 /**
- * Renders the single active session's bossbar, if its category has one configured and
- * enabled. Only one envoy session can run at a time, so this only ever tracks one bar -
- * unlike Boosters' BoosterBossBarManager, which tracks one bar per concurrently active
- * booster.
+ * The boss bar of the active envoy session, shown to every online player. Its title, colour,
+ * style and progress refresh once a second.
  */
 object EnvoyBossBarManager {
+    private const val REFRESH_TICKS = 20
+
     @Volatile
-    private var bar: BossBar? = null
+    private var shared: SharedBossBar? = null
+
     @Volatile
     private var barCategoryId: String? = null
-
-    // BossBar#getPlayers() returns a List, so checking membership against it directly is
-    // O(n) per player and O(n^2) overall for the add/remove pass below. Mirroring
-    // membership in a Set keeps that at O(1) per player instead.
-    private val shownTo: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
 
     @Volatile
     private var tick = 0
@@ -34,59 +32,40 @@ object EnvoyBossBarManager {
             return
         }
 
-        // The session changed under us (a new one started before the old bar was cleared,
-        // or this category's bossbar config changed) - drop the stale bar and start fresh.
         if (barCategoryId != session.category.id) {
             clear()
         }
 
-        val activeBar = bar ?: Bukkit.createBossBar(
-            bossbar.getName(session.category, session),
-            bossbar.color,
-            bossbar.style
-        ).also {
-            bar = it
+        val active = shared ?: SharedBossBar(
+            plugin,
+            BossBar.bossBar(Component.empty(), 0f, bossbar.color, bossbar.style)
+        ).also { created ->
+            shared = created
             barCategoryId = session.category.id
+            tick = 0
         }
 
-        // The countdown only has second, not tick, resolution, so rebuilding the title
-        // string and re-setting progress every single tick is wasted work - once every
-        // 20 ticks (once a second) is all it can ever visibly change.
-        if (tick % 20 == 0) {
-            activeBar.setTitle(bossbar.getName(session.category, session))
-            activeBar.color = bossbar.color
-            activeBar.style = bossbar.style
-            activeBar.progress = bossbar.getProgress(session.category, session)
+        if (tick % REFRESH_TICKS == 0) {
+            active.bar
+                .name(bossbar.getName(session.category, session).toComponent())
+                .color(bossbar.color)
+                .overlay(bossbar.style)
+                .progress(bossbar.getProgress(session.category, session).toFloat())
         }
+
         tick++
 
-        val onlinePlayers = Bukkit.getOnlinePlayers().toSet()
-
-        for (player in onlinePlayers) {
-            if (shownTo.add(player.uniqueId)) {
-                activeBar.addPlayer(player)
-            }
-        }
-
-        val onlineIds = onlinePlayers.mapTo(mutableSetOf()) { it.uniqueId }
-
-        for (uuid in shownTo.toList()) {
-            if (uuid !in onlineIds) {
-                shownTo.remove(uuid)
-                val player = Bukkit.getPlayer(uuid) ?: continue
-                activeBar.removePlayer(player)
-            }
-        }
+        active.showTo(Bukkit.getOnlinePlayers())
     }
 
-    /** Removes the bar entirely. Called when a session ends, whether by timeout, the last
-     *  crate being collected, or the plugin disabling/reloading. */
+    /**
+     * Removes the bar entirely. Called when a session ends, whether by timeout, the last crate
+     * being collected, or the plugin disabling or reloading.
+     */
     fun clear() {
-        bar?.removeAll()
-        bar?.isVisible = false
-        bar = null
+        shared?.hideAll()
+        shared = null
         barCategoryId = null
-        shownTo.clear()
         tick = 0
     }
 }
