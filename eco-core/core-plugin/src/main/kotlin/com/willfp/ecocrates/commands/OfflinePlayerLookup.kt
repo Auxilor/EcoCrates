@@ -5,7 +5,7 @@ import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.game.entity.player.findKnownPlayer
 
 /**
  * Find the player called [name], then run [action] with them.
@@ -16,7 +16,7 @@ import wiki.ecohub.core.plugin.startup.Prerequisite
  * online, otherwise on the global region.
  */
 internal fun lookupOfflinePlayer(sender: CommandSender, name: String, action: (OfflinePlayer) -> Unit) {
-    val known = Bukkit.getPlayerExact(name) ?: cachedOfflinePlayer(name)
+    val known = findKnownPlayer(name)
 
     if (known != null) {
         action(known)
@@ -38,6 +38,3 @@ internal fun lookupOfflinePlayer(sender: CommandSender, name: String, action: (O
         }
     }
 }
-
-private fun cachedOfflinePlayer(name: String): OfflinePlayer? =
-    if (Prerequisite.HAS_PAPER.isMet) Bukkit.getOfflinePlayerIfCached(name) else null
