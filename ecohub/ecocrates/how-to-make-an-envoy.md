@@ -221,7 +221,8 @@ An optional item that lets players start this envoy themselves, without a comman
 ```yaml
 start-flare:
   enabled: true
-  item: firework_rocket name:"&6Envoy Flare" # An eco item lookup string
+  item: firework_rocket # An eco item lookup string
+  name: "&6Envoy Flare"
   lore:
     - "&fRight click to call in an envoy!"
   crafting: # Remove this whole block to make the flare uncraftable.
@@ -248,6 +249,8 @@ start-flare:
     display: "&e%value% coins"
 ```
 
+The older form with the name inline in the lookup string (`item: firework_rocket name:"&6Envoy Flare"`) still works; a `name` key wins over it.
+
 :::warning Cumulative cost
 If `start-flare` is enabled, the flare item must be held and is **always** consumed on a successful start. If `price` is also configured, it's charged **first**, before the item is consumed — there's no "price-only" flare, the item is always required.
 :::
@@ -265,7 +268,8 @@ The compass needs Minecraft **1.21.6+** (the vanilla locator bar) and eco **2026
 ```yaml
 compass:
   enabled: true
-  item: compass name:"&bEnvoy Compass" # An eco item lookup string
+  item: compass # An eco item lookup string
+  name: "&bEnvoy Compass"
   lore:
     - "&fRight click during an envoy to"
     - "&ftrack the nearest crates."
@@ -293,6 +297,8 @@ compass:
     value: 1000
     display: "&e%value% coins"
 ```
+
+The older form with the name inline in the lookup string (`item: compass name:"&bEnvoy Compass"`) still works; a `name` key wins over it.
 
 A few behaviours worth knowing:
 
@@ -380,7 +386,8 @@ max-spawns: 15
 
 start-flare: # An item players can use to start this envoy themselves.
   enabled: true
-  item: firework_rocket name:"&6Envoy Flare" # An eco item lookup string
+  item: firework_rocket # An eco item lookup string
+  name: "&6Envoy Flare"
   lore:
     - "&fRight click to call in an envoy!"
   crafting: # Remove this whole block to make the flare uncraftable.
@@ -408,7 +415,8 @@ start-flare: # An item players can use to start this envoy themselves.
 
 compass: # A consumable item that marks nearby envoy crates on the locator bar.
   enabled: true
-  item: compass name:"&bEnvoy Compass" # An eco item lookup string
+  item: compass # An eco item lookup string
+  name: "&bEnvoy Compass"
   lore:
     - "&fRight click during an envoy to"
     - "&ftrack the nearest crates."

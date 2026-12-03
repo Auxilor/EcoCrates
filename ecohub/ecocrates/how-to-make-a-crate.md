@@ -58,12 +58,14 @@ preview:
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last
-    item: arrow name:"&fNext Page"
+    item: arrow
+    name: "&fNext Page"
     row: 6
     column: 6
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
   backwards-arrow: # Shown on every page except the first
-    item: arrow name:"&fPrevious Page"
+    item: arrow
+    name: "&fPrevious Page"
     row: 6
     column: 4
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
@@ -171,12 +173,14 @@ preview:
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last
-    item: arrow name:"&fNext Page"
+    item: arrow
+    name: "&fNext Page"
     row: 6
     column: 6
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
   backwards-arrow: # Shown on every page except the first
-    item: arrow name:"&fPrevious Page"
+    item: arrow
+    name: "&fPrevious Page"
     row: 6
     column: 4
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
@@ -192,6 +196,8 @@ preview:
           row: 3
           column: 4
 ```
+
+The older form, with the name inline in the lookup string (`item: arrow name:"&fNext Page"`) and an `item-inactive` key, still works.
 
 :::info
 With `hide-unobtainable: true`, a reward is hidden for each player who cannot win it, for example after reaching its `max-wins`, or when it is not in this `rewards` list. The page mask shows in its place. A very rare reward whose chance only rounds to 0.00% stays visible.

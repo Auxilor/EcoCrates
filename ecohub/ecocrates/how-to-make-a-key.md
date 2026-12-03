@@ -36,7 +36,8 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 
 ```yaml
 # === Item: the physical key ===
-item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Key" # The physical key item
+item: tripwire_hook unbreaking:1 hide_enchants # The physical key item
+name: "&aDemo Key"
 lore: # Lore applied to the physical key
   - "&fUse this key to open"
   - "&fdemonstration crates"
@@ -61,7 +62,8 @@ recipe: # The 3x3 recipe ingredients, use "" for empty slots
 keygui:
   enabled: true # If this key appears in the GUI
   crate: demo_crate # The crate to open/preview on click; defaults to the key ID
-  item: tripwire_hook unbreaking:1 hide_enchants name:"Demo Key" # The GUI display item
+  item: tripwire_hook unbreaking:1 hide_enchants # The GUI display item
+  name: "Demo Key"
   lore:
     - "<g:#56ab2f>Demo Key</g:#a8e063>"
     - "&fYou have %keys% keys"
@@ -82,12 +84,15 @@ keygui:
 The physical key players carry, with its lore.
 
 ```yaml
-item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Key" # The physical key item
+item: tripwire_hook unbreaking:1 hide_enchants # The physical key item
+name: "&aDemo Key"
 lore: # Lore applied to the physical key
   - "&fUse this key to open"
   - "&fdemonstration crates"
 use-custom-item: false # If true, use an existing custom item as the key; lore is NOT applied
 ```
+
+The older form with the name inline in the lookup string (`item: tripwire_hook name:"&aDemo Key"`) still works, here and in `keygui`; a `name` key wins over it.
 
 :::info
 Set `use-custom-item: true` to use an item from another eco plugin (e.g. an EcoItems item) as the key. When enabled, the `lore` above is not applied, since the custom item carries its own.

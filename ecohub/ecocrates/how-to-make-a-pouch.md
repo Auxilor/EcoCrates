@@ -48,7 +48,8 @@ preview-on-shift: true # Shift right-click opens the preview instead of the pouc
 
 # === Item: the pouch players hold ===
 item:
-  item: leather name:"&aMining Pouch" # The pouch item
+  item: leather # The pouch item
+  name: "&aMining Pouch"
   lore: # Lore applied to the pouch
     - "&fRight click to open"
     - "&fShift + right click to preview"
@@ -83,11 +84,13 @@ preview:
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last
-    item: arrow name:"&fNext Page"
+    item: arrow
+    name: "&fNext Page"
     row: 3
     column: 6
   backwards-arrow: # Shown on every page except the first
-    item: arrow name:"&fPrevious Page"
+    item: arrow
+    name: "&fPrevious Page"
     row: 3
     column: 4
   pages:
@@ -151,7 +154,8 @@ The pouch item players hold, with its lore and an optional crafting recipe.
 
 ```yaml
 item:
-  item: leather name:"&aMining Pouch" # The pouch item
+  item: leather # The pouch item
+  name: "&aMining Pouch"
   lore: # Lore applied to the pouch
     - "&fRight click to open"
     - "&fShift + right click to preview"
@@ -174,6 +178,8 @@ item:
 :::info
 Every pouch is registered as a custom item, `ecocrates:pouch_<id>`, so you can sell it in shops or give it with any plugin that supports item lookups. Pouches can never be placed, even if the item is a block.
 :::
+
+The older form with the name inline in the lookup string (`item: leather name:"&aMining Pouch"`) still works; a `name` key wins over it.
 
 ### Price
 
@@ -212,11 +218,13 @@ preview:
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last
-    item: arrow name:"&fNext Page"
+    item: arrow
+    name: "&fNext Page"
     row: 3
     column: 6
   backwards-arrow: # Shown on every page except the first
-    item: arrow name:"&fPrevious Page"
+    item: arrow
+    name: "&fPrevious Page"
     row: 3
     column: 4
   pages:
@@ -230,6 +238,8 @@ preview:
           row: 2
           column: 3
 ```
+
+The older form, with the name inline in the lookup string (`item: arrow name:"&fNext Page"`) and an `item-inactive` key, still works.
 
 :::info
 With `hide-unobtainable: true`, a reward is hidden for each player who cannot win it, for example after reaching its `max-wins`, or when it is not in this `rewards` list. The page mask shows in its place. A very rare reward whose chance only rounds to 0.00% stays visible.
