@@ -1,4 +1,5 @@
-item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Crate Key"
+item: tripwire_hook unbreaking:1 hide_enchants
+name: "&aDemo Crate Key"
 lore:
   - "&fUse this key to open"
   - "&fthe <g:#56ab2f>Demo Crate</g:#a8e063>"
@@ -11,7 +12,8 @@ recipe: [] # The crafting recipe ingredients
 keygui: # Options for showing up in /keys GUI
   enabled: true # If this key should appear in the key GUI
   crate: demo_crate # Which crate to open/preview on click (defaults to key ID if omitted)
-  item: tripwire_hook unbreaking:1 hide_enchants name:"Demo Crate" # The item shown in the GUI
+  item: tripwire_hook unbreaking:1 hide_enchants # The item shown in the GUI
+  name: "Demo Crate"
   lore:
     - "<g:#56ab2f>Demo Crate</g:#a8e063>"
     - "&fYou have %keys% keys"

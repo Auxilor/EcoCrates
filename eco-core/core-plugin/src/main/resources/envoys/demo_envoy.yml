@@ -30,7 +30,8 @@ end-effects:
 
 start-flare:
   enabled: true
-  item: firework_rocket name:"&6Envoy Flare"
+  item: firework_rocket
+  name: "&6Envoy Flare"
   lore:
     - "&fRight click to call in an envoy!"
   cooldown-ticks: 12000
@@ -38,7 +39,8 @@ start-flare:
 
 compass:
   enabled: true
-  item: compass name:"&bEnvoy Compass"
+  item: compass
+  name: "&bEnvoy Compass"
   lore:
     - "&fRight click during an envoy to"
     - "&ftrack the nearest crates."

@@ -1,6 +1,7 @@
 package com.willfp.ecocrates.crate
 
 import com.willfp.ecocrates.plugin
+import com.willfp.ecocrates.util.withConfigName
 import org.bukkit.ChatColor
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
@@ -37,21 +38,23 @@ class SharedKey(
         CustomItem(
             plugin.namespacedKeyFactory.create("${id}_key"),
             { it.key == this },
-            Items.lookup(config.getString("item")).getItem().clone().apply { key = this@SharedKey }
+            Items.lookup(config.getString("item")).getItem().clone()
+                .withConfigName(config)
+                .apply { key = this@SharedKey }
         ).apply { register() }
     }
 
     val lore = config.getFormattedStrings("lore")
 
-    val displayName: String = testableItem.getItem().itemMeta?.displayName ?: id
+    val item: ItemStack
+        get() = testableItem.getItem().clone().let { if (isCustomItem) it.withConfigName(config) else it }
+
+    val displayName: String = item.itemMeta?.displayName ?: id
 
     val name: String = ChatColor.stripColor(displayName) ?: id
 
     private val keysKey = makeIntKey("${id}_keys")
     internal val toGetKey = makeIntKey("${id}_to_get")
-
-    val item: ItemStack
-        get() = testableItem.getItem().clone()
 
     val recipe: CraftingRecipe? = run {
         if (!config.getBool("craftable")) return@run null
@@ -127,6 +130,7 @@ class SharedKey(
             column = config.getInt("keygui.column"),
             slot = slot(
                 ItemStackBuilder(Items.lookup(config.getString("keygui.item"))).build()
+                    .withConfigName(config, "keygui.name")
             ) {
                 onLeftClick { event, _, _ ->
                     if (config.getBool("keygui.left-click-opens")) {
