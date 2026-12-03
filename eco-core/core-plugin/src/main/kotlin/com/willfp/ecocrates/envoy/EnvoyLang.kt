@@ -1,11 +1,11 @@
 package com.willfp.ecocrates.envoy
 
 /**
- * Fills the envoy placeholders in a lang.yml message.
+ * Fills the envoy placeholders in a language file message.
  *
  * These are deliberately the same names the rarity's open-effects chain
  * injects as NamedValues, so `%envoy_rarity%` means the same thing
- * in lang.yml as it does in an effect config.
+ * in the language file as it does in an effect config.
  *
  * Placeholders whose source is null are left untouched rather than blanked,
  * so a message using %envoy_rarity% in a category-only context is obvious
