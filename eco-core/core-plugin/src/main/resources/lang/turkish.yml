@@ -150,28 +150,35 @@ configs:
     keygui:
       title: "Anahtarların (%page%/%max_page%)"
       forwards-arrow:
-        name: "&fSonraki Sayfa"
-        item-inactive: "gray_dye name:\"&7Sonraki Sayfa\""
+        name:
+          active: "&fSonraki Sayfa"
+          inactive: "&7Sonraki Sayfa"
       backwards-arrow:
-        name: "&fÖnceki Sayfa"
-        item-inactive: "gray_dye name:\"&7Önceki Sayfa\""
+        name:
+          active: "&fÖnceki Sayfa"
+          inactive: "&7Önceki Sayfa"
     rolls:
       elimination:
-        eliminated: "red_stained_glass_pane name:\"&cElendi!\""
+        eliminated:
+          name: "&cElendi!"
       pick:
         title: "Bir kutu seç!"
-        box: "chest name:\"&e&lSeçmek için tıkla!\""
+        box:
+          name: "&e&lSeçmek için tıkla!"
       choose:
         title: "Ödülünü seç! (%page%/%max_page%)"
         forwards-arrow:
-          name: "&fSonraki Sayfa"
-          item-inactive: "gray_dye name:\"&7Sonraki Sayfa\""
+          name:
+            active: "&fSonraki Sayfa"
+            inactive: "&7Sonraki Sayfa"
         backwards-arrow:
-          name: "&fÖnceki Sayfa"
-          item-inactive: "gray_dye name:\"&7Önceki Sayfa\""
+          name:
+            active: "&fÖnceki Sayfa"
+            inactive: "&7Önceki Sayfa"
       match:
         title: "Bir çift bul!"
-        card: "gray_stained_glass_pane name:\"&e&lKazı!\""
+        card:
+          name: "&e&lKazı!"
       hologram:
         winner:
           - "&a&lKazandın!"

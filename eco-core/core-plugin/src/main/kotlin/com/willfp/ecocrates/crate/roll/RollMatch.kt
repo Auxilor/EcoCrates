@@ -11,6 +11,7 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.modules.menus.getConfigItem
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
@@ -94,7 +95,7 @@ class RollMatch private constructor(
     private val minScratches = plugin.configYml.getInt("rolls.match.min-scratches")
         .coerceIn(toMatch, cardCount)
 
-    private val cardItem = Items.lookup(plugin.configYml.getString("rolls.match.card"))
+    private val cardItem = plugin.configYml.getSubsection("rolls.match.card").getConfigItem()
 
     // Cards are centred in the menu, in rows of at most maxCardsPerRow.
     private val cardRows = ((cardCount + maxCardsPerRow - 1) / maxCardsPerRow).coerceIn(1, maxCardRows)
@@ -131,7 +132,7 @@ class RollMatch private constructor(
         setMask(
             FillerMask(
                 MaskItems(
-                    Items.lookup(plugin.configYml.getString("rolls.match.filler"))
+                    Items.lookup(plugin.configYml.getString("rolls.match.filler.item"))
                 ),
                 *Array(cardRows + 2) { "111111111" }
             )
@@ -153,7 +154,7 @@ class RollMatch private constructor(
                         if (isScratched[index]) {
                             card[index].getDisplay(player, source)
                         } else {
-                            cardItem.getItem()
+                            cardItem
                         }
                     }
 

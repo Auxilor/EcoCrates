@@ -60,8 +60,8 @@ class RollSlotMachine private constructor(
         setMask(
             FillerMask(
                 MaskItems(
-                    Items.lookup(plugin.configYml.getString("rolls.slot_machine.filler")),
-                    Items.lookup(plugin.configYml.getString("rolls.slot_machine.selector"))
+                    Items.lookup(plugin.configYml.getString("rolls.slot_machine.filler.item")),
+                    Items.lookup(plugin.configYml.getString("rolls.slot_machine.selector.item"))
                 ),
                 "111111111",
                 "110000011",

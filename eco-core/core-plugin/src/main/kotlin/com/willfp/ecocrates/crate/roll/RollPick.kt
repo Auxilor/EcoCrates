@@ -11,6 +11,7 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.modules.menus.getConfigItem
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
@@ -43,7 +44,7 @@ class RollPick private constructor(
     // If the player doesn't pick every box, the rest are chosen for them so the roll can't hang.
     private val autoPickTime = plugin.configYml.getInt("rolls.pick.auto-pick")
 
-    private val boxItem = Items.lookup(plugin.configYml.getString("rolls.pick.box"))
+    private val boxItem = plugin.configYml.getSubsection("rolls.pick.box").getConfigItem()
 
     // What the boxes the player didn't choose turn out to have been holding.
     private val nearMisses = source.getRandomRewards(player, boxCount)
@@ -59,7 +60,7 @@ class RollPick private constructor(
         setMask(
             FillerMask(
                 MaskItems(
-                    Items.lookup(plugin.configYml.getString("rolls.pick.filler"))
+                    Items.lookup(plugin.configYml.getString("rolls.pick.filler.item"))
                 ),
                 "111111111",
                 "111111111",
@@ -81,7 +82,7 @@ class RollPick private constructor(
                         when {
                             revealedRewardIndex[index] != UNPICKED ->
                                 rewards[revealedRewardIndex[index]].getDisplay(player, source)
-                            !hasOpenedOthers -> boxItem.getItem()
+                            !hasOpenedOthers -> boxItem
                             else -> nearMisses[index].getDisplay(player, source)
                         }
                     }

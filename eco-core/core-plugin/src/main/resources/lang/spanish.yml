@@ -150,28 +150,35 @@ configs:
     keygui:
       title: "Tus llaves (%page%/%max_page%)"
       forwards-arrow:
-        name: "&fPágina siguiente"
-        item-inactive: "gray_dye name:\"&7Página siguiente\""
+        name:
+          active: "&fPágina siguiente"
+          inactive: "&7Página siguiente"
       backwards-arrow:
-        name: "&fPágina anterior"
-        item-inactive: "gray_dye name:\"&7Página anterior\""
+        name:
+          active: "&fPágina anterior"
+          inactive: "&7Página anterior"
     rolls:
       elimination:
-        eliminated: "red_stained_glass_pane name:\"&c¡Eliminado!\""
+        eliminated:
+          name: "&c¡Eliminado!"
       pick:
         title: "¡Elige una caja!"
-        box: "chest name:\"&e&l¡Haz clic para elegir!\""
+        box:
+          name: "&e&l¡Haz clic para elegir!"
       choose:
         title: "¡Elige tu recompensa! (%page%/%max_page%)"
         forwards-arrow:
-          name: "&fPágina siguiente"
-          item-inactive: "gray_dye name:\"&7Página siguiente\""
+          name:
+            active: "&fPágina siguiente"
+            inactive: "&7Página siguiente"
         backwards-arrow:
-          name: "&fPágina anterior"
-          item-inactive: "gray_dye name:\"&7Página anterior\""
+          name:
+            active: "&fPágina anterior"
+            inactive: "&7Página anterior"
       match:
         title: "¡Encuentra una pareja!"
-        card: "gray_stained_glass_pane name:\"&e&l¡Rasca!\""
+        card:
+          name: "&e&l¡Rasca!"
       hologram:
         winner:
           - "&a&l¡Has ganado!"

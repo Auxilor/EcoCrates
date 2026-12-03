@@ -11,6 +11,7 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.modules.menus.getConfigItem
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
@@ -39,7 +40,7 @@ class RollElimination private constructor(
     private val interval = plugin.configYml.getInt("rolls.elimination.interval").coerceAtLeast(1)
     private val revealTime = plugin.configYml.getInt("rolls.elimination.reveal-time")
 
-    private val eliminatedItem = Items.lookup(plugin.configYml.getString("rolls.elimination.eliminated"))
+    private val eliminatedItem = plugin.configYml.getSubsection("rolls.elimination.eliminated").getConfigItem()
 
     // The winners are hidden among fillers, and everything except them is knocked out one by one.
     private val order = RingItems.order(itemCount = candidateCount, rewards = rewards.size)
@@ -59,7 +60,7 @@ class RollElimination private constructor(
         setMask(
             FillerMask(
                 MaskItems(
-                    Items.lookup(plugin.configYml.getString("rolls.elimination.filler"))
+                    Items.lookup(plugin.configYml.getString("rolls.elimination.filler.item"))
                 ),
                 "111111111",
                 "111111111",
@@ -76,7 +77,7 @@ class RollElimination private constructor(
                 slot(ItemStack(Material.AIR)) {
                     setUpdater { _, _, _ ->
                         if (isEliminated[index]) {
-                            eliminatedItem.getItem()
+                            eliminatedItem
                         } else {
                             candidates[index].getDisplay(player, source)
                         }

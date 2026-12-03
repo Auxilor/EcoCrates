@@ -150,28 +150,35 @@ configs:
     keygui:
       title: "Twoje klucze (%page%/%max_page%)"
       forwards-arrow:
-        name: "&fNastępna strona"
-        item-inactive: "gray_dye name:\"&7Następna strona\""
+        name:
+          active: "&fNastępna strona"
+          inactive: "&7Następna strona"
       backwards-arrow:
-        name: "&fPoprzednia strona"
-        item-inactive: "gray_dye name:\"&7Poprzednia strona\""
+        name:
+          active: "&fPoprzednia strona"
+          inactive: "&7Poprzednia strona"
     rolls:
       elimination:
-        eliminated: "red_stained_glass_pane name:\"&cWyeliminowano!\""
+        eliminated:
+          name: "&cWyeliminowano!"
       pick:
         title: "Wybierz pudełko!"
-        box: "chest name:\"&e&lKliknij, aby wybrać!\""
+        box:
+          name: "&e&lKliknij, aby wybrać!"
       choose:
         title: "Wybierz nagrodę! (%page%/%max_page%)"
         forwards-arrow:
-          name: "&fNastępna strona"
-          item-inactive: "gray_dye name:\"&7Następna strona\""
+          name:
+            active: "&fNastępna strona"
+            inactive: "&7Następna strona"
         backwards-arrow:
-          name: "&fPoprzednia strona"
-          item-inactive: "gray_dye name:\"&7Poprzednia strona\""
+          name:
+            active: "&fPoprzednia strona"
+            inactive: "&7Poprzednia strona"
       match:
         title: "Znajdź parę!"
-        card: "gray_stained_glass_pane name:\"&e&lZdrap!\""
+        card:
+          name: "&e&lZdrap!"
       hologram:
         winner:
           - "&a&lWygrałeś!"

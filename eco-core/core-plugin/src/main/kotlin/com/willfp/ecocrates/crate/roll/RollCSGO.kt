@@ -100,8 +100,8 @@ class RollCSGO private constructor(
         setMask(
             FillerMask(
                 MaskItems(
-                    Items.lookup(plugin.configYml.getString("rolls.csgo.filler")),
-                    Items.lookup(plugin.configYml.getString("rolls.csgo.selector"))
+                    Items.lookup(plugin.configYml.getString("rolls.csgo.filler.item")),
+                    Items.lookup(plugin.configYml.getString("rolls.csgo.selector.item"))
                 ),
                 *Array(GuiRollLayout.csgoRows(lanes.size)) { GuiRollLayout.csgoMaskRow(row = it, lanes = lanes.size) }
             )

@@ -163,17 +163,23 @@ keygui:
     volume: 1.0
 
   forwards-arrow: # The arrow for switching to the next page.
-    item: arrow # Shown when there is a next page
-    name: "&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page" # Shown on the last page. Remove to hide the button instead.
+    item:
+      active: arrow # Shown when there is a next page
+      inactive: gray_dye # Shown on the last page. Remove to hide the button instead.
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 2
     column: 9
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
 
   backwards-arrow: # The arrow for switching to the previous page.
-    item: arrow # Shown when there is a previous page
-    name: "&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page" # Shown on the first page. Remove to hide the button instead.
+    item:
+      active: arrow # Shown when there is a previous page
+      inactive: gray_dye # Shown on the first page. Remove to hide the button instead.
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 2
     column: 1
     locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
@@ -219,8 +225,12 @@ rolls:
   # player who is rolling, for the duration of the roll. Only applies when opening
   # a physically placed crate, and only to the player opening it.
   csgo:
-    filler: black_stained_glass_pane name:""
-    selector: lime_stained_glass_pane name:""
+    filler:
+      item: black_stained_glass_pane
+      name: ""
+    selector:
+      item: lime_stained_glass_pane
+      name: ""
     bias: 0.65
     scrolls: 35
     max-delay: 25
@@ -249,16 +259,24 @@ rolls:
     candidates: 7
     interval: 12
     reveal-time: 30
-    filler: black_stained_glass_pane name:""
-    eliminated: red_stained_glass_pane name:"&cEliminated!"
+    filler:
+      item: black_stained_glass_pane
+      name: ""
+    eliminated:
+      item: red_stained_glass_pane
+      name: "&cEliminated!"
   pick:
     boxes: 3
     solo-reveal-time: 25 # How long only the picked box is shown before the others open
     reveal-time: 40 # How long everything stays on screen after the other boxes open
     auto-pick: 200
     title: "Pick a box!"
-    box: chest name:"&e&lClick to pick!"
-    filler: black_stained_glass_pane name:""
+    box:
+      item: chest
+      name: "&e&lClick to pick!"
+    filler:
+      item: black_stained_glass_pane
+      name: ""
   choose:
     reveal-time: 40 # How long the GUI stays open after picking before the crate finishes
     auto-pick: 200 # If the player doesn't pick in time, one is chosen for them
@@ -279,16 +297,22 @@ rolls:
       pitch: 1.0
       volume: 1.0
     forwards-arrow:
-      item: arrow
-      name: "&fNext Page"
-      item-inactive: gray_dye name:"&7Next Page"
+      item:
+        active: arrow
+        inactive: gray_dye
+      name:
+        active: "&fNext Page"
+        inactive: "&7Next Page"
       row: 5
       column: 6
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
     backwards-arrow:
-      item: arrow
-      name: "&fPrevious Page"
-      item-inactive: gray_dye name:"&7Previous Page"
+      item:
+        active: arrow
+        inactive: gray_dye
+      name:
+        active: "&fPrevious Page"
+        inactive: "&7Previous Page"
       row: 5
       column: 4
       locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
@@ -298,8 +322,12 @@ rolls:
     reveal-time: 40
     auto-scratch: 100
     title: "Find a pair!"
-    card: gray_stained_glass_pane name:"&e&lScratch!"
-    filler: black_stained_glass_pane name:""
+    card:
+      item: gray_stained_glass_pane
+      name: "&e&lScratch!"
+    filler:
+      item: black_stained_glass_pane
+      name: ""
   hologram:
     duration: 80
     wait: 20
@@ -386,8 +414,12 @@ rolls:
     item-lifespan: 30
     hide-placed-crate: false
   slot_machine:
-    filler: black_stained_glass_pane name:""
-    selector: yellow_stained_glass_pane name:""
+    filler:
+      item: black_stained_glass_pane
+      name: ""
+    selector:
+      item: yellow_stained_glass_pane
+      name: ""
     symbols: 18
     spin-ticks: 36
     reel-stop-delay: 8
