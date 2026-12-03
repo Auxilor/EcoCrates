@@ -2,7 +2,7 @@ package com.willfp.ecocrates.commands
 
 import com.willfp.ecocrates.crate.Crates
 import com.willfp.ecocrates.crate.Keys
-import com.willfp.ecocrates.crate.placed.particle.ParticleAnimations
+import com.willfp.ecocrates.crate.placed.crateParticleAnimations
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Rewards
 import wiki.ecohub.core.command.EcoCommand
@@ -35,7 +35,7 @@ internal fun ecoCratesCommand(): EcoCommand =
             "keys" to { Keys.values().size },
             "rewards" to { Rewards.values().size }
         ) {
-            ParticleAnimations.reload()
+            crateParticleAnimations.reload()
         }
         topSubcommand(
             permission = "ecocrates.command.top",

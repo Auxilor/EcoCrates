@@ -7,8 +7,7 @@ import com.willfp.ecocrates.crate.open.OpenSessions
 import com.willfp.ecocrates.crate.placed.HologramFrame
 import com.willfp.ecocrates.crate.placed.PlacedCrate
 import com.willfp.ecocrates.crate.placed.PlacedCrates
-import com.willfp.ecocrates.crate.placed.particle.ParticleAnimations
-import com.willfp.ecocrates.crate.placed.particle.ParticleData
+import com.willfp.ecocrates.crate.placed.crateParticleAnimations
 import com.willfp.ecocrates.crate.reroll.RerollProfile
 import com.willfp.ecocrates.crate.roll.Roll
 import com.willfp.ecocrates.crate.roll.RollOptions
@@ -42,14 +41,15 @@ import wiki.ecohub.core.registry.KRegistrable
 import wiki.ecohub.core.stdlib.NamedValue
 import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.data.PersistentDataKeyType
-import wiki.ecohub.modules.leaderboards.Leaderboard
-import wiki.ecohub.modules.leaderboards.Leaderboards
-import wiki.ecohub.modules.leaderboards.registerStandardPlaceholders
 import wiki.ecohub.data.profile.ServerProfile
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.game.entity.player.profile
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.game.particle.Particles
+import wiki.ecohub.modules.leaderboards.Leaderboard
+import wiki.ecohub.modules.leaderboards.Leaderboards
+import wiki.ecohub.modules.leaderboards.registerStandardPlaceholders
+import wiki.ecohub.modules.particles.ParticleData
 import wiki.ecohub.rules.chain.NormalExecutorFactory
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
@@ -120,7 +120,7 @@ class Crate(
     val particles = config.getSubsections("placed.particles").map {
         ParticleData(
             Particles.lookup(it.getString("particle")),
-            ParticleAnimations.get(it.getString("animation")) ?: ParticleAnimations.SPIRAL
+            crateParticleAnimations[it.getString("animation")] ?: crateParticleAnimations.spiral
         )
     }
 

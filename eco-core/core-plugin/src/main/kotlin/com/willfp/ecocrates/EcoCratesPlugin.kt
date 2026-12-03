@@ -14,7 +14,7 @@ import com.willfp.ecocrates.crate.Keys
 import com.willfp.ecocrates.crate.PermissionMultipliers
 import com.willfp.ecocrates.crate.placed.CrateDisplay
 import com.willfp.ecocrates.crate.placed.PlacedCrates
-import com.willfp.ecocrates.crate.placed.particle.ParticleAnimations
+import com.willfp.ecocrates.crate.placed.crateParticleAnimations
 import com.willfp.ecocrates.display.KeyDisplay
 import com.willfp.ecocrates.envoy.CompassListener
 import com.willfp.ecocrates.envoy.EnvoyListener
@@ -186,7 +186,7 @@ class EcoCratesPlugin : EcoPlugin() {
         EcoMetricsChart.SingleLine("total_crates") { Crates.values().size },
         EcoMetricsChart.SingleLine("total_keys") { Keys.values().size },
         EcoMetricsChart.SingleLine("total_rewards") { Rewards.values().size },
-        EcoMetricsChart.SingleLine("total_particle_animations") { ParticleAnimations.values().size },
+        EcoMetricsChart.SingleLine("total_particle_animations") { crateParticleAnimations.values().size },
         EcoMetricsChart.SingleLine("placed_crates") { PlacedCrates.values().size },
         EcoMetricsChart.SingleLine("total_envoys") { Envoys.values().size },
         EcoMetricsChart.SingleLine("active_envoy_crates") { EnvoySessions.remaining() },
