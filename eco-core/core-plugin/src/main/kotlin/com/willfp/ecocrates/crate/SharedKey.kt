@@ -38,23 +38,21 @@ class SharedKey(
         CustomItem(
             plugin.namespacedKeyFactory.create("${id}_key"),
             { it.key == this },
-            Items.lookup(config.getString("item")).getItem().clone()
-                .withConfigName(config)
-                .apply { key = this@SharedKey }
+            Items.lookup(config.getString("item")).getItem().clone().apply { key = this@SharedKey }
         ).apply { register() }
     }
 
     val lore = config.getFormattedStrings("lore")
 
-    val item: ItemStack
-        get() = testableItem.getItem().clone().let { if (isCustomItem) it.withConfigName(config) else it }
-
-    val displayName: String = item.itemMeta?.displayName ?: id
+    val displayName: String = testableItem.getItem().itemMeta?.displayName ?: id
 
     val name: String = ChatColor.stripColor(displayName) ?: id
 
     private val keysKey = makeIntKey("${id}_keys")
     internal val toGetKey = makeIntKey("${id}_to_get")
+
+    val item: ItemStack
+        get() = testableItem.getItem().clone()
 
     val recipe: CraftingRecipe? = run {
         if (!config.getBool("craftable")) return@run null

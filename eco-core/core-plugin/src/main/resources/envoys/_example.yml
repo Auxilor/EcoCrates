@@ -53,8 +53,7 @@ max-spawns: 15
 
 start-flare: # An item players can use to start this envoy themselves.
   enabled: true
-  item: firework_rocket # An eco item lookup string
-  name: "&6Envoy Flare" # The item name
+  item: firework_rocket name:"&6Envoy Flare" # An eco item lookup string
   lore:
     - "&fRight click to call in an envoy!"
   crafting: # Remove this whole block to make the flare uncraftable.
@@ -82,8 +81,7 @@ start-flare: # An item players can use to start this envoy themselves.
 
 compass: # A consumable item that marks nearby envoy crates on the locator bar.
   enabled: true
-  item: compass # An eco item lookup string
-  name: "&bEnvoy Compass" # The item name
+  item: compass name:"&bEnvoy Compass" # An eco item lookup string
   lore:
     - "&fRight click during an envoy to"
     - "&ftrack the nearest crates."

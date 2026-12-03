@@ -6,8 +6,7 @@
 #   key: <this-key-id>
 # in each crate's config file.
 
-item: tripwire_hook unbreaking:1 hide_enchants # The physical key item
-name: "&aDemo Key" # The physical key item name
+item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Key" # The physical key item
 lore: # Lore applied to physical key items
   - "&fUse this key to open"
   - "&fdemonstration crates"

@@ -1,7 +1,6 @@
 package com.willfp.ecocrates.envoy
 
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.util.withConfigName
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
@@ -80,7 +79,6 @@ class EnvoyCompass(
             ItemStackBuilder(Items.lookup(config.getString("item")))
                 .addLoreLines(config.getFormattedStrings("lore"))
                 .build()
-                .withConfigName(config)
                 .apply { compassCategoryId = categoryId }
         ).apply { register() }
     } else {

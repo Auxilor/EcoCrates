@@ -1,5 +1,4 @@
-item: tripwire_hook unbreaking:1 hide_enchants
-name: "&aDemo Crate Key"
+item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Crate Key"
 lore:
   - "&fUse this key to open"
   - "&fthe <g:#56ab2f>Demo Crate</g:#a8e063>"

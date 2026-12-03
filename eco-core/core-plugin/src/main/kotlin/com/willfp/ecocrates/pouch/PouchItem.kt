@@ -4,7 +4,6 @@ import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.util.InventoryTake
 import com.willfp.ecocrates.util.addPending
 import com.willfp.ecocrates.util.takePending
-import com.willfp.ecocrates.util.withConfigName
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -42,7 +41,6 @@ class PouchItem(
         ItemStackBuilder(Items.lookup(config.getString("item")))
             .addLoreLines(config.getFormattedStrings("lore"))
             .build()
-            .withConfigName(config)
             .also { writePouchId(it, pouchId) }
     ).apply { register() }
 
