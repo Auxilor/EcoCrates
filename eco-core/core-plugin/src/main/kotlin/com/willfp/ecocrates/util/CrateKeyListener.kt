@@ -10,7 +10,6 @@ import com.willfp.ecocrates.reward.PendingRewards
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.inventory.ItemStack
@@ -18,17 +17,9 @@ import wiki.ecohub.game.drop.DropQueue
 import wiki.ecohub.game.entity.player.profile
 
 /**
- * Prevents crate key items from being placed as blocks, and hands out
- * offline-queued crate keys, envoy items and crate rewards when a player joins.
+ * Hands out offline-queued crate keys, envoy items and crate rewards when a player joins.
  */
 object CrateKeyListener : Listener {
-    @EventHandler
-    fun handle(event: BlockPlaceEvent) {
-        if (event.itemInHand.key != null) {
-            event.isCancelled = true
-        }
-    }
-
     @EventHandler
     fun handleToGet(event: PlayerJoinEvent) {
         grantPending(event.player)

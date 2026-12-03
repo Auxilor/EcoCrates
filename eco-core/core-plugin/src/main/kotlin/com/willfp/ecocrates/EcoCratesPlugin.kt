@@ -1,5 +1,8 @@
 package com.willfp.ecocrates
 
+import com.willfp.ecocrates.pouch.PouchItem
+import com.willfp.ecocrates.crate.key
+import wiki.ecohub.game.block.guard.preventPlacing
 import com.willfp.ecocrates.commands.ecoCratesCommand
 import com.willfp.ecocrates.commands.ecoEnvoyCommand
 import com.willfp.ecocrates.converters.Converters
@@ -81,6 +84,7 @@ class EcoCratesPlugin : EcoPlugin() {
 
     override fun handleEnable() {
         guardBlocks(stopsPistons = true, stopsFire = true) { PlacedCrates.getCrateAt(it.location) != null }
+        preventPlacing { it.key != null || PouchItem.readPouchId(it) != null }
 
         Effects.register(EffectRewardWeightMultiplier)
         Effects.register(EffectGiveVirtualKey)

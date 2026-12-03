@@ -4,7 +4,6 @@ import com.willfp.ecocrates.plugin
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
-import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlot
 
@@ -39,12 +38,5 @@ object PouchListener : Listener {
         }
 
         pouch.open(player, held)
-    }
-
-    @EventHandler
-    fun preventPlace(event: BlockPlaceEvent) {
-        if (PouchItem.readPouchId(event.itemInHand) != null) {
-            event.isCancelled = true
-        }
     }
 }
