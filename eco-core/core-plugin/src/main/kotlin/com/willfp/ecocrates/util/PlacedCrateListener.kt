@@ -10,11 +10,6 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.block.BlockBreakEvent
-import org.bukkit.event.block.BlockBurnEvent
-import org.bukkit.event.block.BlockExplodeEvent
-import org.bukkit.event.block.BlockPistonExtendEvent
-import org.bukkit.event.block.BlockPistonRetractEvent
-import org.bukkit.event.entity.EntityExplodeEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -93,38 +88,4 @@ object PlacedCrateListener : Listener {
         PlacedCrates.removeCrate(block.location)
         player.sendMessage(plugin.langYml.getMessage("removed-crate"))
     }
-
-    @EventHandler(ignoreCancelled = true)
-    fun handlePistonExtend(event: BlockPistonExtendEvent) {
-        if (event.blocks.any { it.isPlacedCrate() }) {
-            event.isCancelled = true
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    fun handlePistonRetract(event: BlockPistonRetractEvent) {
-        if (event.blocks.any { it.isPlacedCrate() }) {
-            event.isCancelled = true
-        }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    fun handleEntityExplode(event: EntityExplodeEvent) {
-        event.blockList().removeIf { it.isPlacedCrate() }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    fun handleBlockExplode(event: BlockExplodeEvent) {
-        event.blockList().removeIf { it.isPlacedCrate() }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    fun handleBurn(event: BlockBurnEvent) {
-        if (event.block.isPlacedCrate()) {
-            event.isCancelled = true
-        }
-    }
-
-    private fun Block.isPlacedCrate(): Boolean =
-        PlacedCrates.getCrateAt(this.location) != null
 }

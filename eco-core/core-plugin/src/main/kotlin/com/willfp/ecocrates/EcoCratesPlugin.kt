@@ -54,6 +54,7 @@ import org.bukkit.event.Listener
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.block.guard.guardBlocks
 import wiki.ecohub.modules.leaderboards.Leaderboards
 import wiki.ecohub.modules.leaderboards.registerCategoryTopPlaceholders
 import wiki.ecohub.provider.ExternalProviderLoader
@@ -79,6 +80,8 @@ class EcoCratesPlugin : EcoPlugin() {
     }
 
     override fun handleEnable() {
+        guardBlocks(stopsPistons = true, stopsFire = true) { PlacedCrates.getCrateAt(it.location) != null }
+
         Effects.register(EffectRewardWeightMultiplier)
         Effects.register(EffectGiveVirtualKey)
         Effects.register(EffectResetRewardWins)
