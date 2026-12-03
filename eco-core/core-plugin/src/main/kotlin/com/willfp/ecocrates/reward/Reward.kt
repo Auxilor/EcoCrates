@@ -1,7 +1,7 @@
 package com.willfp.ecocrates.reward
 
 import com.willfp.ecocrates.crate.Crate
-import com.willfp.ecocrates.crate.PermissionMultipliers
+import com.willfp.ecocrates.crate.rewardMultipliers
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.util.RewardWeightEvent
 import org.bukkit.Bukkit
@@ -170,7 +170,7 @@ class Reward(
         var weight = baseWeight
 
         if (canPermissionMultiply) {
-            weight *= PermissionMultipliers.getForPlayer(player).multiplier
+            weight *= rewardMultipliers.multiplierFor(player)
         }
 
         return weight

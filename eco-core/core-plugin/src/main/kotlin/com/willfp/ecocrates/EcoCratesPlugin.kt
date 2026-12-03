@@ -11,10 +11,10 @@ import com.willfp.ecocrates.crate.ActiveRolls
 import com.willfp.ecocrates.crate.Crates
 import com.willfp.ecocrates.crate.KeyGUI
 import com.willfp.ecocrates.crate.Keys
-import com.willfp.ecocrates.crate.PermissionMultipliers
 import com.willfp.ecocrates.crate.placed.CrateDisplay
 import com.willfp.ecocrates.crate.placed.PlacedCrates
 import com.willfp.ecocrates.crate.placed.crateParticleAnimations
+import com.willfp.ecocrates.crate.rewardMultipliers
 import com.willfp.ecocrates.display.KeyDisplay
 import com.willfp.ecocrates.envoy.CompassListener
 import com.willfp.ecocrates.envoy.EnvoyListener
@@ -129,7 +129,7 @@ class EcoCratesPlugin : EcoPlugin() {
 
         ActiveRolls.finalizeAll(queueForLater = false)
 
-        PermissionMultipliers.update()
+        rewardMultipliers.reload()
         KeyGUI.update()
         PlacedCrates.reload()
         CrateDisplay.start()
