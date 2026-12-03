@@ -5,6 +5,7 @@ package com.willfp.ecocrates.converters.impl
 import com.willfp.ecocrates.converters.Converter
 import com.willfp.ecocrates.converters.util.ConversionHelpers
 import com.willfp.ecocrates.crate.Crates
+import com.willfp.ecocrates.crate.placed.PlacedCrates
 import com.willfp.ecocrates.plugin
 import me.PM2.customcrates.crates.Crate
 import me.PM2.customcrates.crates.PlacedCrate
@@ -14,6 +15,7 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.config.section.BuildableConfig
 import wiki.ecohub.game.item.toLookupString
 import java.io.File
+import com.willfp.ecocrates.crate.Crate as EcoCrate
 
 object SpecializedCratesConverter : Converter {
     override val id: String = "SpecializedCrates"
@@ -37,11 +39,11 @@ object SpecializedCratesConverter : Converter {
         toDelete.forEach { it.delete() }
 
         pCrates.forEach {
-            com.willfp.ecocrates.crate.placed.PlacedCrates.setAsCrate(it.location, it.crate)
+            PlacedCrates.setAsCrate(it.location, it.crate)
         }
     }
 
-    private data class PCrate(val location: Location, val crate: com.willfp.ecocrates.crate.Crate)
+    private data class PCrate(val location: Location, val crate: EcoCrate)
 
     private fun convertCrate(crate: Crate): ConvertedCrateConfig {
         val result = ConversionHelpers.createEmptyCrate()

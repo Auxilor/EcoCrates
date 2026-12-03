@@ -2,6 +2,7 @@ package com.willfp.ecocrates.crate.placed
 
 import com.willfp.ecocrates.crate.Crate
 import com.willfp.ecocrates.plugin
+import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.util.CrateDisplayItems
 import com.willfp.ecocrates.util.RollItems
 import org.bukkit.Bukkit
@@ -121,7 +122,7 @@ class PlacedCrate(
         val world = location.world ?: return
 
         // Returns true if [item] now points at an entity it wasn't pointing at before.
-        fun ensureItemSpawned(reward: com.willfp.ecocrates.reward.Reward): Boolean {
+        fun ensureItemSpawned(reward: Reward): Boolean {
             val previous = item
             // clear the other items, but not roll animation items
             item?.let { item ->

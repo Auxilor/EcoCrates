@@ -3,6 +3,7 @@ package com.willfp.ecocrates.envoy
 import com.willfp.ecocrates.plugin
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataType
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.price.ConfiguredPrice
 import wiki.ecohub.data.PersistentDataKey
@@ -99,7 +100,7 @@ private val flareKey = plugin.namespacedKeyFactory.create("envoy_flare")
 
 internal var ItemStack.flareCategoryId: String?
     get() = this.itemMeta?.persistentDataContainer
-        ?.get(flareKey, org.bukkit.persistence.PersistentDataType.STRING)
+        ?.get(flareKey, PersistentDataType.STRING)
     set(value) {
         val meta = this.itemMeta ?: return
 
@@ -108,7 +109,7 @@ internal var ItemStack.flareCategoryId: String?
         } else {
             meta.persistentDataContainer.set(
                 flareKey,
-                org.bukkit.persistence.PersistentDataType.STRING,
+                PersistentDataType.STRING,
                 value
             )
         }
