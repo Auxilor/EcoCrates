@@ -34,7 +34,6 @@ open-conditions: [ ]
 
 preview: # The preview GUI, shown on shift + right click or /ecocrates preview pouch <id>
   title: "Mining Pouch"
-  rows: 3
   custom-slots: [ ]
   page-change-sound:
     enabled: true

@@ -33,7 +33,6 @@ permission-multipliers:
     priority: 2
 
 reroll:
-  rows: 3
   mask:
     items:
       - black_stained_glass_pane
@@ -63,7 +62,6 @@ reroll:
   # Each reward is rerolled on its own; closing the menu accepts every reward.
   multi:
     title: "Accept your rewards?"
-    rows: 4
     mask:
       items:
         - black_stained_glass_pane
@@ -118,7 +116,6 @@ multi-reward:
 
 pay-to-open-confirm:
   enabled: true # If players must confirm in a GUI before paying to open a crate.
-  rows: 3
   mask:
     items:
       - black_stained_glass_pane
@@ -146,7 +143,6 @@ pay-to-open-confirm:
   custom-slots: [ ]
 
 keygui:
-  rows: 3
   mask:
     items:
       - black_stained_glass_pane

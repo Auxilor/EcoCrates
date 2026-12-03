@@ -12,7 +12,6 @@ key: demo_key # The ID of the key for this crate (configured in /keys/demo_key.y
 
 preview:
   title: "Demo Crate (%page%/%max_page%)"
-  rows: 6
   page-change-sound:
     enabled: true
     sound: ui.button.click

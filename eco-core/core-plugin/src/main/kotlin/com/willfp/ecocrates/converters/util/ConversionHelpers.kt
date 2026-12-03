@@ -36,7 +36,6 @@ object ConversionHelpers {
 
         val preview = TransientConfig().apply {
             this["title"] = "Default Crate"
-            this["rows"] = 6
             val mask = TransientConfig().apply {
                 this["items"] = emptyList<String>()
                 this["pattern"] = mutableListOf(
