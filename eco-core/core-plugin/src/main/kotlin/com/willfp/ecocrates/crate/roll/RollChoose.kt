@@ -1,5 +1,6 @@
 package com.willfp.ecocrates.crate.roll
 
+import wiki.ecohub.modules.menus.page.MaskPages
 import com.willfp.ecocrates.crate.OpenMethod
 import com.willfp.ecocrates.crate.isOpeningCrate
 import com.willfp.ecocrates.plugin
@@ -91,11 +92,9 @@ class RollChoose private constructor(
 
     private val gui = run {
         val pattern = plugin.configYml.getStrings("rolls.choose.mask.pattern")
-        val perPage = pattern.sumOf { line -> line.count { it.equals('i', ignoreCase = true) } }
-            .coerceAtLeast(1)
         val pagedRewards = if (choices.size == 1) choices.shown else eligibleRewards
-        val maxPages = (pagedRewards.size / perPage + if (pagedRewards.size % perPage > 0) 1 else 0)
-            .coerceAtLeast(1)
+        val pages = MaskPages(pattern, 'i', pagedRewards.indices.toList())
+        val maxPages = pages.count
 
         val pageChangeSound = PlayableSound.create(plugin.configYml.getSubsection("rolls.choose.page-change-sound"))
 
@@ -114,18 +113,7 @@ class RollChoose private constructor(
                 addPage(pageNum) {
                     setMask(plugin.configYml, "rolls.choose")
 
-                    var rewardIndex = (pageNum - 1) * perPage
-                    pattern.forEachIndexed { rowIndex, line ->
-                        line.forEachIndexed { colIndex, character ->
-                            if (character.equals('i', ignoreCase = true)) {
-                                optionSlot(rewardIndex)?.let {
-                                    setSlot(row = rowIndex + 1, column = colIndex + 1, slot = it)
-                                }
-
-                                rewardIndex++
-                            }
-                        }
-                    }
+                    pages.fill(this, pageNum, ::optionSlot)
                 }
             }
 
