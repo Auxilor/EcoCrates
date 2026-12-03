@@ -6,7 +6,6 @@ import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.RewardSource
 import com.willfp.ecocrates.util.RollItems
-import com.willfp.ecocrates.util.lerp
 import org.bukkit.Color
 import org.bukkit.Location
 import org.bukkit.Particle
@@ -15,6 +14,7 @@ import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
 import wiki.ecohub.game.entity.teleportRegionAware
+import wiki.ecohub.math.lerp
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -80,7 +80,7 @@ class RollStrike private constructor(
             item.velocity = Vector(0, 0, 0)
             item.teleportRegionAware(
                 start.clone().add(
-                    Vector(0.0, lerp(start = 0.0, end = height, fraction = tick.toDouble() / riseTime), 0.0)
+                    Vector(0.0, lerp(0.0, height, tick.toDouble() / riseTime), 0.0)
                 )
             )
 
