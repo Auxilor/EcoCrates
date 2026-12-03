@@ -1,0 +1,178 @@
+# Russian text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#6dd5ed&lEcoCrates&r &8» &r"
+  no-permission: "&cУ тебя нет прав на это!"
+  not-player: "&cЭту команду может выполнить только игрок"
+  invalid-command: "&cНеизвестная подкоманда!"
+  reloaded: "Перезагружено за %time%мс! Загружено ящиков: %crates%, наград: %rewards%, ключей: %keys%."
+  not-enough-keys: "&cУ тебя недостаточно ключей, чтобы открыть %crate%&c!"
+  player-not-enough-keys: "&cУ %player%&c недостаточно ключей, чтобы открыть %crate%&c!"
+  cannot-afford: "&cУ тебя недостаточно денег, чтобы открыть %crate%&c!"
+  must-specify-crate: "&cУкажи существующий ящик!"
+  invalid-crate: "&cНеизвестный ящик!"
+  must-specify-player: "&cУкажи игрока!"
+  invalid-player: "&cНеизвестный игрок!"
+  gave-keys: "Выдано %amount%&f ключ(ей) %crate%&f игроку %user%&f!"
+  gave-keys-all: "Выдано %amount%&f ключ(ей) %crate%&f всем игрокам онлайн!"
+  gave-keys-offline: "Выдано %amount%&f ключ(ей) %crate%&f всем игрокам онлайн и офлайн!"
+  took-keys: "Забрано %amount%&f ключ(ей) %crate%&f у %user%&f!"
+  not-enough-took-keys: "&cУ %user%&f недостаточно ключей %crate%, чтобы их забрать!"
+  must-target-block: "&cТы должен смотреть на блок!"
+  set-block-as-crate: "Блок назначен ящиком!"
+  removed-crate: "Ящик удалён!"
+  cannot-break-crate: "&cЭтот блок — ящик! Присядь и сломай его, имея право, чтобы удалить ящик."
+  all-rewards-used: "&cТы уже выиграл всё из этого ящика!"
+  resetting-wins: "&fСброс выигрышей %user%&f..."
+  reset-wins: "&fВыигрыши %user%&f сброшены!"
+  must-specify-reward: "&cУкажи награду или all!"
+  invalid-reward: "&cНеизвестная награда!"
+  reset-total-wins: "&fОбщие выигрыши для %reward%&f сброшены!"
+  no-crate-permission: "&cУ тебя нет прав открывать %crate%&c!"
+  must-specify-converter: "&cУкажи существующий конвертер!"
+  invalid-converter: "&cНеизвестный конвертер!"
+  converted: "&aКонвертация прошла успешно!"
+  converting: "Попытка конвертации..."
+  offline-keys-received: "Пока тебя не было, ты получил %amount%&f ключ(ей) %crate%&f!"
+  offline-reward-received: "Ты получил %reward%&f из ящика %crate%&f, открытого перед выходом!"
+  key-trade-sent: "&aВыдано %amount%x ключей %key% игроку %player%."
+  key-trade-received: "&aТы получил %amount%x ключей %key% от %player%!"
+  key-not-tradeable: "&cЭтим ключом нельзя обмениваться."
+  key-trade-insufficient: "&cУ тебя недостаточно ключей %key%!"
+  must-specify-key: "&cУкажи существующий ключ!"
+  invalid-key: "&cНеизвестный ключ!"
+  # %envoy_category%, %envoy_rarity% and
+  # %envoy_category% and %envoy_rarity% are available in every envoy message
+  # below that has the relevant context - the same names the effect chains use.
+  # Both carry display names, not IDs.
+  envoy-already-active: "&cАирдроп уже идёт! Сначала используй /ecocrates envoy end."
+  envoy-not-active: "&cСейчас нет активного аирдропа."
+  envoy-start-failed: "&cНе удалось запустить этот аирдроп — подробности в консоли."
+  envoy-no-top-collector: "Никто"
+  envoy-started: "&fАирдроп %envoy_category% &fзапущен, ящиков: %amount%&f!"
+  envoy-ended: "&fАирдроп %envoy_category% &fзавершён."
+  envoy-on-cooldown: "&cПодожди %seconds%с, прежде чем открыть ещё один ящик аирдропа %envoy_rarity%&c!"
+  envoy-no-rewards: "&cУ ящика аирдропа %envoy_rarity% &cнет настроенных наград!"
+  flare-on-cooldown: "&cПодожди %seconds%с, прежде чем использовать ещё одну сигнальную ракету!"
+  flare-cannot-afford: "&cТебе не по карману эта сигнальная ракета! Цена: %price%"
+  compass-activated: "&bКомпас аирдропа активен на %seconds%с!"
+  compass-expired: "&7Действие твоего компаса аирдропа закончилось."
+  compass-already-active: "&cУ тебя уже есть активный компас!"
+  compass-on-cooldown: "&cПодожди %seconds%с, прежде чем использовать ещё один компас!"
+  compass-cannot-afford: "&cТебе не по карману этот компас! Цена: %price%"
+  compass-wrong-envoy: "&cЭтот компас не работает с аирдропом %envoy_category%&c."
+  compass-nothing-to-track: "&cСейчас в этом мире нет ящиков аирдропа, которые можно отследить."
+  gave-envoy-item: "Выдано %amount%&f %item%&f для аирдропа %envoy_category% &fигроку %user%&f!"
+  gave-envoy-item-all: "Выдано %amount%&f %item%&f для аирдропа %envoy_category% &fвсем игрокам онлайн!"
+  gave-envoy-item-offline: "Выдано %amount%&f %item%&f для аирдропа %envoy_category% &fвсем игрокам онлайн и офлайн!"
+  took-envoy-item: "Забрано %amount%&f %item%&f для аирдропа %envoy_category% &fу %user%&f!"
+  not-enough-took-envoy-item: "&cУ %user%&f недостаточно %item%&f, чтобы забрать!"
+  envoy-item-not-enabled: "&cУ аирдропа %envoy_category% &cэтот предмет не включён."
+  offline-envoy-items-received: "Пока тебя не было, ты получил %amount%&f %item%&f!"
+  must-specify-envoy: "&cУкажи существующий аирдроп!"
+  invalid-envoy: "&cНеизвестный аирдроп!"
+  envoy-not-points-mode: "&cЭтот аирдроп появляется в радиусе — у него нет точек для установки."
+  envoy-point-set: "&fТочка &a#%number% &fустановлена для аирдропа %envoy_category%&f."
+  envoy-point-unset: "&fТочка &a#%number% &fудалена из аирдропа %envoy_category%&f."
+  envoy-point-not-found: "&cУ этого аирдропа нет точки с таким номером."
+  must-specify-point: "&cУкажи номер точки!"
+  envoy-locate-header: "&fОставшиеся ящики аирдропа %envoy_category%&f &7(нажми, чтобы телепортироваться)&f:"
+  envoy-locate-line: "&8 - &f#%number% &7%envoy_rarity% &8| &f%world% &7%x%, %y%, %z%"
+  envoy-locate-empty: "&cЯщиков аирдропа не осталось."
+  envoy-teleported: "&fТы телепортирован к ящику аирдропа &a#%number%&f."
+  invalid-coordinates: "&cЭти координаты не являются числами!"
+  envoy-placeholder-none: "Нет" # Shown by envoy placeholders when no envoy is running
+  invalid-pouch: "&cЭтого мешочка больше нет!"
+  no-pouch-permission: "&cУ тебя нет прав открывать %name%&c!"
+  pouch-cannot-afford: "&cТебе не по карману открыть %name%&c! Цена: %price%"
+  offline-items-received: "Пока тебя не было, ты получил %amount%&f %item%&f!"
+  must-specify-type: "&cУкажи тип: %types%"
+  invalid-type: "&cНеизвестный тип! Используй один из: %types%"
+  must-specify-id: "&cУкажи ID!"
+  invalid-variant: "&cНеверный вариант! Используй один из: %variants%"
+  invalid-amount: "&cНеверное количество или вариант! Количество должно быть целым числом больше 0."
+  deprecated-command-syntax: "&eЭтот синтаксис команды устарел и будет удалён в будущем обновлении. Используй: &f%command%"
+  gave-item: "Выдано %amount%&f %item%&f игроку %user%&f!"
+  gave-item-all: "Выдано %amount%&f %item%&f всем игрокам онлайн!"
+  gave-item-offline: "Выдано %amount%&f %item%&f всем игрокам онлайн и офлайн!"
+  took-item: "Забрано %amount%&f %item%&f у %user%&f!"
+  not-enough-took-item: "&cУ %user%&f нет %amount%&f %item%&f, чтобы забрать!"
+  invalid-page: "&cНеверная страница!"
+  last-winner-none: "Никто" # Shown by the last winner placeholders when nobody has won from a crate yet.
+
+top-line-format: "%rank%. %player% - %opens%"
+top:
+  empty-position: "&cН/Д"
+  format:
+    - "---- Таблица лидеров %crate%&r ----"
+    - "%lines%"
+
+configs:
+  config:
+    reroll:
+      title: "Принять награду?"
+      reroll:
+        name: "&6Перебросить"
+        lore:
+          - "&fНе нравится предмет?"
+          - "&fНажми, чтобы попробовать снова"
+          - "&fи получить что-то другое!"
+          - ""
+          - "&fЦена: &e%price%"
+      multi:
+        title: "Принять награды?"
+        accept:
+          item: "lime_stained_glass_pane name:\"&aПринять всё\""
+        reroll-lore:
+          - ""
+          - "&fНажми, чтобы перебросить эту награду"
+          - "&fЦена: &e%price%"
+    pay-to-open-confirm:
+      title: "Открыть %crate%?"
+      confirm:
+        name: "&aПодтвердить"
+        lore:
+          - "&fОткрыть %crate% &fза &e%price%"
+      cancel:
+        name: "&cОтмена"
+    keygui:
+      title: "Твои ключи (%page%/%max_page%)"
+      forwards-arrow:
+        item: "arrow name:\"&fСледующая страница\""
+        item-inactive: "gray_dye name:\"&7Следующая страница\""
+      backwards-arrow:
+        item: "arrow name:\"&fПредыдущая страница\""
+        item-inactive: "gray_dye name:\"&7Предыдущая страница\""
+    rolls:
+      elimination:
+        eliminated: "red_stained_glass_pane name:\"&cВыбыл!\""
+      pick:
+        title: "Выбери коробку!"
+        box: "chest name:\"&e&lНажми, чтобы выбрать!\""
+      choose:
+        title: "Выбери награду! (%page%/%max_page%)"
+        forwards-arrow:
+          item: "arrow name:\"&fСледующая страница\""
+          item-inactive: "gray_dye name:\"&7Следующая страница\""
+        backwards-arrow:
+          item: "arrow name:\"&fПредыдущая страница\""
+          item-inactive: "gray_dye name:\"&7Предыдущая страница\""
+      match:
+        title: "Найди пару!"
+        card: "gray_stained_glass_pane name:\"&e&lСотри!\""
+      hologram:
+        winner:
+          - "&a&lТы выиграл!"
+          - "&f%reward%"

@@ -1,0 +1,178 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#6dd5ed&lEcoCrates&r &8» &r"
+  no-permission: "&cBunu yapmaya iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %crates% kasa, %rewards% ödül ve %keys% anahtar yüklendi."
+  not-enough-keys: "&c%crate%&c açmak için yeterli anahtarın yok!"
+  player-not-enough-keys: "&c%player%&c, %crate%&c açmak için yeterli anahtara sahip değil!"
+  cannot-afford: "&c%crate%&c açmak için yeterli paran yok!"
+  must-specify-crate: "&cGeçerli bir kasa belirtmelisin!"
+  invalid-crate: "&cBilinmeyen kasa!"
+  must-specify-player: "&cBir oyuncu belirtmelisin!"
+  invalid-player: "&cBilinmeyen oyuncu!"
+  gave-keys: "%user%&f adlı oyuncuya %amount%&f %crate%&f anahtarı verildi!"
+  gave-keys-all: "Tüm çevrimiçi oyunculara %amount%&f %crate%&f anahtarı verildi!"
+  gave-keys-offline: "Tüm çevrimiçi ve çevrimdışı oyunculara %amount%&f %crate%&f anahtarı verildi!"
+  took-keys: "%user%&f adlı oyuncudan %amount%&f %crate%&f anahtarı alındı!"
+  not-enough-took-keys: "&c%user%&f, alınacak kadar %crate% anahtarına sahip değil!"
+  must-target-block: "&cBir bloğa bakıyor olmalısın!"
+  set-block-as-crate: "Blok kasa olarak ayarlandı!"
+  removed-crate: "Kasa kaldırıldı!"
+  cannot-break-crate: "&cBu blok bir kasa! Kaldırmak için yetkiyle eğilip kır."
+  all-rewards-used: "&cBu kasadaki her şeyi zaten kazandın!"
+  resetting-wins: "&f%user%&f adlı oyuncunun kazançları sıfırlanıyor..."
+  reset-wins: "&f%user%&f adlı oyuncunun kazançları sıfırlandı!"
+  must-specify-reward: "&cBir ödül ya da all belirtmelisin!"
+  invalid-reward: "&cBilinmeyen ödül!"
+  reset-total-wins: "&f%reward%&f için toplam kazançlar sıfırlandı!"
+  no-crate-permission: "&c%crate%&c açma iznin yok!"
+  must-specify-converter: "&cGeçerli bir dönüştürücü belirtmelisin!"
+  invalid-converter: "&cBilinmeyen dönüştürücü!"
+  converted: "&aBaşarıyla dönüştürüldü!"
+  converting: "Dönüştürülmeye çalışılıyor..."
+  offline-keys-received: "Çevrimdışıyken %amount%&f %crate%&f anahtarı aldın!"
+  offline-reward-received: "Ayrılmadan önce açtığın %crate%&f kasasından %reward%&f aldın!"
+  key-trade-sent: "&a%player% adlı oyuncuya %amount%x %key% anahtarı verildi."
+  key-trade-received: "&a%player% adlı oyuncudan %amount%x %key% anahtarı aldın!"
+  key-not-tradeable: "&cBu anahtar takas edilemez."
+  key-trade-insufficient: "&cYeterli %key% anahtarın yok!"
+  must-specify-key: "&cGeçerli bir anahtar belirtmelisin!"
+  invalid-key: "&cBilinmeyen anahtar!"
+  # %envoy_category%, %envoy_rarity% and
+  # %envoy_category% and %envoy_rarity% are available in every envoy message
+  # below that has the relevant context - the same names the effect chains use.
+  # Both carry display names, not IDs.
+  envoy-already-active: "&cZaten bir envoy devam ediyor! Önce /ecocrates envoy end kullan."
+  envoy-not-active: "&cŞu anda devam eden bir envoy yok."
+  envoy-start-failed: "&cBu envoy başlatılamadı - ayrıntılar için konsola bak."
+  envoy-no-top-collector: "Kimse"
+  envoy-started: "&f%envoy_category% &fenvoy'u %amount% &fkasayla başlatıldı!"
+  envoy-ended: "&f%envoy_category% &fenvoy'u sona erdi."
+  envoy-on-cooldown: "&cBaşka bir %envoy_rarity% &cenvoy kasası açmadan önce %seconds%s beklemelisin!"
+  envoy-no-rewards: "&c%envoy_rarity% &cenvoy kasasında ayarlanmış ödül yok!"
+  flare-on-cooldown: "&cBaşka bir işaret fişeği kullanmadan önce %seconds%s beklemelisin!"
+  flare-cannot-afford: "&cBu işaret fişeğini kullanmaya paran yetmiyor! Fiyat: %price%"
+  compass-activated: "&bEnvoy pusulası %seconds%s boyunca aktif!"
+  compass-expired: "&7Envoy pusulanın süresi doldu."
+  compass-already-active: "&cZaten aktif bir pusulan var!"
+  compass-on-cooldown: "&cBaşka bir pusula kullanmadan önce %seconds%s beklemelisin!"
+  compass-cannot-afford: "&cBu pusulayı kullanmaya paran yetmiyor! Fiyat: %price%"
+  compass-wrong-envoy: "&cBu pusula %envoy_category% &cenvoy'unda çalışmaz."
+  compass-nothing-to-track: "&cŞu anda bu dünyada izlenebilecek envoy kasası yok."
+  gave-envoy-item: "%user%&f adlı oyuncuya %envoy_category% &fenvoy'u için %amount%&f %item%&f verildi!"
+  gave-envoy-item-all: "Tüm çevrimiçi oyunculara %envoy_category% &fenvoy'u için %amount%&f %item%&f verildi!"
+  gave-envoy-item-offline: "Tüm çevrimiçi ve çevrimdışı oyunculara %envoy_category% &fenvoy'u için %amount%&f %item%&f verildi!"
+  took-envoy-item: "%user%&f adlı oyuncudan %envoy_category% &fenvoy'u için %amount%&f %item%&f alındı!"
+  not-enough-took-envoy-item: "&c%user%&f, alınacak kadar %item%&f sahibi değil!"
+  envoy-item-not-enabled: "&c%envoy_category% &cenvoy'unda bu eşya etkin değil."
+  offline-envoy-items-received: "Çevrimdışıyken %amount%&f %item%&f aldın!"
+  must-specify-envoy: "&cGeçerli bir envoy belirtmelisin!"
+  invalid-envoy: "&cBilinmeyen envoy!"
+  envoy-not-points-mode: "&cBu envoy yarıçap içinde doğar - ayarlanacak noktası yok."
+  envoy-point-set: "&f%envoy_category% &fenvoy'u için &a#%number% &fnoktası ayarlandı."
+  envoy-point-unset: "&f%envoy_category% &fenvoy'undan &a#%number% &fnoktası kaldırıldı."
+  envoy-point-not-found: "&cBu envoy'da bu numaraya sahip bir nokta yok."
+  must-specify-point: "&cBir nokta numarası belirtmelisin!"
+  envoy-locate-header: "&fKalan %envoy_category% &fenvoy kasaları &7(ışınlanmak için tıkla)&f:"
+  envoy-locate-line: "&8 - &f#%number% &7%envoy_rarity% &8| &f%world% &7%x%, %y%, %z%"
+  envoy-locate-empty: "&cHiç envoy kasası kalmadı."
+  envoy-teleported: "&f&a#%number%&f envoy kasasına ışınlandın."
+  invalid-coordinates: "&cBu koordinatlar geçerli sayılar değil!"
+  envoy-placeholder-none: "Yok" # Shown by envoy placeholders when no envoy is running
+  invalid-pouch: "&cBu kese artık mevcut değil!"
+  no-pouch-permission: "&c%name%&c açma iznin yok!"
+  pouch-cannot-afford: "&c%name%&c açmaya paran yetmiyor! Fiyat: %price%"
+  offline-items-received: "Çevrimdışıyken %amount%&f %item%&f aldın!"
+  must-specify-type: "&cBir tür belirtmelisin: %types%"
+  invalid-type: "&cBilinmeyen tür! Şunlardan birini kullan: %types%"
+  must-specify-id: "&cBir ID belirtmelisin!"
+  invalid-variant: "&cGeçersiz seçenek! Şunlardan birini kullan: %variants%"
+  invalid-amount: "&cGeçersiz miktar ya da seçenek! Miktar 0'dan büyük bir tam sayı olmalı."
+  deprecated-command-syntax: "&eBu komut sözdizimi artık önerilmiyor ve gelecekteki bir güncellemede kaldırılacak. Şunu kullan: &f%command%"
+  gave-item: "%user%&f adlı oyuncuya %amount%&f %item%&f verildi!"
+  gave-item-all: "Tüm çevrimiçi oyunculara %amount%&f %item%&f verildi!"
+  gave-item-offline: "Tüm çevrimiçi ve çevrimdışı oyunculara %amount%&f %item%&f verildi!"
+  took-item: "%user%&f adlı oyuncudan %amount%&f %item%&f alındı!"
+  not-enough-took-item: "&c%user%&f, alınacak %amount%&f %item%&f sahibi değil!"
+  invalid-page: "&cGeçersiz sayfa!"
+  last-winner-none: "Kimse" # Shown by the last winner placeholders when nobody has won from a crate yet.
+
+top-line-format: "%rank%. %player% - %opens%"
+top:
+  empty-position: "&cYok"
+  format:
+    - "---- %crate%&r Sıralaması ----"
+    - "%lines%"
+
+configs:
+  config:
+    reroll:
+      title: "Ödülünü kabul ediyor musun?"
+      reroll:
+        name: "&6Yeniden Çek"
+        lore:
+          - "&fEşyandan memnun değil misin?"
+          - "&fBaşka bir şey kazanma şansı"
+          - "&fiçin tekrar denemek üzere tıkla!"
+          - ""
+          - "&fFiyat: &e%price%"
+      multi:
+        title: "Ödüllerini kabul ediyor musun?"
+        accept:
+          item: "lime_stained_glass_pane name:\"&aHepsini kabul et\""
+        reroll-lore:
+          - ""
+          - "&fBu ödülü yeniden çekmek için tıkla"
+          - "&fFiyat: &e%price%"
+    pay-to-open-confirm:
+      title: "%crate% açılsın mı?"
+      confirm:
+        name: "&aOnayla"
+        lore:
+          - "&f%crate% &fkasasını &e%price% &fkarşılığında aç"
+      cancel:
+        name: "&cİptal"
+    keygui:
+      title: "Anahtarların (%page%/%max_page%)"
+      forwards-arrow:
+        item: "arrow name:\"&fSonraki Sayfa\""
+        item-inactive: "gray_dye name:\"&7Sonraki Sayfa\""
+      backwards-arrow:
+        item: "arrow name:\"&fÖnceki Sayfa\""
+        item-inactive: "gray_dye name:\"&7Önceki Sayfa\""
+    rolls:
+      elimination:
+        eliminated: "red_stained_glass_pane name:\"&cElendi!\""
+      pick:
+        title: "Bir kutu seç!"
+        box: "chest name:\"&e&lSeçmek için tıkla!\""
+      choose:
+        title: "Ödülünü seç! (%page%/%max_page%)"
+        forwards-arrow:
+          item: "arrow name:\"&fSonraki Sayfa\""
+          item-inactive: "gray_dye name:\"&7Sonraki Sayfa\""
+        backwards-arrow:
+          item: "arrow name:\"&fÖnceki Sayfa\""
+          item-inactive: "gray_dye name:\"&7Önceki Sayfa\""
+      match:
+        title: "Bir çift bul!"
+        card: "gray_stained_glass_pane name:\"&e&lKazı!\""
+      hologram:
+        winner:
+          - "&a&lKazandın!"
+          - "&f%reward%"
