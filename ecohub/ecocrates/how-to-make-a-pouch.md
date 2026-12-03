@@ -48,8 +48,7 @@ preview-on-shift: true # Shift right-click opens the preview instead of the pouc
 
 # === Item: the pouch players hold ===
 item:
-  item: leather # The pouch item
-  name: "&aMining Pouch"
+  item: leather name:"&aMining Pouch" # The pouch item
   lore: # Lore applied to the pouch
     - "&fRight click to open"
     - "&fShift + right click to preview"
@@ -154,8 +153,7 @@ The pouch item players hold, with its lore and an optional crafting recipe.
 
 ```yaml
 item:
-  item: leather # The pouch item
-  name: "&aMining Pouch"
+  item: leather name:"&aMining Pouch" # The pouch item
   lore: # Lore applied to the pouch
     - "&fRight click to open"
     - "&fShift + right click to preview"
@@ -178,8 +176,6 @@ item:
 :::info
 Every pouch is registered as a custom item, `ecocrates:pouch_<id>`, so you can sell it in shops or give it with any plugin that supports item lookups. Pouches can never be placed, even if the item is a block.
 :::
-
-The older form with the name inline in the lookup string (`item: leather name:"&aMining Pouch"`) still works; a `name` key wins over it.
 
 ### Price
 
