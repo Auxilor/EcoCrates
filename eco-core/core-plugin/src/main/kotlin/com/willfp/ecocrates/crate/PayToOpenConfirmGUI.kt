@@ -5,6 +5,7 @@ import org.bukkit.entity.Player
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.modules.menus.addCustomSlots
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.getSlotLocations
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.MenuBuilder
@@ -25,7 +26,7 @@ object PayToOpenConfirmGUI {
             .replace(oldValue = "%crate%", newValue = crate.name)
             .replace(oldValue = "%price%", newValue = priceDisplay)
 
-        val menu = menu(plugin.configYml.getInt("$path.rows")) {
+        val menu = menu(plugin.configYml.getGUIRows(path)) {
             setMask(plugin.configYml, path)
 
             setTitle(plugin.configYml.getFormattedString("$path.title").withPlaceholders())

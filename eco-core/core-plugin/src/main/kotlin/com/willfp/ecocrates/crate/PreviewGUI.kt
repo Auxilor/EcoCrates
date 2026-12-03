@@ -13,6 +13,7 @@ import wiki.ecohub.game.sound.PlayableSound
 import wiki.ecohub.modules.menus.addPage
 import wiki.ecohub.modules.menus.addPageChanger
 import wiki.ecohub.modules.menus.component.GUIComponent
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.getSlotLocations
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.Menu
@@ -29,7 +30,7 @@ import wiki.ecohub.ui.text.StringUtils
  * block. Shared by crates and pouches.
  */
 object PreviewGUI {
-    fun build(config: Config, source: RewardSource): Menu = menu(config.getInt("preview.rows")) {
+    fun build(config: Config, source: RewardSource): Menu = menu(config.getGUIRows("preview")) {
         val pages = config.getSubsections("preview.pages")
         val hideUnobtainable = config.getBool("preview.hide-unobtainable")
 

@@ -10,6 +10,7 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.price.ConfiguredPrice
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.getSlotLocations
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.setMask
@@ -31,7 +32,7 @@ object ReRollGUI {
         val price = session.sessionSource.rerollPrice(pick)
         val priceDisplay = price.getDisplay(player)
 
-        val menu = menu(plugin.configYml.getInt("reroll.rows")) {
+        val menu = menu(plugin.configYml.getGUIRows("reroll")) {
             setMask(plugin.configYml, "reroll")
 
             setTitle(plugin.configYml.getFormattedString("reroll.title"))

@@ -8,6 +8,7 @@ import wiki.ecohub.core.price.ConfiguredPrice
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.modules.menus.SlotLocation
 import wiki.ecohub.modules.menus.getConfigItem
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.getSlotLocations
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.MenuBuilder
@@ -36,7 +37,7 @@ internal object MultiReRollGUI {
     }
 
     private fun buildMenu(session: OpenSession, picks: List<OpenPick>) =
-        menu(plugin.configYml.getInt("reroll.multi.rows")) {
+        menu(plugin.configYml.getGUIRows("reroll.multi")) {
             val player = session.player
             val isHandled = AtomicBoolean(false)
 

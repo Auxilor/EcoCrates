@@ -6,6 +6,7 @@ import wiki.ecohub.game.sound.PlayableSound
 import wiki.ecohub.modules.menus.addCustomSlots
 import wiki.ecohub.modules.menus.addPage
 import wiki.ecohub.modules.menus.addPageChanger
+import wiki.ecohub.modules.menus.getGUIRows
 import wiki.ecohub.modules.menus.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.page.PageChanger
@@ -25,7 +26,7 @@ object KeyGUI {
 
         val pageChangeSound = PlayableSound.create(plugin.configYml.getSubsection("keygui.page-change-sound"))
 
-        menu = menu(plugin.configYml.getInt("keygui.rows")) {
+        menu = menu(plugin.configYml.getGUIRows("keygui")) {
             setTitle(plugin.configYml.getFormattedString("keygui.title"))
 
             maxPages(maxPage)
