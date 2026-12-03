@@ -3,11 +3,11 @@ package com.willfp.ecocrates.envoy
 import com.willfp.ecocrates.envoy.spawn.RadiusBox
 import com.willfp.ecocrates.envoy.spawn.SpawnLocationMode
 import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.util.weightedRandom
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.core.registry.KRegistrable
 import wiki.ecohub.core.stdlib.NamedValue
+import wiki.ecohub.math.weight.weightedRandom
 import wiki.ecohub.rules.chain.NormalExecutorFactory
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.holder.GlobalDispatcher

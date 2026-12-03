@@ -5,22 +5,12 @@ import com.willfp.ecocrates.plugin
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.ui.placeholder.type.PlayerPlaceholder
 import wiki.ecohub.ui.placeholder.type.PlayerlessPlaceholder
+import wiki.ecohub.ui.text.formatClock
+
+private const val TICKS_PER_SECOND = 20L
 
 /** Registers PlaceholderAPI-style placeholders for the active envoy session and per-category schedule info. */
 object EnvoyPlaceholders {
-    /**
-     * Formats ticks as hh:mm:ss, so a scoreboard can show a countdown
-     * directly. Companion `_seconds` placeholders expose the raw number
-     * for maths.
-     */
-    private fun formatTicks(ticks: Int): String {
-        val totalSeconds = (ticks / 20).coerceAtLeast(0)
-        val hours = totalSeconds / 3600
-        val minutes = (totalSeconds % 3600) / 60
-        val seconds = totalSeconds % 60
-        return "%02d:%02d:%02d".format(hours, minutes, seconds)
-    }
-
     private fun none() = plugin.langYml.getMessage("envoy-placeholder-none")
 
     /** Registers the global `envoy_active_*` placeholders. Call once, on plugin enable. */
@@ -52,7 +42,7 @@ object EnvoyPlaceholders {
         }.register()
 
         PlayerlessPlaceholder(plugin, "envoy_active_remaining_time") {
-            EnvoySessions.active?.let { formatTicks(it.ticksRemaining) } ?: none()
+            EnvoySessions.active?.let { formatClock(it.ticksRemaining / TICKS_PER_SECOND) } ?: none()
         }.register()
 
         PlayerlessPlaceholder(plugin, "envoy_active_remaining_seconds") {
@@ -80,7 +70,7 @@ object EnvoyPlaceholders {
      */
     internal fun registerFor(category: EnvoyCategory) {
         PlayerlessPlaceholder(plugin, "envoy_${category.id}_time_to_start") {
-            EnvoySessions.ticksUntilStart(category)?.let { formatTicks(it) } ?: none()
+            EnvoySessions.ticksUntilStart(category)?.let { formatClock(it / TICKS_PER_SECOND) } ?: none()
         }.register()
 
         PlayerlessPlaceholder(plugin, "envoy_${category.id}_seconds_to_start") {

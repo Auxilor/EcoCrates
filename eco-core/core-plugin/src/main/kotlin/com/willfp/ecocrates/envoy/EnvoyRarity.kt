@@ -3,7 +3,6 @@ package com.willfp.ecocrates.envoy
 import com.willfp.ecocrates.plugin
 import com.willfp.ecocrates.reward.Reward
 import com.willfp.ecocrates.reward.Rewards
-import com.willfp.ecocrates.util.weightedRandom
 import org.bukkit.Color
 import org.bukkit.Location
 import org.bukkit.entity.Player
@@ -15,6 +14,7 @@ import wiki.ecohub.game.block.lookup.TestableBlock
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.game.sound.AbstractPlayableSound
 import wiki.ecohub.game.sound.PlayableSound
+import wiki.ecohub.math.weight.weightedRandom
 import wiki.ecohub.rules.chain.NormalExecutorFactory
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.trigger.TriggerData

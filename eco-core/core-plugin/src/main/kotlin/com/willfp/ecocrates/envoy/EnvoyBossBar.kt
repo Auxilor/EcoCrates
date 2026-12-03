@@ -4,6 +4,9 @@ import com.willfp.ecocrates.envoy.session.EnvoySession
 import wiki.ecohub.config.Config
 import wiki.ecohub.ui.display.bossbar.getBossBarColor
 import wiki.ecohub.ui.display.bossbar.getBossBarOverlay
+import wiki.ecohub.ui.text.formatClock
+
+private const val TICKS_PER_SECOND = 20L
 
 /**
  * A category's session bossbar. Shown to every online player for the duration of that
@@ -41,7 +44,7 @@ class EnvoyBossBar(
             .replace("%envoy_category%", category.name)
             .replace("%envoy_remaining_crates%", session.spawns.size.toString())
             .replace("%envoy_total_crates%", session.totalSpawned.toString())
-            .replace("%envoy_remaining_time%", formatTicks(session.ticksRemaining))
+            .replace("%envoy_remaining_time%", formatClock(session.ticksRemaining / TICKS_PER_SECOND, hours = false))
             .replace("%envoy_remaining_seconds%", (session.ticksRemaining / 20).coerceAtLeast(0).toString())
     }
 
@@ -51,8 +54,4 @@ class EnvoyBossBar(
         return (session.ticksRemaining.toDouble() / duration).coerceIn(0.0, 1.0)
     }
 
-    private fun formatTicks(ticks: Int): String {
-        val totalSeconds = (ticks / 20).coerceAtLeast(0)
-        return "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
-    }
 }

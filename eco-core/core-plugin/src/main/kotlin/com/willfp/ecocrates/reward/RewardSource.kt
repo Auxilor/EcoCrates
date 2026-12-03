@@ -1,8 +1,8 @@
 package com.willfp.ecocrates.reward
 
 import com.willfp.ecocrates.crate.open.OpenPick
-import com.willfp.ecocrates.util.weightedRandom
 import org.bukkit.entity.Player
+import wiki.ecohub.math.weight.weightedRandom
 
 /** The source-type IDs used in pending-reward storage and permissions. */
 object SourceTypes {
