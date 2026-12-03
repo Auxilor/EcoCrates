@@ -162,7 +162,7 @@ Fired when a player collects a crate of this rarity.
 | `%reward_id%` | The won reward's ID |
 
 :::info
-These are display names, not IDs. `%envoy_rarity%` also reaches the reward's own `win-effects`, so a reward config can announce which rarity it came from. Both `%envoy_category%` and `%envoy_rarity%` work in `lang.yml` messages that carry the same context, so the vocabulary is consistent everywhere.
+These are display names, not IDs. `%envoy_rarity%` also reaches the reward's own `win-effects`, so a reward config can announce which rarity it came from. Both `%envoy_category%` and `%envoy_rarity%` work in language file messages that carry the same context, so the vocabulary is consistent everywhere.
 :::
 
 ## Session-wide effects
