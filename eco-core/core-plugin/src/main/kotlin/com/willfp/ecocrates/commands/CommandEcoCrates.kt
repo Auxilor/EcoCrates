@@ -14,21 +14,19 @@ import wiki.ecohub.modules.leaderboards.topSubcommand
 /** Root `/ecocrates` command; dispatches to all crate-related subcommands. */
 internal fun ecoCratesCommand(): EcoCommand =
     plugin.command(name = "ecocrates", permission = "ecocrates.command.ecocrates") {
-        mount(
-            CommandOpen,
-            CommandPreview,
-            CommandGive,
-            CommandKeys,
-            CommandSet,
-            CommandForceOpen,
-            CommandResetWins,
-            CommandResetTotalWins,
-            CommandConvert,
-            CommandGiveall,
-            CommandTake,
-            CommandGiveoffline,
-            CommandSend
-        )
+        openCommand()
+        previewCommand()
+        giveCommand()
+        keysCommand()
+        setCommand()
+        forceOpenCommand()
+        resetWinsCommand()
+        resetTotalWinsCommand()
+        convertCommand()
+        giveAllCommand()
+        takeCommand()
+        giveOfflineCommand()
+        sendCommand()
         reloadSubcommand(
             "ecocrates.command.reload",
             "crates" to { Crates.values().size },

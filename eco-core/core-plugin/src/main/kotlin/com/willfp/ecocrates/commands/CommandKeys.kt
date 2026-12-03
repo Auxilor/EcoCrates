@@ -2,15 +2,13 @@ package com.willfp.ecocrates.commands
 
 import com.willfp.ecocrates.crate.KeyGUI
 import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
+import wiki.ecohub.core.command.CommandBuilder
 
-object CommandKeys : EcoCratesSubcommand(
-    "keys",
-    "ecocrates.command.keys",
-    true
+internal fun CommandBuilder<CommandSender>.keysCommand() = playerSubcommand(
+    name = "keys",
+    permission = "ecocrates.command.keys"
 ) {
-    override fun onExecute(player: CommandSender, args: List<String>) {
-        player as Player
-        KeyGUI.open(player)
+    executes {
+        KeyGUI.open(sender)
     }
 }

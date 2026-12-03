@@ -1,42 +1,22 @@
 package com.willfp.ecocrates.commands
 
 import com.willfp.ecocrates.converters.Converters
-import com.willfp.ecocrates.plugin
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 
-object CommandConvert : EcoCratesSubcommand(
-    "convert",
-    "ecocrates.command.convert",
-    false
+internal fun CommandBuilder<CommandSender>.convertCommand() = subcommand(
+    name = "convert",
+    permission = "ecocrates.command.convert"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-converter"))
-            return
-        }
+    executes {
+        val converter = argument(0, "must-specify-converter", "invalid-converter") { Converters.get(it) }
 
-        val converter = Converters.get(args[0])
-
-        if (converter == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-converter"))
-            return
-        }
-
-        sender.sendMessage(plugin.langYml.getMessage("converting"))
+        reply("converting")
         converter.convert()
-        sender.sendMessage(plugin.langYml.getMessage("converted"))
+        reply("converted")
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val values = mutableListOf<String>()
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Converters.values().map { it.id },
-                values
-            )
-        }
-        return values
+    completes {
+        if (args.size == 1) Converters.values().map { it.id } else emptyList()
     }
 }

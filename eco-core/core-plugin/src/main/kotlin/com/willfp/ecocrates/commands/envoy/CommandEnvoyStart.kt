@@ -1,40 +1,26 @@
 package com.willfp.ecocrates.commands.envoy
 
-import com.willfp.ecocrates.commands.EcoCratesSubcommand
 import com.willfp.ecocrates.envoy.Envoys
 import com.willfp.ecocrates.envoy.session.EnvoySessions
 import com.willfp.ecocrates.envoy.withEnvoyPlaceholders
-import com.willfp.ecocrates.plugin
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 
 /** `/ecocrates envoy start <category>` - manually starts an envoy session for the given category. */
-object CommandEnvoyStart : EcoCratesSubcommand(
-    "start",
-    "ecocrates.command.envoy.start",
-    false
+internal fun CommandBuilder<CommandSender>.envoyStartCommand() = subcommand(
+    name = "start",
+    permission = "ecocrates.command.envoy.start"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-envoy"))
-            return
-        }
-
-        val category = Envoys[args[0]]
-
-        if (category == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-envoy"))
-            return
-        }
+    executes {
+        val category = argument(0, "must-specify-envoy", "invalid-envoy") { Envoys[it] }
 
         if (EnvoySessions.isActive()) {
-            sender.sendMessage(plugin.langYml.getMessage("envoy-already-active"))
-            return
+            fail("envoy-already-active")
         }
 
         EnvoySessions.start(category) { started ->
             if (!started) {
-                sender.sendMessage(plugin.langYml.getMessage("envoy-start-failed"))
+                reply("envoy-start-failed")
                 return@start
             }
 
@@ -46,17 +32,7 @@ object CommandEnvoyStart : EcoCratesSubcommand(
         }
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size <= 1) {
-            StringUtil.copyPartialMatches(
-                args.getOrElse(0) { "" },
-                Envoys.values().map { it.id },
-                completions
-            )
-        }
-
-        return completions
+    completes {
+        if (args.size <= 1) Envoys.values().map { it.id } else emptyList()
     }
 }

@@ -1,10 +1,10 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyEnd
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyLocate
-import com.willfp.ecocrates.commands.envoy.CommandEnvoySet
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyStart
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyUnset
+import com.willfp.ecocrates.commands.envoy.envoyEndCommand
+import com.willfp.ecocrates.commands.envoy.envoyLocateCommand
+import com.willfp.ecocrates.commands.envoy.envoySetCommand
+import com.willfp.ecocrates.commands.envoy.envoyStartCommand
+import com.willfp.ecocrates.commands.envoy.envoyUnsetCommand
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 
@@ -13,13 +13,13 @@ internal fun CommandBuilder<CommandSender>.envoyCommand() = subcommand(
     name = "envoy",
     permission = "ecocrates.command.envoy"
 ) {
-    mountEnvoySubcommands()
+    envoySubcommands()
 }
 
-internal fun CommandBuilder<CommandSender>.mountEnvoySubcommands() = mount(
-    CommandEnvoySet,
-    CommandEnvoyUnset,
-    CommandEnvoyLocate,
-    CommandEnvoyStart,
-    CommandEnvoyEnd
-)
+internal fun CommandBuilder<CommandSender>.envoySubcommands() {
+    envoySetCommand()
+    envoyUnsetCommand()
+    envoyLocateCommand()
+    envoyStartCommand()
+    envoyEndCommand()
+}

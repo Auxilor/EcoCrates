@@ -3,10 +3,8 @@ package com.willfp.ecocrates.commands
 import com.willfp.ecocrates.commands.target.GiveTargets
 import com.willfp.ecocrates.commands.target.LegacySyntax
 import com.willfp.ecocrates.commands.target.TargetCommands
-import com.willfp.ecocrates.plugin
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.game.entity.runOwned
 
@@ -14,50 +12,35 @@ import wiki.ecohub.game.entity.runOwned
  * `/ecocrates take <player> <type> <id> [variant] [amount]`. All-or-nothing:
  * takes nothing if the player doesn't have enough.
  */
-object CommandTake : EcoCratesSubcommand(
-    "take",
-    "ecocrates.command.take",
-    false
+internal fun CommandBuilder<CommandSender>.takeCommand() = subcommand(
+    name = "take",
+    permission = "ecocrates.command.take"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-player"))
-            return
-        }
-
-        val player = Bukkit.getPlayer(args[0])
-
-        if (player == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
-            return
-        }
-
-        val parsed = TargetCommands.parse(sender, args.drop(1), GiveTargets.giveTypes, LegacySyntax.GIVE) ?: return
-        val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return
+    executes {
+        val player = player(0)
+        val parsed = TargetCommands.parse(sender, args.drop(1), GiveTargets.giveTypes, LegacySyntax.GIVE)
+            ?: return@executes
+        val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return@executes
 
         player.runOwned(plugin) {
             val taken = target.take(player, resolved.id, resolved.variant, resolved.amount)
 
-            sender.sendMessage(
-                plugin.langYml.getMessage(if (taken) "took-item" else "not-enough-took-item")
-                    .replace("%amount%", resolved.amount.toString())
-                    .replace("%item%", target.displayName(resolved.id, resolved.variant))
-                    .replace("%user%", PlayerUtils.getSavedDisplayName(player))
+            reply(
+                if (taken) "took-item" else "not-enough-took-item",
+                "amount" to resolved.amount,
+                "item" to target.displayName(resolved.id, resolved.variant),
+                "user" to PlayerUtils.getSavedDisplayName(player)
             )
 
             TargetCommands.warnIfLegacy(sender, "take", args[0], resolved, includeAmount = true)
         }
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
+    completes {
         if (args.size <= 1) {
-            return StringUtil.copyPartialMatches(
-                args.firstOrNull() ?: "",
-                Bukkit.getOnlinePlayers().map { it.name },
-                mutableListOf()
-            )
+            playerNames()
+        } else {
+            TargetCommands.tabComplete(args.drop(1), GiveTargets.giveTypes, includeAmounts = true)
         }
-
-        return TargetCommands.tabComplete(args.drop(1), GiveTargets.giveTypes, includeAmounts = true)
     }
 }

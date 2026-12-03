@@ -1,32 +1,28 @@
 package com.willfp.ecocrates.commands
 
 import com.willfp.ecocrates.crate.Keys
-import com.willfp.ecocrates.crate.SharedKey
 import com.willfp.ecocrates.plugin
-import org.bukkit.Bukkit
 import org.bukkit.ChatColor
-import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.player.PlayerUtils
+import wiki.ecohub.game.entity.player.findKnownPlayer
 
-object CommandSend : EcoCratesSubcommand(
-    "send",
-    "ecocrates.command.send",
-    true
+private val tradeAmountCompletions = listOf("1", "2", "3", "4", "5", "10")
+
+/**
+ * `/ecocrates send <player> <key name> [amount]` - trades virtual keys to another player. The key
+ * name can span several arguments.
+ */
+internal fun CommandBuilder<CommandSender>.sendCommand() = playerSubcommand(
+    name = "send",
+    permission = "ecocrates.command.send"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        sender as Player
-
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-player"))
-            return
-        }
+    executes {
+        val playerName = argument(0, "must-specify-player")
 
         if (args.size < 2) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-key"))
-            return
+            fail("must-specify-key")
         }
 
         val keyArgs = args.drop(1)
@@ -34,43 +30,28 @@ object CommandSend : EcoCratesSubcommand(
         val keyName = if (amountArg != null) keyArgs.dropLast(1).joinToString(" ") else keyArgs.joinToString(" ")
         val amount = amountArg ?: 1
 
-        val key = Keys.values().firstOrNull { it.name.equals(keyName, ignoreCase = true) }
-
-        if (key == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-key"))
-            return
-        }
+        val key = Keys.values().firstOrNull { it.name.equals(keyName, ignoreCase = true) } ?: fail("invalid-key")
 
         if (!key.isTradeable) {
-            sender.sendMessage(plugin.langYml.getMessage("key-not-tradeable"))
-            return
+            fail("key-not-tradeable")
         }
 
-        lookupOfflinePlayer(sender, args[0]) { sendTo(sender, it, key, amount) }
-    }
-
-    private fun sendTo(sender: Player, recipient: OfflinePlayer, key: SharedKey, amount: Int) {
-        if ((!recipient.hasPlayedBefore() && !recipient.isOnline) || recipient.uniqueId == sender.uniqueId) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
-            return
-        }
+        val recipient = findKnownPlayer(playerName)?.takeIf { it.uniqueId != sender.uniqueId }
+            ?: fail("invalid-player")
 
         if (key.getVirtualKeys(sender) < amount) {
-            sender.sendMessage(
-                plugin.langYml.getMessage("key-trade-insufficient")
-                    .replace("%key%", key.displayName)
-            )
-            return
+            reply("key-trade-insufficient", "key" to key.displayName)
+            return@executes
         }
 
         key.adjustVirtualKeys(sender, -amount)
         key.adjustVirtualKeys(recipient, amount)
 
-        sender.sendMessage(
-            plugin.langYml.getMessage("key-trade-sent")
-                .replace("%amount%", amount.toString())
-                .replace("%key%", key.displayName)
-                .replace("%player%", PlayerUtils.getSavedDisplayName(recipient))
+        reply(
+            "key-trade-sent",
+            "amount" to amount,
+            "key" to key.displayName,
+            "player" to PlayerUtils.getSavedDisplayName(recipient)
         )
 
         recipient.player?.sendMessage(
@@ -81,46 +62,30 @@ object CommandSend : EcoCratesSubcommand(
         )
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Bukkit.getOnlinePlayers().map { it.name },
-                completions
-            )
-            return completions
-        }
-
-        val keyNames = Keys.values()
-            .filter { it.isTradeable }
-            .mapNotNull { ChatColor.stripColor(it.displayName) }
-
-        val keyArgs = args.drop(1)
-
-        // If args so far (excluding last) form a complete key name, suggest amounts
-        if (keyArgs.size > 1) {
-            val namePrefix = keyArgs.dropLast(1).joinToString(" ")
-            val matched = Keys.values().firstOrNull { it.name.equals(namePrefix, ignoreCase = true) }
-            if (matched != null && matched.isTradeable) {
-                StringUtil.copyPartialMatches(keyArgs.last(), listOf("1", "2", "3", "4", "5", "10"), completions)
-                return completions
-            }
-        }
-
-        StringUtil.copyPartialMatches(keyArgs.joinToString(" "), keyNames, completions)
-
-        if (keyArgs.size > 1) {
-            val prefix = keyArgs.dropLast(1).joinToString(" ") + " "
-            val trimmed = completions.mapNotNull { completion ->
-                if (completion.startsWith(prefix, ignoreCase = true)) completion.substring(prefix.length) else null
-            }
-            completions.clear()
-            completions.addAll(trimmed)
-        }
-
-        completions.sort()
-        return completions
+    completes {
+        if (args.size == 1) playerNames() else keyCompletions(args.drop(1))
     }
+}
+
+/**
+ * Completions for a key name that can span several arguments, or for the amount once [keyArgs]
+ * before the last already name a tradeable key.
+ */
+private fun keyCompletions(keyArgs: List<String>): List<String> {
+    if (keyArgs.size > 1) {
+        val namePrefix = keyArgs.dropLast(1).joinToString(" ")
+        val matched = Keys.values().firstOrNull { it.name.equals(namePrefix, ignoreCase = true) }
+        if (matched != null && matched.isTradeable) {
+            return tradeAmountCompletions
+        }
+    }
+
+    val typed = keyArgs.joinToString(" ")
+    val prefix = keyArgs.dropLast(1).joinToString(" ").let { if (it.isEmpty()) it else "$it " }
+
+    return Keys.values()
+        .filter { it.isTradeable }
+        .mapNotNull { ChatColor.stripColor(it.displayName) }
+        .filter { it.startsWith(typed, ignoreCase = true) }
+        .map { it.substring(prefix.length) }
 }

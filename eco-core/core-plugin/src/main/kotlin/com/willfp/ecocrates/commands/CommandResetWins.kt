@@ -1,85 +1,47 @@
 package com.willfp.ecocrates.commands
 
 import com.willfp.ecocrates.crate.Crates
-import com.willfp.ecocrates.plugin
-import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.data.playerbase.forEachSavedPlayerOwned
 import wiki.ecohub.game.entity.player.PlayerUtils
+import wiki.ecohub.game.entity.player.findKnownPlayer
 
-object CommandResetWins : EcoCratesSubcommand(
-    "resetwins",
-    "ecocrates.command.resetwins",
-    false
+private const val ALL_PLAYERS = "all"
+
+internal fun CommandBuilder<CommandSender>.resetWinsCommand() = subcommand(
+    name = "resetwins",
+    permission = "ecocrates.command.resetwins"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-player"))
-            return
-        }
+    executes {
+        val playerName = argument(0, "must-specify-player")
 
-        if (args[0] == "all") {
-            resetWinsForAll(sender)
-        } else {
-            lookupOfflinePlayer(sender, args[0]) { resetWinsFor(sender, it) }
-        }
-    }
+        if (playerName == ALL_PLAYERS) {
+            reply("resetting-wins", "user" to ALL_PLAYERS)
 
-    private fun resetWinsForAll(sender: CommandSender) {
-        sender.sendMessage(plugin.langYml.getMessage("resetting-wins").replace("%user%", "all"))
-
-        forEachSavedPlayerOwned(
-            plugin,
-            "Failed to reset crate wins for every player",
-            then = { sender.sendMessage(plugin.langYml.getMessage("reset-wins").replace("%user%", "all")) },
-            action = ::resetWins
-        )
-    }
-
-    private fun resetWinsFor(sender: CommandSender, player: OfflinePlayer) {
-        if (!player.hasPlayedBefore() && !player.isOnline) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
-            return
-        }
-
-        sender.sendMessage(
-            plugin.langYml.getMessage("resetting-wins")
-                .replace(oldValue = "%user%", newValue = PlayerUtils.getSavedDisplayName(player))
-        )
-
-        resetWins(player)
-
-        sender.sendMessage(
-            plugin.langYml.getMessage("reset-wins")
-                .replace(oldValue = "%user%", newValue = PlayerUtils.getSavedDisplayName(player))
-        )
-    }
-
-    private fun resetWins(player: OfflinePlayer) {
-        for (crate in Crates.values()) {
-            crate.rewards.forEach { it.resetWins(player) }
-        }
-    }
-
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.isEmpty()) {
-            return Bukkit.getOnlinePlayers().map { it.name }
-        }
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Bukkit.getOnlinePlayers().map { it.name } union listOf("all"),
-                completions
+            forEachSavedPlayerOwned(
+                plugin,
+                "Failed to reset crate wins for every player",
+                then = { reply("reset-wins", "user" to ALL_PLAYERS) },
+                action = ::resetWins
             )
+        } else {
+            val player = findKnownPlayer(playerName) ?: fail("invalid-player")
 
-            return completions
+            reply("resetting-wins", "user" to PlayerUtils.getSavedDisplayName(player))
+            resetWins(player)
+            reply("reset-wins", "user" to PlayerUtils.getSavedDisplayName(player))
         }
+    }
 
-        return emptyList()
+    completes {
+        if (args.size == 1) playerNames() + ALL_PLAYERS else emptyList()
+    }
+}
+
+private fun resetWins(player: OfflinePlayer) {
+    for (crate in Crates.values()) {
+        crate.rewards.forEach { it.resetWins(player) }
     }
 }

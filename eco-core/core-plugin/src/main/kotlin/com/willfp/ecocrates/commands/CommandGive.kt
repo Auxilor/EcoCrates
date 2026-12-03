@@ -6,11 +6,11 @@ import com.willfp.ecocrates.commands.target.LegacySyntax
 import com.willfp.ecocrates.commands.target.ParsedTarget
 import com.willfp.ecocrates.commands.target.TargetCommands
 import com.willfp.ecocrates.plugin
-import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.player.PlayerUtils
+import wiki.ecohub.game.entity.player.findKnownPlayer
 import wiki.ecohub.game.entity.runOwned
 
 /**
@@ -18,83 +18,60 @@ import wiki.ecohub.game.entity.runOwned
  * The old `give <player> <crate> [physical|virtual|flare|compass] [amount]`
  * still works, with a deprecation notice.
  */
-object CommandGive : EcoCratesSubcommand(
-    "give",
-    "ecocrates.command.give",
-    false
+internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
+    name = "give",
+    permission = "ecocrates.command.give"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-player"))
-            return
+    executes {
+        val playerName = argument(0, "must-specify-player")
+        val parsed = TargetCommands.parse(sender, args.drop(1), GiveTargets.giveTypes, LegacySyntax.GIVE)
+            ?: return@executes
+        val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return@executes
+        val player = findKnownPlayer(playerName) ?: fail("invalid-player")
+        val online = player.player
+
+        if (online != null) {
+            online.runOwned(plugin) { give(sender, playerName, player, target, resolved) }
+        } else {
+            give(sender, playerName, player, target, resolved)
         }
-
-        val parsed = TargetCommands.parse(sender, args.drop(1), GiveTargets.giveTypes, LegacySyntax.GIVE) ?: return
-        val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return
-
-        lookupOfflinePlayer(sender, args[0]) { giveTo(sender, args, it, target, resolved) }
     }
 
-    private fun giveTo(
-        sender: CommandSender,
-        args: List<String>,
-        player: OfflinePlayer,
-        target: GiveTarget,
-        resolved: ParsedTarget
-    ) {
-        if (!player.hasPlayedBefore() && !player.isOnline) {
+    completes {
+        if (args.size <= 1) {
+            playerNames()
+        } else {
+            TargetCommands.tabComplete(args.drop(1), GiveTargets.giveTypes, includeAmounts = true)
+        }
+    }
+}
+
+/**
+ * Gives on the recipient's region when they're online: the console runs off the
+ * player's region on Folia, and physical items go into their inventory.
+ */
+private fun give(
+    sender: CommandSender,
+    playerName: String,
+    player: OfflinePlayer,
+    target: GiveTarget,
+    resolved: ParsedTarget
+) {
+    if (!target.give(player, resolved.id, resolved.variant, resolved.amount)) {
+        if (player.isOnline) {
             sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
             return
         }
 
-        val online = player.player
-
-        if (online != null) {
-            online.runOwned(plugin) { give(sender, args, player, target, resolved) }
-        } else {
-            give(sender, args, player, target, resolved)
-        }
+        target.queue(player = player, id = resolved.id, variant = resolved.variant, amount = resolved.amount)
     }
 
-    /**
-     * Gives on the recipient's region when they're online: the console runs off the
-     * player's region on Folia, and physical items go into their inventory.
-     */
-    private fun give(
-        sender: CommandSender,
-        args: List<String>,
-        player: OfflinePlayer,
-        target: GiveTarget,
-        resolved: ParsedTarget
-    ) {
-        if (!target.give(player, resolved.id, resolved.variant, resolved.amount)) {
-            if (player.isOnline) {
-                sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
-                return
-            }
+    sender.sendMessage(
+        plugin.langYml.getMessage("gave-item")
+            .replace("%amount%", resolved.amount.toString())
+            .replace("%item%", target.displayName(resolved.id, resolved.variant))
+            .replace("%user%", PlayerUtils.getSavedDisplayName(player))
+    )
 
-            target.queue(player = player, id = resolved.id, variant = resolved.variant, amount = resolved.amount)
-        }
-
-        sender.sendMessage(
-            plugin.langYml.getMessage("gave-item")
-                .replace("%amount%", resolved.amount.toString())
-                .replace("%item%", target.displayName(resolved.id, resolved.variant))
-                .replace("%user%", PlayerUtils.getSavedDisplayName(player))
-        )
-
-        TargetCommands.warnIfLegacy(sender, "give", args[0], resolved, includeAmount = true)
-    }
-
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        if (args.size <= 1) {
-            return StringUtil.copyPartialMatches(
-                args.firstOrNull() ?: "",
-                Bukkit.getOnlinePlayers().map { it.name },
-                mutableListOf()
-            )
-        }
-
-        return TargetCommands.tabComplete(args.drop(1), GiveTargets.giveTypes, includeAmounts = true)
-    }
+    TargetCommands.warnIfLegacy(sender, "give", playerName, resolved, includeAmount = true)
 }
