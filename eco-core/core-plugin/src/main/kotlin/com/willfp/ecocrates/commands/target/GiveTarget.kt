@@ -11,7 +11,7 @@ import com.willfp.ecocrates.util.InventoryTake
 import com.willfp.ecocrates.util.addPending
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
-import wiki.ecohub.game.drop.DropQueue
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.entity.player.profile
 
 /** Something the give/giveall/giveoffline/take commands can hand out or remove. */
@@ -56,10 +56,7 @@ object KeyTarget : GiveTarget {
 
         val online = player.player ?: return false
 
-        DropQueue(online)
-            .addItems(List(amount) { key.createItem(online) })
-            .giveDirectly()
-            .push()
+        online.giveOrDrop(List(amount) { key.createItem(online) })
 
         return true
     }
