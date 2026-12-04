@@ -1,21 +1,20 @@
 package com.willfp.ecocrates.pouches.service
 
+import com.willfp.ecocrates.api.event.PickInfo
+import com.willfp.ecocrates.api.event.PouchOpenEvent
+import com.willfp.ecocrates.api.event.PouchRewardEvent
 import com.willfp.ecocrates.crates.service.OpenMethod
 import com.willfp.ecocrates.crates.service.open.OpenContext
 import com.willfp.ecocrates.crates.service.open.OpenPick
 import com.willfp.ecocrates.crates.service.open.OpenSession
 import com.willfp.ecocrates.crates.service.open.planPicks
 import com.willfp.ecocrates.crates.service.roll.RollFactory
-import com.willfp.ecocrates.event.PickInfo
-import com.willfp.ecocrates.event.PouchOpenEvent
-import com.willfp.ecocrates.event.PouchRewardEvent
 import com.willfp.ecocrates.rewards.model.MultiRewardSettings
 import com.willfp.ecocrates.rewards.service.BonusChances
 import com.willfp.ecocrates.rewards.service.Reward
 import com.willfp.ecocrates.rewards.service.RewardSource
 import com.willfp.ecocrates.rewards.service.SourceTypes
 import org.bukkit.Bukkit
-import org.bukkit.ChatColor
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -28,12 +27,13 @@ import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.rules.trigger.TriggerData
 import java.util.Objects
+import com.willfp.ecocrates.api.pouch.Pouch as PouchApi
 
 /**
  * A pouch from the `pouches/` folder: an item that opens like a crate when used, with GUI rolls only
  * and no rerolls.
  *
- * @property name The formatted name.
+ * [name] is the formatted name.
  */
 class Pouch(
     override val id: String,
@@ -41,16 +41,15 @@ class Pouch(
     val definition: PouchDefinition,
     preview: (RewardSource) -> Menu,
     private val services: PouchServices
-) : RewardSource, KRegistrable {
+) : RewardSource, KRegistrable, PouchApi {
     override val sourceType = SourceTypes.POUCH
 
     /** GUI rolls never read it. */
     override val rollHeight: Double = 0.0
 
-    val rarity: String
+    override val rarity: String
         get() = definition.rarity
 
-    val plainRarity: String = ChatColor.stripColor(rarity) ?: rarity
 
     override val rewards: List<Reward>
         get() = definition.rewards.rewards
@@ -73,8 +72,20 @@ class Pouch(
     val price: ConfiguredPrice
         get() = definition.access.price
 
-    val previewOnShift: Boolean
+    override val previewOnShift: Boolean
         get() = definition.access.previewOnShift
+
+    override val rewardIds: List<String>
+        get() = rewards.map { it.id }
+
+    override val rollId: String
+        get() = rollFactory.id
+
+    override val permissionNode: String
+        get() = permission.name
+
+    override val pouchItem: ItemStack
+        get() = item.item
 
     private val pouchValues: List<NamedValue> = listOf(
         NamedValue("pouch", name),
@@ -96,7 +107,8 @@ class Pouch(
             val picks = planPicks(player) { pickNumber, reward, isBonus ->
                 val event = PouchOpenEvent(player, this, reward, PickInfo(pickNumber, isBonus))
                 Bukkit.getPluginManager().callEvent(event)
-                event.takeUnless { it.isCancelled }?.reward
+                event.takeUnless { it.isCancelled }
+                    ?.let { services.resolver.resolve(reward = it.reward, fallback = reward) }
             }
 
             // The held item may have changed since it was captured (e.g. another
@@ -182,7 +194,8 @@ class Pouch(
 
         val event = PouchRewardEvent(player, this, pick.reward, PickInfo(pick.number, pick.isBonus))
         Bukkit.getPluginManager().callEvent(event)
-        pick.reward = event.reward
+        val reward = services.resolver.resolve(reward = event.reward, fallback = pick.reward)
+        pick.reward = reward
 
         val pickValues = listOf(
             NamedValue("reward_number", pick.number),
@@ -195,14 +208,14 @@ class Pouch(
                 .apply {
                     addPlaceholders(
                         pouchValues + listOf(
-                            NamedValue("reward", event.reward.name),
-                            NamedValue("reward_id", event.reward.id)
+                            NamedValue("reward", reward.name),
+                            NamedValue("reward_id", reward.id)
                         ) + pickValues
                     )
                 }
         )
 
-        event.reward.giveTo(player = player, sourceName = name, sourceId = id, extraPlaceholders = pickValues)
+        reward.giveTo(player = player, sourceName = name, sourceId = id, extraPlaceholders = pickValues)
     }
 
     /** Runs the all-finish effects once for every reward of an open. */

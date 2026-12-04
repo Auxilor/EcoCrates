@@ -1,6 +1,6 @@
 package com.willfp.ecocrates.libreforge.filters
 
-import com.willfp.ecocrates.event.CrateEvent
+import com.willfp.ecocrates.api.event.CrateEvent
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData

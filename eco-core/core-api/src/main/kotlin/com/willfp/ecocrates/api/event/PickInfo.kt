@@ -1,4 +1,4 @@
-package com.willfp.ecocrates.event
+package com.willfp.ecocrates.api.event
 
 /**
  * Which pick of a multi-reward open an event describes.

@@ -1,8 +1,6 @@
 package com.willfp.ecocrates.envoys.service.session
 
-import com.willfp.ecocrates.envoys.model.SpawnLocationMode
 import com.willfp.ecocrates.envoys.service.EnvoyCategory
-import com.willfp.ecocrates.envoys.service.EnvoyPlacement
 import com.willfp.ecocrates.envoys.service.EnvoyRarity
 import org.bukkit.Bukkit
 import org.bukkit.Location
@@ -27,15 +25,9 @@ import java.util.concurrent.atomic.AtomicInteger
 class EnvoySessions(
     private val plugin: EcoPlugin,
     private val store: EnvoySessionStore,
-    private val placement: EnvoyPlacement,
+    private val spawner: EnvoySpawner,
     private val onClose: () -> Unit
 ) {
-    private val points
-        get() = placement.points
-
-    private val locator
-        get() = placement.locator
-
     @Volatile
     var active: EnvoySession? = null
         private set
@@ -84,10 +76,10 @@ class EnvoySessions(
 
         val session = EnvoySession(category, category.duration)
 
-        for (candidate in rollCandidates(category)) {
+        for (candidate in spawner.candidates(category)) {
             val rarity = category.randomRarity() ?: continue
 
-            placeSpawn(session, rarity, candidate)
+            spawner.placeSpawn(session, rarity, candidate)
         }
 
         return activate(session)
@@ -103,7 +95,7 @@ class EnvoySessions(
             val session = EnvoySession(category, category.duration)
             val planned = mutableListOf<Pair<EnvoyRarity, Location>>()
 
-            for (candidate in rollCandidates(category)) {
+            for (candidate in spawner.candidates(category)) {
                 val rarity = category.randomRarity() ?: continue
 
                 planned.add(rarity to candidate)
@@ -130,7 +122,7 @@ class EnvoySessions(
             for ((rarity, candidate) in planned) {
                 plugin.scheduler.at(candidate).run {
                     try {
-                        placeSpawn(session, rarity, candidate)
+                        spawner.placeSpawn(session, rarity, candidate)
                     } finally {
                         if (pending.decrementAndGet() == 0) {
                             plugin.scheduler.global().run { complete() }
@@ -141,24 +133,6 @@ class EnvoySessions(
         }
 
         return true
-    }
-
-    private fun placeSpawn(session: EnvoySession, rarity: EnvoyRarity, candidate: Location) {
-        val category = session.category
-        val resolved = locator.resolve(candidate)
-
-        if (resolved == null) {
-            plugin.logger.warning(
-                "Envoy '${category.id}' rarity '${rarity.id}': no air block found near " +
-                    "${candidate.world?.name}@${candidate.blockX},${candidate.blockY}," +
-                    "${candidate.blockZ} - skipping this crate."
-            )
-            return
-        }
-
-        val spawn = SpawnedEnvoy(category, rarity, resolved, plugin)
-        spawn.place(withFireworks = true)
-        session.addSpawn(spawn)
     }
 
     private fun activate(session: EnvoySession): Boolean {
@@ -314,46 +288,6 @@ class EnvoySessions(
      * schedule. Returns 0 while a session is already running, since the
      * schedule is skipped rather than queued.
      */
-    fun ticksUntilStart(category: EnvoyCategory): Int? {
-        if (!category.schedule.isEnabled) {
-            return null
-        }
-
-        return category.schedule.ticksUntilNext(
-            LocalTime.now(),
-            lastStartTicks(category.id)
-        )
-    }
-
-    /**
-     * Candidate locations for one session. Points mode uses each point at most
-     * once, so a session spawns no more crates than the category has points.
-     */
-    private fun rollCandidates(category: EnvoyCategory): List<Location> {
-        val count = category.rollSpawnCount()
-
-        val candidates = when (category.locationMode) {
-            SpawnLocationMode.POINTS -> points.get(category.id).values.shuffled().take(count)
-            SpawnLocationMode.RADIUS -> rollRadiusCandidates(category, count)
-        }
-
-        if (count > 0 && candidates.isEmpty()) {
-            plugin.logger.warning(
-                "Envoy '${category.id}' could not roll a candidate location - " +
-                    "check its location-type configuration."
-            )
-        }
-
-        return candidates
-    }
-
-    private fun rollRadiusCandidates(category: EnvoyCategory, count: Int): List<Location> {
-        val box = category.radiusBox ?: return emptyList()
-        val world = Bukkit.getWorlds()
-            .firstOrNull { it.name.equals(box.worldName, true) } ?: return emptyList()
-
-        return List(count) {
-            box.roll().let { Location(world, it.x.toDouble(), it.y.toDouble(), it.z.toDouble()) }
-        }
-    }
+    fun ticksUntilStart(category: EnvoyCategory): Int? =
+        category.schedule.takeIf { it.isEnabled }?.ticksUntilNext(LocalTime.now(), lastStartTicks(category.id))
 }

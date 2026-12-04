@@ -1,5 +1,6 @@
 package com.willfp.ecocrates.commands
 
+import com.willfp.ecocrates.rewards.service.resetWins
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder

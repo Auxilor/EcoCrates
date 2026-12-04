@@ -37,6 +37,7 @@ class PouchLoader(
     private val plugin: EcoPlugin,
     private val dataKeys: CrateDataKeys,
     private val references: PouchReferences,
+    private val itemTag: PouchItemTag,
     private val readers: CrateReaders,
     private val services: PouchServices
 ) : ConfigLoader<Pouch> {
@@ -82,11 +83,11 @@ class PouchLoader(
     private fun item(id: String, config: Config): PouchItem {
         val testableItem = CustomItem(
             plugin.namespacedKeyFactory.create("pouch_$id"),
-            { references.itemTag.read(it) == id },
+            { itemTag.read(it) == id },
             ItemStackBuilder(Items.lookup(config.getString("item")))
                 .addLoreLines(config.getFormattedStrings("lore"))
                 .build()
-                .also { references.itemTag.write(it, id) }
+                .also { itemTag.write(it, id) }
         ).apply { register() }
 
         return PouchItem(
@@ -154,6 +155,5 @@ class PouchLoader(
 /** What a pouch config can refer to. */
 class PouchReferences(
     val findReward: (String) -> Reward?,
-    val rolls: Rolls,
-    val itemTag: PouchItemTag
+    val rolls: Rolls
 )

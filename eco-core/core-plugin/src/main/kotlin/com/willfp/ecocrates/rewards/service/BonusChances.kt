@@ -10,9 +10,9 @@ import java.util.concurrent.ThreadLocalRandom
 /**
  * Bonus chance expressions, evaluated per player.
  *
- * @param expressions The chance expressions, as percentages.
+ * [expressions] are the chance expressions, as percentages.
  */
-class BonusChances(private val expressions: List<String>) {
+class BonusChances(val expressions: List<String>) {
     @Suppress("U003")
     val size: Int
         get() = expressions.size

@@ -1,5 +1,10 @@
 package com.willfp.ecocrates.crates.service
 
+import com.willfp.ecocrates.api.crate.CratePermissions
+import com.willfp.ecocrates.api.crate.CrateSettings
+import com.willfp.ecocrates.api.crate.PayToOpenSettings
+import com.willfp.ecocrates.api.crate.PlacedSettings
+import com.willfp.ecocrates.api.crate.RerollSettings
 import com.willfp.ecocrates.crates.service.open.OpenPick
 import com.willfp.ecocrates.crates.service.placed.PlacedCrate
 import com.willfp.ecocrates.crates.service.roll.RollFactory
@@ -85,6 +90,36 @@ class Crate(
     /** The reward the [lastWinner] won, or null if nobody has won yet or it no longer exists. */
     val lastReward: Reward?
         get() = definition.stats.lastRewardId()?.let(services.findReward)
+
+    override val keyId: String
+        get() = sharedKey.id
+
+    override val rewardIds: List<String>
+        get() = rewards.map { it.id }
+
+    override val rollId: String
+        get() = rollFactory.id
+
+    override val bonusChanceExpressions: List<String>
+        get() = bonusChances.expressions
+
+    override val settings: CrateSettings = CrateSettings(
+        permissions = CratePermissions(open = permission.name, reroll = rerollPermission.name),
+        payToOpen = PayToOpenSettings(
+            isEnabled = definition.access.payToOpen.isEnabled,
+            price = definition.access.payToOpen.price,
+            currency = definition.access.payToOpen.currency
+        ),
+        rerolls = RerollSettings(
+            isEnabled = definition.access.rerollProfile.enabled,
+            maxRerolls = definition.access.rerollProfile.maxRerolls
+        ),
+        placed = PlacedSettings(
+            isShiftRightClickOpenAllEnabled = definition.placement.isShiftRightClickOpenAllEnabled,
+            isOpenAllEffectsPerKey = definition.placement.isOpenAllEffectsPerKey,
+            isShowingRandomReward = definition.placement.randomReward.isEnabled
+        )
+    )
 
     private val previewMenu = preview(this)
 

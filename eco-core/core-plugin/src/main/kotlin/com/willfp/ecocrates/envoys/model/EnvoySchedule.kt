@@ -5,15 +5,15 @@ import java.time.LocalTime
 /**
  * When a category should automatically start a session.
  *
- * If [times] is non-empty it takes priority and [intervalTicks] is ignored,
+ * If [startTimes] is non-empty it takes priority and [intervalTicks] is ignored,
  * matching the design: a category schedules on wall-clock times OR on an
  * interval, never both.
  */
 class EnvoySchedule(
-    times: List<String>,
+    val startTimes: List<String>,
     val intervalTicks: Int
 ) {
-    private val times: List<LocalTime> = times.mapNotNull { parseTime(it) }
+    private val times: List<LocalTime> = startTimes.mapNotNull { parseTime(it) }
 
     val isEnabled: Boolean
         get() = this.times.isNotEmpty() || intervalTicks > 0

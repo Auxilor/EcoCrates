@@ -1,10 +1,11 @@
 package com.willfp.ecocrates.crates.service
 
-import com.willfp.ecocrates.event.CrateOpenEvent
-import com.willfp.ecocrates.event.CrateRewardEvent
-import com.willfp.ecocrates.event.PickInfo
+import com.willfp.ecocrates.api.event.CrateOpenEvent
+import com.willfp.ecocrates.api.event.CrateRewardEvent
+import com.willfp.ecocrates.api.event.PickInfo
 import com.willfp.ecocrates.rewards.service.PendingRewards
 import com.willfp.ecocrates.rewards.service.Reward
+import com.willfp.ecocrates.rewards.service.RewardResolver
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Player
@@ -13,14 +14,17 @@ import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.TriggerData
 
 /** Fires a crate's open and reward events, runs its effects and gives its rewards. */
-class CrateRewarding(private val pendingRewards: PendingRewards) {
+class CrateRewarding(
+    private val pendingRewards: PendingRewards,
+    private val resolver: RewardResolver
+) {
     /**
      * Fires the [CrateOpenEvent] for one pick of a fresh open.
      *
      * @return The event's reward, or null if the event was cancelled.
      */
     fun fireOpenEvent(crate: Crate, player: Player, method: OpenMethod, reward: Reward, pick: PickInfo): Reward? =
-        fire(CrateOpenEvent(player, crate, method, reward, false, pick))
+        fire(CrateOpenEvent(player, crate, method.type, reward, false, pick), reward)
 
     /**
      * Fires the [CrateOpenEvent] for a reroll of one pick.
@@ -28,11 +32,11 @@ class CrateRewarding(private val pendingRewards: PendingRewards) {
      * @return The event's reward, or null if the event was cancelled.
      */
     fun fireRerollEvent(crate: Crate, player: Player, method: OpenMethod, reward: Reward, pick: PickInfo): Reward? =
-        fire(CrateOpenEvent(player, crate, method, reward, true, pick))
+        fire(CrateOpenEvent(player, crate, method.type, reward, true, pick), reward)
 
-    private fun fire(event: CrateOpenEvent): Reward? {
+    private fun fire(event: CrateOpenEvent, reward: Reward): Reward? {
         Bukkit.getPluginManager().callEvent(event)
-        return event.takeUnless { it.isCancelled }?.reward
+        return event.takeUnless { it.isCancelled }?.let { resolver.resolve(reward = it.reward, fallback = reward) }
     }
 
     fun triggerOpenEffects(crate: Crate, player: Player, location: Location) {
@@ -94,16 +98,17 @@ class CrateRewarding(private val pendingRewards: PendingRewards) {
 
         val event = CrateRewardEvent(player, crate, pick.reward, PickInfo(pick.number, pick.isBonus))
         Bukkit.getPluginManager().callEvent(event)
-        pick.reward = event.reward
+        val reward = resolver.resolve(reward = event.reward, fallback = pick.reward)
+        pick.reward = reward
 
         val placeholders = pickValues(pickNumber = pick.number, amount = delivery.amount)
 
         if (delivery.runFinishEffects) {
-            triggerFinishEffects(crate, player, event.reward, placeholders, delivery.location)
+            triggerFinishEffects(crate, player, reward, placeholders, delivery.location)
         }
 
-        crate.definition.stats.recordWin(player, event.reward.id)
-        event.reward.giveTo(
+        crate.definition.stats.recordWin(player, reward.id)
+        reward.giveTo(
             player = player,
             sourceName = crate.name,
             sourceId = crate.id,

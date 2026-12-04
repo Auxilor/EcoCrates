@@ -1,5 +1,7 @@
 package com.willfp.ecocrates.keys.service
 
+import com.willfp.ecocrates.api.key.Key
+import com.willfp.ecocrates.core.persistence.addPending
 import org.bukkit.ChatColor
 import org.bukkit.OfflinePlayer
 import org.bukkit.inventory.ItemStack
@@ -19,21 +21,21 @@ class SharedKey(
     private val storage: KeyStorage,
     val menu: KeyMenuSettings,
     private val owners: KeyOwnerTag
-) : KRegistrable {
-    val isCustomItem: Boolean
+) : KRegistrable, Key {
+    override val isCustomItem: Boolean
         get() = appearance.isCustomItem
 
-    val isTradeable: Boolean
+    override val isTradeable: Boolean
         get() = appearance.isTradeable
 
-    val lore: List<String>
+    override val lore: List<String>
         get() = appearance.lore
 
-    val displayName: String = appearance.item.getItem().itemMeta?.displayName ?: id
+    override val displayName: String = appearance.item.getItem().itemMeta?.displayName ?: id
 
-    val name: String = ChatColor.stripColor(displayName) ?: id
+    override val name: String = ChatColor.stripColor(displayName) ?: id
 
-    val item: ItemStack
+    override val item: ItemStack
         get() = appearance.item.getItem().clone()
 
     val recipe: CraftingRecipe?
@@ -53,6 +55,14 @@ class SharedKey(
     }
 
     fun getVirtualKeys(player: OfflinePlayer): Int = player.profile.read(storage.virtualKeys)
+
+    /** The physical keys owed to [player], handed over on their next join. */
+    fun getKeysToGet(player: OfflinePlayer): Int = player.profile.read(storage.toGet)
+
+    /** Queues [amount] physical keys for [player]'s next join. */
+    fun queueKeys(player: OfflinePlayer, amount: Int) {
+        player.profile.addPending(storage.toGet, amount)
+    }
 
     override fun equals(other: Any?): Boolean = other is SharedKey && this.id == other.id
 

@@ -1,11 +1,12 @@
 package com.willfp.ecocrates.crates.service
 
+import com.willfp.ecocrates.api.crate.OpenMethodType
 import org.bukkit.entity.Player
 import wiki.ecohub.core.price.Prices
 import java.util.Objects
 
 abstract class OpenMethod(
-    val id: String
+    val type: OpenMethodType
 ) {
     abstract fun canUseAndNotify(crate: Crate, player: Player): Boolean
     abstract fun useMethod(crate: Crate, player: Player)
@@ -17,16 +18,17 @@ abstract class OpenMethod(
             return false
         }
 
-        return other.id == this.id
+        return other.type == this.type
     }
 
-    override fun hashCode(): Int {
-        return Objects.hashCode(this.id)
-    }
+    override fun hashCode(): Int = Objects.hashCode(this.type)
+
+    /** The name used in configs and libreforge. */
+    val id: String
+        get() = type.id
 
     companion object {
-
-        val PHYSICAL_KEY = object : OpenMethod("physical_key") {
+        val PHYSICAL_KEY = object : OpenMethod(OpenMethodType.PHYSICAL_KEY) {
             override fun canUseAndNotify(crate: Crate, player: Player): Boolean {
                 val hasKey = crate.hasPhysicalKey(player)
                 if (!hasKey) {
@@ -49,7 +51,7 @@ abstract class OpenMethod(
             }
         }
 
-        val VIRTUAL_KEY = object : OpenMethod("virtual_key") {
+        val VIRTUAL_KEY = object : OpenMethod(OpenMethodType.VIRTUAL_KEY) {
             override fun canUseAndNotify(crate: Crate, player: Player): Boolean {
                 val hasKey = crate.hasVirtualKey(player)
                 if (!hasKey) {
@@ -68,7 +70,7 @@ abstract class OpenMethod(
             }
         }
 
-        val MONEY = object : OpenMethod("money") {
+        val MONEY = object : OpenMethod(OpenMethodType.MONEY) {
             override fun canUseAndNotify(crate: Crate, player: Player): Boolean {
                 val hasAmount = Prices.create(
                     expression = crate.priceToOpen.toString(),
@@ -86,10 +88,18 @@ abstract class OpenMethod(
             }
         }
 
-        val OTHER = object : OpenMethod("other") {
+        val OTHER = object : OpenMethod(OpenMethodType.OTHER) {
             override fun canUseAndNotify(crate: Crate, player: Player) = true
 
             override fun useMethod(crate: Crate, player: Player) {}
+        }
+
+        /** The open method for [type]. */
+        fun forType(type: OpenMethodType): OpenMethod = when (type) {
+            OpenMethodType.PHYSICAL_KEY -> PHYSICAL_KEY
+            OpenMethodType.VIRTUAL_KEY -> VIRTUAL_KEY
+            OpenMethodType.MONEY -> MONEY
+            OpenMethodType.OTHER -> OTHER
         }
     }
 }

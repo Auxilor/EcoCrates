@@ -1,13 +1,16 @@
 package com.willfp.ecocrates.libreforge.triggers
 
-import com.willfp.ecocrates.event.PouchRewardEvent
+import com.willfp.ecocrates.api.event.PouchRewardEvent
+import com.willfp.ecocrates.core.registry.ConfigDrivenRegistry
+import com.willfp.ecocrates.rewards.service.Reward
+import com.willfp.ecocrates.rewards.service.getPercentageChance
 import org.bukkit.event.EventHandler
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
 
-object TriggerPouchWin : Trigger("pouch_win") {
+class TriggerPouchWin(private val rewards: ConfigDrivenRegistry<Reward>) : Trigger("pouch_win") {
     override val description = "Fires when the player wins a reward from a pouch."
 
     override val categories = setOf("inventory")
@@ -29,7 +32,9 @@ object TriggerPouchWin : Trigger("pouch_win") {
             TriggerData(
                 player = player,
                 event = this,
-                value = reward.getPercentageChance(player, pouch.rewards)
+                value = rewards.find(reward.id)
+                    ?.getPercentageChance(player, pouch.rewardIds.mapNotNull { rewards.find(it) })
+                    ?: 0.0
             )
         )
     }

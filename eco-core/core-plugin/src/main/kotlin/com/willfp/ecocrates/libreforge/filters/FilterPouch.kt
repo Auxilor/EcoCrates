@@ -1,8 +1,9 @@
 package com.willfp.ecocrates.libreforge.filters
 
-import com.willfp.ecocrates.event.PouchOpenEvent
-import com.willfp.ecocrates.event.PouchRewardEvent
-import com.willfp.ecocrates.pouches.service.Pouch
+import com.willfp.ecocrates.api.event.PouchOpenEvent
+import com.willfp.ecocrates.api.event.PouchRewardEvent
+import com.willfp.ecocrates.api.pouch.Pouch
+import org.bukkit.ChatColor
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
@@ -54,6 +55,6 @@ object FilterPouchRarity : Filter<NoCompileData, Collection<String>>("pouch_rari
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val pouch = pouchOf(data) ?: return true
 
-        return value.any { it.equals(pouch.plainRarity, ignoreCase = true) }
+        return value.any { it.equals(ChatColor.stripColor(pouch.rarity) ?: pouch.rarity, ignoreCase = true) }
     }
 }

@@ -1,6 +1,7 @@
 package com.willfp.ecocrates.libreforge.effects
 
 import com.willfp.ecocrates.rewards.service.Reward
+import com.willfp.ecocrates.rewards.service.resetWins
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments

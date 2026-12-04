@@ -52,9 +52,9 @@ class LibreforgeRegistrations(
         Filters.register(FilterPouch)
         Filters.register(FilterPouchRarity)
         Triggers.register(TriggerCrateOpen)
-        Triggers.register(TriggerCrateWin)
+        Triggers.register(TriggerCrateWin(rewards))
         Triggers.register(TriggerOpenEnvoy)
         Triggers.register(TriggerPouchOpen)
-        Triggers.register(TriggerPouchWin)
+        Triggers.register(TriggerPouchWin(rewards))
     }
 }

@@ -1,8 +1,8 @@
 package com.willfp.ecocrates.rewards.service
 
+import com.willfp.ecocrates.api.event.RewardWeightEvent
 import com.willfp.ecocrates.rewards.ui.BonusPlaceholders
 import org.bukkit.Bukkit
-import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.registry.KRegistrable
@@ -15,37 +15,40 @@ import wiki.ecohub.game.item.FastItemStack
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.ui.text.formatEco
 import java.util.Objects
+import com.willfp.ecocrates.api.reward.Reward as RewardApi
 
 /**
  * A configured reward: its display item and lore, weight, win cap, and the win effects run when
  * a player receives it.
  *
- * @param id The reward's config-file ID.
- * @property name The formatted name.
+ * [id] is the reward's config-file ID and [name] its formatted name.
  */
 class Reward(
     override val id: String,
-    val name: String,
-    private val definition: RewardDefinition,
+    override val name: String,
+    internal val definition: RewardDefinition,
     private val services: RewardServices
-) : KRegistrable {
-    val displayName: String
+) : KRegistrable, RewardApi {
+    override val displayName: String
         get() = definition.display.displayName
 
-    val maxWins: Int
+    override val maxWins: Int
         get() = definition.limits.maxWins
 
-    val maxPerOpen: Int
+    override val maxPerOpen: Int
         get() = definition.limits.maxPerOpen
 
-    val isBonusEligible: Boolean
+    override val isBonusEligible: Boolean
         get() = definition.limits.isBonusEligible
 
-    val isRerollable: Boolean
+    override val isRerollable: Boolean
         get() = definition.limits.isRerollable
 
     /** The display item with no player-specific lore. */
     fun getDisplay(): ItemStack = definition.display.baseItem.clone()
+
+    override val displayItem: ItemStack
+        get() = getDisplay()
 
     /** The display item for [player], with chance, weight and bonus placeholders filled in for [source]. */
     fun getDisplay(player: Player, source: RewardSource): ItemStack {
@@ -117,12 +120,6 @@ class Reward(
             baseWeight
         }
 
-    /** The chance, as a percentage, of [player] winning this reward among [among]. */
-    fun getPercentageChance(player: Player, among: Collection<Reward>): Double {
-        val totalWeight = among.sumOf { it.getEffectiveWeight(player) }
-        return if (totalWeight <= 0.0) 0.0 else getEffectiveWeight(player) / totalWeight * 100
-    }
-
     /** Runs the win effects for [player] and counts the win. */
     fun giveTo(
         player: Player,
@@ -150,21 +147,6 @@ class Reward(
         }
 
         ServerProfile.load().compute(definition.stats.totalWinsKey) { it + 1 }
-    }
-
-    fun getWins(player: OfflinePlayer): Int =
-        if (maxWins > 0) player.profile.read(definition.stats.winsKey) else 0
-
-    fun resetWins(player: OfflinePlayer) {
-        if (maxWins > 0) {
-            player.profile.write(definition.stats.winsKey, 0)
-        }
-    }
-
-    fun getTotalWins(): Int = ServerProfile.load().read(definition.stats.totalWinsKey)
-
-    fun resetTotalWins() {
-        ServerProfile.load().write(definition.stats.totalWinsKey, 0)
     }
 
     override fun equals(other: Any?): Boolean = this === other || other is Reward && this.id == other.id

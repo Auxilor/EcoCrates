@@ -1,5 +1,7 @@
 package com.willfp.ecocrates.envoys.service
 
+import com.willfp.ecocrates.api.envoy.EnvoyLocationType
+import com.willfp.ecocrates.api.envoy.EnvoySpawnSettings
 import com.willfp.ecocrates.envoys.model.EnvoyFall
 import com.willfp.ecocrates.envoys.model.EnvoySchedule
 import com.willfp.ecocrates.envoys.model.RadiusBox
@@ -12,22 +14,23 @@ import wiki.ecohub.rules.holder.GlobalDispatcher
 import wiki.ecohub.rules.trigger.TriggerData
 import java.util.Objects
 import kotlin.random.Random
+import com.willfp.ecocrates.api.envoy.EnvoyCategory as EnvoyCategoryApi
 
 /**
  * An envoy from the `envoys/` folder: when it runs, where its crates spawn, which rarities they
  * are, and its optional flare, compass, fall and boss bar.
  *
- * @property name The formatted name.
+ * [name] is the formatted name.
  */
 class EnvoyCategory(
     override val id: String,
-    val name: String,
+    override val name: String,
     private val spawning: EnvoySpawning,
-    val rarities: List<EnvoyRarity>,
+    override val rarities: List<EnvoyRarity>,
     private val extras: EnvoyExtras,
     private val effects: EnvoyEffects
-) : KRegistrable {
-    val duration: Int
+) : KRegistrable, EnvoyCategoryApi {
+    override val duration: Int
         get() = spawning.duration
 
     val schedule: EnvoySchedule
@@ -38,6 +41,15 @@ class EnvoyCategory(
 
     val radiusBox: RadiusBox?
         get() = spawning.radiusBox
+
+    override val spawns: EnvoySpawnSettings
+        get() = EnvoySpawnSettings(
+            locationType = EnvoyLocationType.valueOf(locationMode.name),
+            minSpawns = spawning.minSpawns,
+            maxSpawns = spawning.maxSpawns,
+            startTimes = schedule.startTimes,
+            intervalTicks = schedule.intervalTicks
+        )
 
     val flare: EnvoyFlare?
         get() = extras.flare
@@ -50,6 +62,12 @@ class EnvoyCategory(
 
     val bossbar: EnvoyBossBar?
         get() = extras.bossbar
+
+    override val hasFlare: Boolean
+        get() = flare != null
+
+    override val hasCompass: Boolean
+        get() = compass != null
 
     fun rollSpawnCount(random: Random = Random.Default): Int =
         if (spawning.maxSpawns <= spawning.minSpawns) {

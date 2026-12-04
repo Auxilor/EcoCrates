@@ -1,24 +1,25 @@
-package com.willfp.ecocrates.event
+package com.willfp.ecocrates.api.event
 
-import com.willfp.ecocrates.crates.service.Crate
-import com.willfp.ecocrates.crates.service.OpenMethod
-import com.willfp.ecocrates.rewards.service.Reward
+import com.willfp.ecocrates.api.pouch.Pouch
+import com.willfp.ecocrates.api.reward.Reward
 import org.bukkit.entity.Player
 import org.bukkit.event.Cancellable
 import org.bukkit.event.HandlerList
 import org.bukkit.event.player.PlayerEvent
 
-class CrateOpenEvent @JvmOverloads constructor(
+/**
+ * Fired before a pouch is opened, before anything is paid or consumed.
+ * Cancelling stops the open entirely; [reward] can be swapped.
+ */
+class PouchOpenEvent @JvmOverloads constructor(
     player: Player,
-    override val crate: Crate,
-    val method: OpenMethod,
+    val pouch: Pouch,
     var reward: Reward,
-    val isReroll: Boolean,
     override val pick: PickInfo = PickInfo.FIRST
-) : PlayerEvent(player), PickEvent, CrateEvent, Cancellable {
+) : PlayerEvent(player), PickEvent, Cancellable {
     private var cancelled = false
 
-    override fun isCancelled() = cancelled
+    override fun isCancelled(): Boolean = cancelled
 
     override fun setCancelled(cancel: Boolean) {
         cancelled = cancel

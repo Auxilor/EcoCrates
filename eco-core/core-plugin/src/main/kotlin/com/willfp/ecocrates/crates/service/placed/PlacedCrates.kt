@@ -86,6 +86,9 @@ class PlacedCrates(
         }
     }
 
+    /** Every placed crate, by block location. */
+    fun placed(): Map<Location, Crate> = loaded.mapValues { it.value.crate }
+
     fun removeAll() {
         for (crate in loaded.values) {
             crate.onRemove()

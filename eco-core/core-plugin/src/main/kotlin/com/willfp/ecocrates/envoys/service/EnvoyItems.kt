@@ -1,5 +1,6 @@
 package com.willfp.ecocrates.envoys.service
 
+import com.willfp.ecocrates.api.envoy.EnvoyItemType
 import com.willfp.ecocrates.core.persistence.addPending
 import com.willfp.ecocrates.core.persistence.takePending
 import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
@@ -12,20 +13,9 @@ import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.game.drop.DropQueue
 import wiki.ecohub.game.entity.player.profile
 
-/**
- * The kinds of envoy item the give/take commands can hand out. The token is
- * what an admin types in the command's type slot, where crates take
- * "physical" or "virtual".
- */
-enum class EnvoyItemType(val token: String) {
-    FLARE("flare"),
-    COMPASS("compass");
-
-    companion object {
-        fun fromToken(raw: String?): EnvoyItemType? =
-            raw?.let { token -> entries.firstOrNull { it.token.equals(token, ignoreCase = true) } }
-    }
-}
+/** The envoy item named by a command token, ignoring case, or null for an unknown token. */
+fun envoyItemType(token: String?): EnvoyItemType? =
+    token?.let { raw -> EnvoyItemType.entries.firstOrNull { it.token.equals(raw, ignoreCase = true) } }
 
 /**
  * Shared plumbing for handing out and taking back envoy items, so all four

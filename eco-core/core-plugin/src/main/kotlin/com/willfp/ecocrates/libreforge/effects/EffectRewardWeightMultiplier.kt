@@ -1,8 +1,8 @@
 package com.willfp.ecocrates.libreforge.effects
 
+import com.willfp.ecocrates.api.event.RewardWeightEvent
 import com.willfp.ecocrates.core.registry.ConfigDrivenRegistry
 import com.willfp.ecocrates.rewards.service.Reward
-import com.willfp.ecocrates.rewards.service.RewardWeightEvent
 import org.bukkit.event.EventHandler
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.arguments
@@ -38,6 +38,7 @@ class EffectRewardWeightMultiplier(
 
     @EventHandler(ignoreCancelled = true)
     fun handle(event: RewardWeightEvent) {
-        event.weight *= getMultiplier(event.player.toDispatcher(), event.reward)
+        val reward = rewards.find(event.reward.id) ?: return
+        event.weight *= getMultiplier(event.player.toDispatcher(), reward)
     }
 }

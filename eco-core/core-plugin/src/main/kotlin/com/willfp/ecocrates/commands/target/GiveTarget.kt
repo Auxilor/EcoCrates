@@ -3,7 +3,7 @@ package com.willfp.ecocrates.commands.target
 import com.willfp.ecocrates.commands.CommandServices
 import com.willfp.ecocrates.core.item.InventoryTake
 import com.willfp.ecocrates.core.persistence.addPending
-import com.willfp.ecocrates.envoys.service.EnvoyItemType
+import com.willfp.ecocrates.envoys.service.envoyItemType
 import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
@@ -91,7 +91,7 @@ class EnvoyTarget(private val services: CommandServices) : GiveTarget {
     override fun validationError(id: String, variant: String?): String? {
         val category = services.envoys.find(id) ?: return services.plugin.langYml.getMessage("invalid-envoy")
 
-        val itemType = EnvoyItemType.fromToken(variant)
+        val itemType = envoyItemType(variant)
             ?: return services.plugin.langYml.getMessage("invalid-variant")
                 .replace(oldValue = "%variants%", newValue = type.variants.joinToString(", "))
 
@@ -104,7 +104,7 @@ class EnvoyTarget(private val services: CommandServices) : GiveTarget {
 
     override fun displayName(id: String, variant: String?): String {
         val category = services.envoys.find(id) ?: return id
-        val itemType = EnvoyItemType.fromToken(variant) ?: return id
+        val itemType = envoyItemType(variant) ?: return id
 
         return services.envoyItems.itemFor(category, itemType)?.itemMeta
             ?.takeIf { it.hasDisplayName() }
@@ -115,21 +115,21 @@ class EnvoyTarget(private val services: CommandServices) : GiveTarget {
     override fun give(player: OfflinePlayer, id: String, variant: String?, amount: Int): Boolean {
         val online = player.player ?: return false
         val category = services.envoys.find(id) ?: return false
-        val itemType = EnvoyItemType.fromToken(variant) ?: return false
+        val itemType = envoyItemType(variant) ?: return false
 
         return services.envoyItems.give(online, category, itemType, amount)
     }
 
     override fun queue(player: OfflinePlayer, id: String, variant: String?, amount: Int) {
         val category = services.envoys.find(id) ?: return
-        val itemType = EnvoyItemType.fromToken(variant) ?: return
+        val itemType = envoyItemType(variant) ?: return
 
         services.envoyItems.adjustToGet(player, category, itemType, amount)
     }
 
     override fun take(player: Player, id: String, variant: String?, amount: Int): Boolean {
         val category = services.envoys.find(id) ?: return false
-        val itemType = EnvoyItemType.fromToken(variant) ?: return false
+        val itemType = envoyItemType(variant) ?: return false
 
         return services.envoyItems.take(player, category, itemType, amount)
     }

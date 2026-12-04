@@ -1,7 +1,7 @@
-package com.willfp.ecocrates.event
+package com.willfp.ecocrates.api.event
 
-import com.willfp.ecocrates.pouches.service.Pouch
-import com.willfp.ecocrates.rewards.service.Reward
+import com.willfp.ecocrates.api.pouch.Pouch
+import com.willfp.ecocrates.api.reward.Reward
 import org.bukkit.entity.Player
 import org.bukkit.event.HandlerList
 import org.bukkit.event.player.PlayerEvent

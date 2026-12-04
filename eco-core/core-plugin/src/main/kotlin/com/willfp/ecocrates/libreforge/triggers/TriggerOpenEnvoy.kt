@@ -1,6 +1,6 @@
 package com.willfp.ecocrates.libreforge.triggers
 
-import com.willfp.ecocrates.event.EnvoyOpenEvent
+import com.willfp.ecocrates.api.event.EnvoyOpenEvent
 import org.bukkit.event.EventHandler
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger

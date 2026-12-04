@@ -1,9 +1,9 @@
 package com.willfp.ecocrates.crates.service.open
 
+import com.willfp.ecocrates.api.event.PickInfo
 import com.willfp.ecocrates.crates.service.OpenMethod
 import com.willfp.ecocrates.crates.service.roll.Roll
 import com.willfp.ecocrates.crates.service.roll.RollPickContext
-import com.willfp.ecocrates.event.PickInfo
 import com.willfp.ecocrates.rewards.service.Reward
 import org.bukkit.entity.Player
 import wiki.ecohub.core.price.ConfiguredPrice

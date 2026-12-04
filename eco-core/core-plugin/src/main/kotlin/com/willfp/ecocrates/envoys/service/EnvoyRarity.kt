@@ -12,6 +12,7 @@ import wiki.ecohub.game.sound.AbstractPlayableSound
 import wiki.ecohub.math.weight.weightedRandom
 import wiki.ecohub.rules.chain.Chain
 import wiki.ecohub.rules.trigger.TriggerData
+import com.willfp.ecocrates.api.envoy.EnvoyRarity as EnvoyRarityApi
 
 /**
  * One rarity of an envoy's crates: how likely it is, what it gives and how its crate looks.
@@ -19,23 +20,26 @@ import wiki.ecohub.rules.trigger.TriggerData
  * [categoryName] The formatted name of the envoy it belongs to.
  */
 class EnvoyRarity(
-    val categoryId: String,
+    override val categoryId: String,
     val categoryName: String,
-    val id: String,
+    override val id: String,
     private val drop: RarityDrop,
     private val look: RarityLook
-) {
-    val displayName: String
+) : EnvoyRarityApi {
+    override val displayName: String
         get() = drop.displayName
 
-    val weight: Double
+    override val weight: Double
         get() = drop.weight
 
-    val collectionCooldown: Int
+    override val collectionCooldown: Int
         get() = drop.collectionCooldown
 
     val rewards: List<Reward>
         get() = drop.rewards
+
+    override val rewardIds: List<String>
+        get() = rewards.map { it.id }
 
     val block: TestableBlock
         get() = look.block

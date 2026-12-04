@@ -1,10 +1,11 @@
 package com.willfp.ecocrates.envoys.integration
 
+import com.willfp.ecocrates.api.event.EnvoyOpenEvent
 import com.willfp.ecocrates.envoys.service.EnvoyCooldowns
 import com.willfp.ecocrates.envoys.service.session.EnvoySessions
 import com.willfp.ecocrates.envoys.service.session.SpawnedEnvoy
 import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
-import com.willfp.ecocrates.event.EnvoyOpenEvent
+import com.willfp.ecocrates.rewards.service.RewardResolver
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -19,7 +20,8 @@ import wiki.ecohub.core.stdlib.NamedValue
 class EnvoyListener(
     private val plugin: EcoPlugin,
     private val sessions: EnvoySessions,
-    private val cooldowns: EnvoyCooldowns
+    private val cooldowns: EnvoyCooldowns,
+    private val resolver: RewardResolver
 ) : Listener {
     @EventHandler
     fun handleClick(event: PlayerInteractEvent) {
@@ -71,6 +73,7 @@ class EnvoyListener(
 
         val event = EnvoyOpenEvent(player, spawn.category, rarity, reward, spawn.centeredLocation)
         Bukkit.getPluginManager().callEvent(event)
+        val given = resolver.resolve(reward = event.reward, fallback = reward)
 
         cooldowns.applyCollection(player, rarity)
         sessions.active?.recordCollection(player)
@@ -80,11 +83,11 @@ class EnvoyListener(
         // session yet, even if it was the last crate - see below.
         val sessionEmptied = sessions.collect(spawn)
 
-        rarity.triggerOpenEffects(player, spawn.centeredLocation, event.reward)
+        rarity.triggerOpenEffects(player, spawn.centeredLocation, given)
 
         // Pass the envoy placeholders down so the reward's OWN win-effects can
         // use %envoy_rarity% the same way they already use %reward%.
-        event.reward.giveTo(
+        given.giveTo(
             player,
             spawn.category.name,
             spawn.category.id,
