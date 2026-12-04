@@ -8,7 +8,7 @@
     },
     {
       "code": "U003",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/placed/PlacedCrate.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/service/placed/PlacedCrate.kt",
       "message": "Unused property `chunkKey`"
     },
     {
@@ -33,102 +33,102 @@
     },
     {
       "code": "U003",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/Roll.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/service/roll/Roll.kt",
       "message": "Unused property `isReroll`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollCSGO.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollCSGO.kt",
       "message": "Unused class `RollCSGO`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollChoose.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollChoose.kt",
       "message": "Unused class `RollChoose`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollCycle.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollCycle.kt",
       "message": "Unused class `RollCycle`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollDelivery.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollDelivery.kt",
       "message": "Unused class `RollDelivery`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollElimination.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollElimination.kt",
       "message": "Unused class `RollElimination`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollEncircle.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollEncircle.kt",
       "message": "Unused class `RollEncircle`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollFlash.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollFlash.kt",
       "message": "Unused class `RollFlash`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollHologram.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollHologram.kt",
       "message": "Unused class `RollHologram`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollInstant.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollInstant.kt",
       "message": "Unused class `RollInstant`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollMatch.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollMatch.kt",
       "message": "Unused class `RollMatch`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollOrbitCollapse.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollOrbitCollapse.kt",
       "message": "Unused class `RollOrbitCollapse`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollPick.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollPick.kt",
       "message": "Unused class `RollPick`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollQuick.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollQuick.kt",
       "message": "Unused class `RollQuick`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollRoulette.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollRoulette.kt",
       "message": "Unused class `RollRoulette`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollSemiInstant.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollSemiInstant.kt",
       "message": "Unused class `RollSemiInstant`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollSkyDrop.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollSkyDrop.kt",
       "message": "Unused class `RollSkyDrop`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollSlotMachine.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollSlotMachine.kt",
       "message": "Unused class `RollSlotMachine`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollStrike.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollStrike.kt",
       "message": "Unused class `RollStrike`"
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crate/roll/RollVortex.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/crates/ui/roll/RollVortex.kt",
       "message": "Unused class `RollVortex`"
     },
     {
@@ -223,7 +223,7 @@
     },
     {
       "code": "U003",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/envoy/EnvoyItems.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/envoys/service/EnvoyItems.kt",
       "message": "Unused property `tokens`"
     },
     {
@@ -238,7 +238,7 @@
     },
     {
       "code": "U001",
-      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/reward/RewardSource.kt",
+      "path": "eco-core/core-plugin/src/main/kotlin/com/willfp/ecocrates/rewards/service/RewardSource.kt",
       "message": "Unused object `SourceTypes`"
     },
     {

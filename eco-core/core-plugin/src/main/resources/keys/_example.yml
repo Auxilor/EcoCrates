@@ -21,7 +21,8 @@ recipe: [] # The crafting recipe ingredients
 keygui: # Options for the /keys GUI slot
   enabled: true # Whether this key appears in the GUI
   crate: demo_crate # The crate to open/preview on click (defaults to the key ID if not set)
-  item: tripwire_hook unbreaking:1 hide_enchants name:"Demo Key" # Item shown in the GUI
+  item: tripwire_hook unbreaking:1 hide_enchants # Item shown in the GUI
+  name: "Demo Key" # Name of the item shown in the GUI
   lore:
     - "<g:#56ab2f>Demo Key</g:#a8e063>"
     - "&fYou have %keys% keys"

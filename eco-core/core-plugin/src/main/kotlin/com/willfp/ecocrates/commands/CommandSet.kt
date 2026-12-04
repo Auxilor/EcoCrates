@@ -1,64 +1,27 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.ecocrates.crate.Crates
-import com.willfp.ecocrates.crate.placed.PlacedCrates
-import com.willfp.ecocrates.plugin
 import org.bukkit.command.CommandSender
-import org.bukkit.entity.Player
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 
-object CommandSet : Subcommand(
-    plugin,
-    "set",
-    "ecocrates.command.set",
-    true
+internal fun CommandBuilder<CommandSender>.setCommand(services: CommandServices) = playerSubcommand(
+    name = "set",
+    permission = "ecocrates.command.set"
 ) {
-    override fun onExecute(player: CommandSender, args: List<String>) {
-        player as Player
+    executes {
+        val crate = argument(
+            index = 0,
+            missingKey = "must-specify-crate",
+            invalidKey = "invalid-crate"
+        ) { services.crates.find(it) }
+        val block = sender.getTargetBlockExact(10) ?: fail("must-target-block")
 
-        if (args.isEmpty()) {
-            player.sendMessage(plugin.langYml.getMessage("must-specify-crate"))
-            return
-        }
+        services.placedCrates.removeCrate(block.location)
+        services.placedCrates.setAsCrate(block.location, crate)
 
-        val crate = Crates.getByID(args[0])
-
-        if (crate == null) {
-            player.sendMessage(plugin.langYml.getMessage("invalid-crate"))
-            return
-        }
-
-        val block = player.getTargetBlockExact(10)
-
-        if (block == null) {
-            player.sendMessage(plugin.langYml.getMessage("must-target-block"))
-            return
-        }
-
-        PlacedCrates.removeCrate(block.location)
-        PlacedCrates.setAsCrate(block.location, crate)
-
-        player.sendMessage(plugin.langYml.getMessage("set-block-as-crate"))
+        reply("set-block-as-crate")
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.isEmpty()) {
-            return Crates.values().map { it.id }
-        }
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Crates.values().map { it.id },
-                completions
-            )
-
-            return completions
-        }
-
-        return emptyList()
+    completes {
+        if (args.size == 1) services.crates.all().map { it.id } else emptyList()
     }
 }

@@ -1,0 +1,185 @@
+# Polish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#6dd5ed&lEcoCrates&r &8» &r"
+  no-permission: "&cNie masz uprawnień, aby to zrobić!"
+  not-player: "&cTej komendy może użyć tylko gracz"
+  invalid-command: "&cNieznana podkomenda!"
+  reloaded: "Przeładowano w %time%ms! Załadowano skrzynki: %crates%, nagrody: %rewards%, klucze: %keys%."
+  not-enough-keys: "&cMasz za mało kluczy, aby otworzyć %crate%&c!"
+  player-not-enough-keys: "&c%player%&c ma za mało kluczy, aby otworzyć %crate%&c!"
+  cannot-afford: "&cMasz za mało pieniędzy, aby otworzyć %crate%&c!"
+  must-specify-crate: "&cMusisz podać prawidłową skrzynkę!"
+  invalid-crate: "&cNieznana skrzynka!"
+  must-specify-player: "&cMusisz podać gracza!"
+  invalid-player: "&cNieznany gracz!"
+  gave-keys: "Dano %amount%&f klucz(y) %crate%&f graczowi %user%&f!"
+  gave-keys-all: "Dano %amount%&f klucz(y) %crate%&f wszystkim graczom online!"
+  gave-keys-offline: "Dano %amount%&f klucz(y) %crate%&f wszystkim graczom online i offline!"
+  took-keys: "Zabrano %amount%&f klucz(y) %crate%&f graczowi %user%&f!"
+  not-enough-took-keys: "&c%user%&f ma za mało kluczy %crate% do zabrania!"
+  must-target-block: "&cMusisz patrzeć na blok!"
+  set-block-as-crate: "Ustawiono blok jako skrzynkę!"
+  removed-crate: "Usunięto skrzynkę!"
+  cannot-break-crate: "&cTen blok to skrzynka! Kucnij i zniszcz go, mając uprawnienie, aby ją usunąć."
+  all-rewards-used: "&cWygrałeś już wszystko z tej skrzynki!"
+  resetting-wins: "&fResetowanie wygranych gracza %user%&f..."
+  reset-wins: "&fZresetowano wygrane gracza %user%&f!"
+  must-specify-reward: "&cMusisz podać nagrodę lub all!"
+  invalid-reward: "&cNieznana nagroda!"
+  reset-total-wins: "&fZresetowano łączne wygrane dla %reward%&f!"
+  no-crate-permission: "&cNie masz uprawnień, aby otworzyć %crate%&c!"
+  must-specify-converter: "&cMusisz podać prawidłowy konwerter!"
+  invalid-converter: "&cNieznany konwerter!"
+  converted: "&aPomyślnie przekonwertowano!"
+  converting: "Próba konwersji..."
+  offline-keys-received: "Otrzymałeś %amount%&f klucz(y) %crate%&f, gdy byłeś offline!"
+  offline-reward-received: "Otrzymałeś %reward%&f ze skrzynki %crate%&f otwartej przed wyjściem!"
+  key-trade-sent: "&aDano %amount%x kluczy %key% graczowi %player%."
+  key-trade-received: "&aOtrzymałeś %amount%x kluczy %key% od gracza %player%!"
+  key-not-tradeable: "&cTego klucza nie można wymienić."
+  key-trade-insufficient: "&cMasz za mało kluczy %key%!"
+  must-specify-key: "&cMusisz podać prawidłowy klucz!"
+  invalid-key: "&cNieznany klucz!"
+  # %envoy_category%, %envoy_rarity% and
+  # %envoy_category% and %envoy_rarity% are available in every envoy message
+  # below that has the relevant context - the same names the effect chains use.
+  # Both carry display names, not IDs.
+  envoy-already-active: "&cEnvoy już trwa! Najpierw użyj /ecocrates envoy end."
+  envoy-not-active: "&cŻaden envoy teraz nie trwa."
+  envoy-start-failed: "&cNie udało się uruchomić tego envoya - szczegóły w konsoli."
+  envoy-no-top-collector: "Nikt"
+  envoy-started: "&fUruchomiono envoy %envoy_category% &fz %amount% &fskrzynkami!"
+  envoy-ended: "&fZakończono envoy %envoy_category%&f."
+  envoy-on-cooldown: "&cMusisz poczekać %seconds%s, zanim otworzysz kolejną skrzynkę envoy %envoy_rarity%&c!"
+  envoy-no-rewards: "&cSkrzynka envoy %envoy_rarity% &cnie ma ustawionych nagród!"
+  flare-on-cooldown: "&cMusisz poczekać %seconds%s, zanim użyjesz kolejnej flary!"
+  flare-cannot-afford: "&cNie stać cię na użycie tej flary! Koszt: %price%"
+  compass-activated: "&bKompas envoy aktywny przez %seconds%s!"
+  compass-expired: "&7Twój kompas envoy przestał działać."
+  compass-already-active: "&cMasz już aktywny kompas!"
+  compass-on-cooldown: "&cMusisz poczekać %seconds%s, zanim użyjesz kolejnego kompasu!"
+  compass-cannot-afford: "&cNie stać cię na użycie tego kompasu! Koszt: %price%"
+  compass-wrong-envoy: "&cTen kompas nie działa na envoy %envoy_category%&c."
+  compass-nothing-to-track: "&cW tym świecie nie ma teraz skrzynek envoy do namierzenia."
+  gave-envoy-item: "Dano %amount%&f %item%&f do envoya %envoy_category% &fgraczowi %user%&f!"
+  gave-envoy-item-all: "Dano %amount%&f %item%&f do envoya %envoy_category% &fwszystkim graczom online!"
+  gave-envoy-item-offline: "Dano %amount%&f %item%&f do envoya %envoy_category% &fwszystkim graczom online i offline!"
+  took-envoy-item: "Zabrano %amount%&f %item%&f do envoya %envoy_category% &fgraczowi %user%&f!"
+  not-enough-took-envoy-item: "&c%user%&f ma za mało %item%&f do zabrania!"
+  envoy-item-not-enabled: "&cEnvoy %envoy_category% &cnie ma włączonego tego przedmiotu."
+  offline-envoy-items-received: "Otrzymałeś %amount%&f %item%&f, gdy byłeś offline!"
+  must-specify-envoy: "&cMusisz podać prawidłowy envoy!"
+  invalid-envoy: "&cNieznany envoy!"
+  envoy-not-points-mode: "&cTen envoy pojawia się w promieniu - nie ma punktów do ustawienia."
+  envoy-point-set: "&fUstawiono punkt &a#%number% &fdla envoya %envoy_category%&f."
+  envoy-point-unset: "&fUsunięto punkt &a#%number% &fz envoya %envoy_category%&f."
+  envoy-point-not-found: "&cTen envoy nie ma punktu o tym numerze."
+  must-specify-point: "&cMusisz podać numer punktu!"
+  envoy-locate-header: "&fPozostałe skrzynki envoya %envoy_category%&f &7(kliknij, aby się teleportować)&f:"
+  envoy-locate-line: "&8 - &f#%number% &7%envoy_rarity% &8| &f%world% &7%x%, %y%, %z%"
+  envoy-locate-empty: "&cNie zostały żadne skrzynki envoy."
+  envoy-teleported: "&fPrzeteleportowano do skrzynki envoy &a#%number%&f."
+  invalid-coordinates: "&cTe współrzędne nie są prawidłowymi liczbami!"
+  envoy-placeholder-none: "Brak" # Shown by envoy placeholders when no envoy is running
+  invalid-pouch: "&cTa sakiewka już nie istnieje!"
+  no-pouch-permission: "&cNie masz uprawnień, aby otworzyć %name%&c!"
+  pouch-cannot-afford: "&cNie stać cię na otwarcie %name%&c! Koszt: %price%"
+  offline-items-received: "Otrzymałeś %amount%&f %item%&f, gdy byłeś offline!"
+  must-specify-type: "&cMusisz podać typ: %types%"
+  invalid-type: "&cNieznany typ! Użyj jednego z: %types%"
+  must-specify-id: "&cMusisz podać ID!"
+  invalid-variant: "&cNieprawidłowa opcja! Użyj jednej z: %variants%"
+  invalid-amount: "&cNieprawidłowa ilość lub opcja! Ilość musi być liczbą całkowitą większą od 0."
+  deprecated-command-syntax: "&eTa składnia komendy jest przestarzała i zostanie usunięta w przyszłej aktualizacji. Użyj: &f%command%"
+  gave-item: "Dano %amount%&f %item%&f graczowi %user%&f!"
+  gave-item-all: "Dano %amount%&f %item%&f wszystkim graczom online!"
+  gave-item-offline: "Dano %amount%&f %item%&f wszystkim graczom online i offline!"
+  took-item: "Zabrano %amount%&f %item%&f graczowi %user%&f!"
+  not-enough-took-item: "&c%user%&f nie ma %amount%&f %item%&f do zabrania!"
+  invalid-page: "&cNieprawidłowa strona!"
+  last-winner-none: "Nikt" # Shown by the last winner placeholders when nobody has won from a crate yet.
+
+top-line-format: "%rank%. %player% - %opens%"
+top:
+  empty-position: "&cB/D"
+  format:
+    - "---- Ranking %crate%&r ----"
+    - "%lines%"
+
+configs:
+  config:
+    reroll:
+      title: "Przyjąć nagrodę?"
+      reroll:
+        name: "&6Losuj ponownie"
+        lore:
+          - "&fNie podoba ci się przedmiot?"
+          - "&fKliknij, aby spróbować ponownie"
+          - "&fi wylosować coś innego!"
+          - ""
+          - "&fKoszt: &e%price%"
+      multi:
+        title: "Przyjąć nagrody?"
+        accept:
+          name: "&aPrzyjmij wszystkie"
+        reroll-lore:
+          - ""
+          - "&fKliknij, aby wylosować tę nagrodę ponownie"
+          - "&fKoszt: &e%price%"
+    pay-to-open-confirm:
+      title: "Otworzyć %crate%?"
+      confirm:
+        name: "&aPotwierdź"
+        lore:
+          - "&fOtwórz %crate% &fza &e%price%"
+      cancel:
+        name: "&cAnuluj"
+    keygui:
+      title: "Twoje klucze (%page%/%max_page%)"
+      forwards-arrow:
+        name:
+          active: "&fNastępna strona"
+          inactive: "&7Następna strona"
+      backwards-arrow:
+        name:
+          active: "&fPoprzednia strona"
+          inactive: "&7Poprzednia strona"
+    rolls:
+      elimination:
+        eliminated:
+          name: "&cWyeliminowano!"
+      pick:
+        title: "Wybierz pudełko!"
+        box:
+          name: "&e&lKliknij, aby wybrać!"
+      choose:
+        title: "Wybierz nagrodę! (%page%/%max_page%)"
+        forwards-arrow:
+          name:
+            active: "&fNastępna strona"
+            inactive: "&7Następna strona"
+        backwards-arrow:
+          name:
+            active: "&fPoprzednia strona"
+            inactive: "&7Poprzednia strona"
+      match:
+        title: "Znajdź parę!"
+        card:
+          name: "&e&lZdrap!"
+      hologram:
+        winner:
+          - "&a&lWygrałeś!"
+          - "&f%reward%"

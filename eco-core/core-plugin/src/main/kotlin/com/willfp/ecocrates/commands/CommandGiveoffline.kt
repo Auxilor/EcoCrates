@@ -1,76 +1,86 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.eco.core.data.forEachSavedPlayer
 import com.willfp.ecocrates.commands.target.GiveTarget
 import com.willfp.ecocrates.commands.target.GiveTargets
 import com.willfp.ecocrates.commands.target.LegacySyntax
 import com.willfp.ecocrates.commands.target.ParsedTarget
-import com.willfp.ecocrates.commands.target.TargetCommands
-import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.util.CrateKeyListener
+import com.willfp.ecocrates.commands.target.giveParsed
+import com.willfp.ecocrates.commands.target.nameOf
+import com.willfp.ecocrates.commands.target.queueParsed
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.data.playerbase.forEachSavedPlayer
 import java.util.logging.Level
 
 /**
  * `/ecocrates giveoffline <type> <id> [variant] [amount]` - gives to every
  * known player. Offline players get physical items queued for when they join.
  * Walks every player with saved data off the main thread, without keeping their profiles loaded.
+ *
+ * Inventory work has to happen on the player's region.
  */
-object CommandGiveoffline : Subcommand(
-    plugin,
-    "giveoffline",
-    "ecocrates.command.giveoffline",
-    false
+internal fun CommandBuilder<CommandSender>.giveOfflineCommand(services: CommandServices) = subcommand(
+    name = "giveoffline",
+    permission = "ecocrates.command.giveoffline"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        val parsed = TargetCommands.parse(sender, args, GiveTargets.giveTypes, LegacySyntax.GIVE) ?: return
-        val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return
+    executes {
+        val parsed = services.targets.parse(this, args, GiveTargets.giveTypes, LegacySyntax.GIVE)
+        val (target, resolved) = services.targets.resolveGive(this, parsed)
 
         val givenOnline = Bukkit.getOnlinePlayers().map { online ->
-            // Inventory work has to happen on the player's region.
-            plugin.scheduler.on(online)
-                .onRetired { target.queue(online, resolved.id, resolved.variant, resolved.amount) }
+            services.plugin.scheduler.on(online)
+                .onRetired { target.queueParsed(online, resolved) }
                 .run {
-                    if (!target.give(online, resolved.id, resolved.variant, resolved.amount)) {
-                        target.queue(online, resolved.id, resolved.variant, resolved.amount)
+                    if (!target.giveParsed(online, resolved)) {
+                        target.queueParsed(online, resolved)
                     }
                 }
             online.uniqueId
         }.toSet()
 
-        forEachSavedPlayer(plugin) { offline ->
+        forEachSavedPlayer(services.plugin) { offline ->
             if (offline.uniqueId !in givenOnline) {
-                queueAndHandToLateJoiner(offline, target, resolved)
+                services.queueAndHandToLateJoiner(offline, target, resolved)
             }
         }.exceptionally { error ->
-            plugin.logger.log(Level.WARNING, "Failed giving to offline players", error)
+            services.plugin.logger.log(Level.WARNING, "Failed giving to offline players", error)
             null
         }
 
-        sender.sendMessage(
-            plugin.langYml.getMessage("gave-item-offline")
-                .replace("%amount%", resolved.amount.toString())
-                .replace("%item%", target.displayName(resolved.id, resolved.variant))
+        reply(
+            "gave-item-offline",
+            "amount" to resolved.amount,
+            "item" to target.nameOf(resolved)
         )
 
-        TargetCommands.warnIfLegacy(sender, "giveoffline", null, resolved, includeAmount = true)
+        services.targets.warnIfLegacy(
+            sender = sender,
+            subcommand = "giveoffline",
+            playerArg = null,
+            target = resolved,
+            includeAmount = true
+        )
     }
 
-    private fun queueAndHandToLateJoiner(offline: OfflinePlayer, target: GiveTarget, resolved: ParsedTarget) {
-        target.queue(offline, resolved.id, resolved.variant, resolved.amount)
+    completes {
+        services.targets.tabComplete(args, GiveTargets.giveTypes, includeAmounts = true)
+    }
+}
 
-        Bukkit.getPlayer(offline.uniqueId)?.let { joined ->
-            plugin.scheduler.on(joined).run {
-                if (joined.isOnline) {
-                    CrateKeyListener.grantPending(joined)
-                }
+private fun CommandServices.queueAndHandToLateJoiner(
+    offline: OfflinePlayer,
+    target: GiveTarget,
+    resolved: ParsedTarget
+) {
+    target.queueParsed(offline, resolved)
+
+    Bukkit.getPlayer(offline.uniqueId)?.let { joined ->
+        plugin.scheduler.on(joined).run {
+            if (joined.isOnline) {
+                grantPending(joined)
             }
         }
     }
-
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> =
-        TargetCommands.tabComplete(args, GiveTargets.giveTypes, includeAmounts = true)
 }

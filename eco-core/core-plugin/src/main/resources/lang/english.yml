@@ -1,0 +1,120 @@
+# English text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#6dd5ed&lEcoCrates&r &8» &r"
+  no-permission: "&cYou don't have permission to do this!"
+  not-player: "&cThis command must be run by a player"
+  invalid-command: "&cUnknown subcommand!"
+  reloaded: "Reloaded in %time%ms! Loaded %crates% crates, %rewards% rewards, and %keys% keys."
+  not-enough-keys: "&cYou don't have enough keys to open %crate%&c!"
+  player-not-enough-keys: "&c%player%&c doesn't have enough keys to open %crate%&c!"
+  cannot-afford: "&cYou don't have enough money to open %crate%&c!"
+  must-specify-crate: "&cYou must specify a valid crate!"
+  invalid-crate: "&cUnknown crate!"
+  must-specify-player: "&cYou must specify a player!"
+  invalid-player: "&cUnknown player!"
+  gave-keys: "Gave %amount%&f %crate%&f key(s) to %user%&f!"
+  gave-keys-all: "Gave %amount%&f %crate%&f key(s) to all online players!"
+  gave-keys-offline: "Gave %amount%&f %crate%&f key(s) to all online and offline players!"
+  took-keys: "Took %amount%&f %crate%&f key(s) from %user%&f!"
+  not-enough-took-keys: "&c%user%&f has not enough %crate% key(s) to take!"
+  must-target-block: "&cYou must be looking at a block!"
+  set-block-as-crate: "Set block to be a crate!"
+  removed-crate: "Removed crate!"
+  cannot-break-crate: "&cThis block is a crate! Sneak and break it with permission to remove it."
+  all-rewards-used: "&cYou have already won all things in this crate!"
+  resetting-wins: "&fResetting wins for %user%&f..."
+  reset-wins: "&fReset wins for %user%&f!"
+  must-specify-reward: "&cYou must specify a reward or all!"
+  invalid-reward: "&cUnknown reward!"
+  reset-total-wins: "&fReset total wins for %reward%&f!"
+  no-crate-permission: "&cYou don't have permission to open %crate%&c!"
+  must-specify-converter: "&cYou must specify a valid converter!"
+  invalid-converter: "&cUnknown converter!"
+  converted: "&aConverted successfully!"
+  converting: "Attempting to convert..."
+  offline-keys-received: "You have received %amount%&f %crate%&f key(s) while being offline!"
+  offline-reward-received: "You have received %reward%&f from the %crate%&f you opened before leaving!"
+  key-trade-sent: "&aGave %amount%x %key% keys to %player%."
+  key-trade-received: "&aYou received %amount%x %key% keys from %player%!"
+  key-not-tradeable: "&cThis key cannot be traded."
+  key-trade-insufficient: "&cYou don't have enough %key% keys!"
+  must-specify-key: "&cYou must specify a valid key!"
+  invalid-key: "&cUnknown key!"
+  # %envoy_category%, %envoy_rarity% and
+  # %envoy_category% and %envoy_rarity% are available in every envoy message
+  # below that has the relevant context - the same names the effect chains use.
+  # Both carry display names, not IDs.
+  envoy-already-active: "&cAn envoy is already running! Use /ecocrates envoy end first."
+  envoy-not-active: "&cThere is no envoy running right now."
+  envoy-start-failed: "&cCouldn't start that envoy - check the console for details."
+  envoy-no-top-collector: "Nobody"
+  envoy-started: "&fStarted the %envoy_category% &fenvoy with %amount% &fcrates!"
+  envoy-ended: "&fEnded the %envoy_category% &fenvoy."
+  envoy-on-cooldown: "&cYou must wait %seconds%s before opening another %envoy_rarity% &cenvoy!"
+  envoy-no-rewards: "&cThe %envoy_rarity% &cenvoy crate has no rewards configured!"
+  flare-on-cooldown: "&cYou must wait %seconds%s before using another flare!"
+  flare-cannot-afford: "&cYou can't afford to use this flare! Cost: %price%"
+  compass-activated: "&bEnvoy compass active for %seconds%s!"
+  compass-expired: "&7Your envoy compass has run out."
+  compass-already-active: "&cYou already have a compass running!"
+  compass-on-cooldown: "&cYou must wait %seconds%s before using another compass!"
+  compass-cannot-afford: "&cYou can't afford to use this compass! Cost: %price%"
+  compass-wrong-envoy: "&cThat compass doesn't work on the %envoy_category% &cenvoy."
+  compass-nothing-to-track: "&cThere are no trackable envoy crates in this world right now."
+  gave-envoy-item: "Gave %amount%&f %item%&f for the %envoy_category% &fenvoy to %user%&f!"
+  gave-envoy-item-all: "Gave %amount%&f %item%&f for the %envoy_category% &fenvoy to all online players!"
+  gave-envoy-item-offline: "Gave %amount%&f %item%&f for the %envoy_category% &fenvoy to all online and offline players!"
+  took-envoy-item: "Took %amount%&f %item%&f for the %envoy_category% &fenvoy from %user%&f!"
+  not-enough-took-envoy-item: "&c%user%&f doesn't have enough %item%&f to take!"
+  envoy-item-not-enabled: "&cThe %envoy_category% &cenvoy doesn't have that item enabled."
+  offline-envoy-items-received: "You have received %amount%&f %item%&f while being offline!"
+  must-specify-envoy: "&cYou must specify a valid envoy!"
+  invalid-envoy: "&cUnknown envoy!"
+  envoy-not-points-mode: "&cThat envoy uses radius spawning - it has no points to set."
+  envoy-point-set: "&fSet point &a#%number% &ffor the %envoy_category% &fenvoy."
+  envoy-point-unset: "&fRemoved point &a#%number% &ffrom the %envoy_category% &fenvoy."
+  envoy-point-not-found: "&cThat envoy has no point with that number."
+  must-specify-point: "&cYou must specify a point number!"
+  envoy-locate-header: "&fRemaining %envoy_category% &fenvoy crates &7(click to teleport)&f:"
+  envoy-locate-line: "&8 - &f#%number% &7%envoy_rarity% &8| &f%world% &7%x%, %y%, %z%"
+  envoy-locate-empty: "&cThere are no envoy crates left."
+  envoy-teleported: "&fTeleported to envoy crate &a#%number%&f."
+  invalid-coordinates: "&cThose coordinates aren't valid numbers!"
+  envoy-placeholder-none: "None" # Shown by envoy placeholders when no envoy is running
+  invalid-pouch: "&cThat pouch no longer exists!"
+  no-pouch-permission: "&cYou don't have permission to open %name%&c!"
+  pouch-cannot-afford: "&cYou can't afford to open %name%&c! Cost: %price%"
+  offline-items-received: "You have received %amount%&f %item%&f while being offline!"
+  must-specify-type: "&cYou must specify a type: %types%"
+  invalid-type: "&cUnknown type! Use one of: %types%"
+  must-specify-id: "&cYou must specify an ID!"
+  invalid-variant: "&cInvalid option! Use one of: %variants%"
+  invalid-amount: "&cInvalid amount or option! Amount must be a whole number above 0."
+  deprecated-command-syntax: "&eThis command syntax is deprecated and will be removed in a future update. Use: &f%command%"
+  gave-item: "Gave %amount%&f %item%&f to %user%&f!"
+  gave-item-all: "Gave %amount%&f %item%&f to all online players!"
+  gave-item-offline: "Gave %amount%&f %item%&f to all online and offline players!"
+  took-item: "Took %amount%&f %item%&f from %user%&f!"
+  not-enough-took-item: "&c%user%&f doesn't have %amount%&f %item%&f to take!"
+  invalid-page: "&cInvalid page!"
+  last-winner-none: "None" # Shown by the last winner placeholders when nobody has won from a crate yet.
+
+top-line-format: "%rank%. %player% - %opens%"
+top:
+  empty-position: "&cN/A"
+  format:
+    - "---- %crate%&r Leaderboard ----"
+    - "%lines%"

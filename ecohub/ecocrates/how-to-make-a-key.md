@@ -61,7 +61,8 @@ recipe: # The 3x3 recipe ingredients, use "" for empty slots
 keygui:
   enabled: true # If this key appears in the GUI
   crate: demo_crate # The crate to open/preview on click; defaults to the key ID
-  item: tripwire_hook unbreaking:1 hide_enchants name:"Demo Key" # The GUI display item
+  item: tripwire_hook unbreaking:1 hide_enchants # The GUI display item
+  name: "Demo Key"
   lore:
     - "<g:#56ab2f>Demo Key</g:#a8e063>"
     - "&fYou have %keys% keys"

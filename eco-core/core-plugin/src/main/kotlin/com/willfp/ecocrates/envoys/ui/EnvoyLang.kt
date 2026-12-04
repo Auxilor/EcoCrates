@@ -1,0 +1,38 @@
+package com.willfp.ecocrates.envoys.ui
+
+import com.willfp.ecocrates.envoys.service.EnvoyCategory
+import com.willfp.ecocrates.envoys.service.EnvoyRarity
+
+/**
+ * Fills the envoy placeholders in a language file message.
+ *
+ * These are deliberately the same names the rarity's open-effects chain
+ * injects as NamedValues, so `%envoy_rarity%` means the same thing
+ * in the language file as it does in an effect config.
+ *
+ * Placeholders whose source is null are left untouched rather than blanked,
+ * so a message using %envoy_rarity% in a category-only context is obvious
+ * in game instead of silently becoming an empty string.
+ */
+internal fun String.withEnvoyPlaceholders(
+    category: EnvoyCategory? = null,
+    rarity: EnvoyRarity? = null
+): String {
+    var result = this
+
+    if (category != null) {
+        result = result.replace("%envoy_category%", category.name)
+    }
+
+    if (rarity != null) {
+        result = result.replace("%envoy_rarity%", rarity.displayName)
+
+        // A rarity always knows its category, so this fills in even when the
+        // caller only had a rarity to hand.
+        if (category == null) {
+            result = result.replace("%envoy_category%", rarity.categoryName)
+        }
+    }
+
+    return result
+}
