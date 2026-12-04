@@ -13,6 +13,6 @@ plugins {
 
 rootProject.name = "EcoCrates"
 
-// Core
 include(":eco-core")
+include(":eco-core:core-api")
 include(":eco-core:core-plugin")

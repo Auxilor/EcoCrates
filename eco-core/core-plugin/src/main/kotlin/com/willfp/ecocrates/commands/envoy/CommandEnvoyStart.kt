@@ -1,38 +1,40 @@
 package com.willfp.ecocrates.commands.envoy
 
-import com.willfp.ecocrates.envoy.Envoys
-import com.willfp.ecocrates.envoy.session.EnvoySessions
-import com.willfp.ecocrates.envoy.withEnvoyPlaceholders
+import com.willfp.ecocrates.commands.CommandServices
+import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 
 /** `/ecocrates envoy start <category>` - manually starts an envoy session for the given category. */
-internal fun CommandBuilder<CommandSender>.envoyStartCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.envoyStartCommand(services: CommandServices) = subcommand(
     name = "start",
     permission = "ecocrates.command.envoy.start"
 ) {
     executes {
-        val category = argument(0, "must-specify-envoy", "invalid-envoy") { Envoys[it] }
+        val category = argument(
+            index = 0,
+            missingKey = "must-specify-envoy",
+            invalidKey = "invalid-envoy"
+        ) { services.envoys.find(it) }
 
-        if (EnvoySessions.isActive()) {
+        if (services.envoySessions.isActive()) {
             fail("envoy-already-active")
         }
 
-        EnvoySessions.start(category) { started ->
-            if (!started) {
+        services.envoySessions.start(category) { started ->
+            if (started) {
+                sender.sendMessage(
+                    services.plugin.langYml.getMessage("envoy-started")
+                        .withEnvoyPlaceholders(category)
+                        .replace(oldValue = "%amount%", newValue = services.envoySessions.remaining().toString())
+                )
+            } else {
                 reply("envoy-start-failed")
-                return@start
             }
-
-            sender.sendMessage(
-                plugin.langYml.getMessage("envoy-started")
-                    .withEnvoyPlaceholders(category)
-                    .replace("%amount%", EnvoySessions.remaining().toString())
-            )
         }
     }
 
     completes {
-        if (args.size <= 1) Envoys.values().map { it.id } else emptyList()
+        if (args.size <= 1) services.envoys.all().map { it.id } else emptyList()
     }
 }

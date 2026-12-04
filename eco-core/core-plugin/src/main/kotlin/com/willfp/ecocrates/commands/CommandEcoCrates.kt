@@ -1,10 +1,5 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.ecocrates.crate.Crates
-import com.willfp.ecocrates.crate.Keys
-import com.willfp.ecocrates.crate.placed.crateParticleAnimations
-import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.reward.Rewards
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.command.command
 import wiki.ecohub.core.command.reloadSubcommand
@@ -12,42 +7,42 @@ import wiki.ecohub.modules.leaderboards.TopListing
 import wiki.ecohub.modules.leaderboards.topSubcommand
 
 /** Root `/ecocrates` command; dispatches to all crate-related subcommands. */
-internal fun ecoCratesCommand(): EcoCommand =
-    plugin.command(name = "ecocrates", permission = "ecocrates.command.ecocrates") {
-        openCommand()
-        previewCommand()
-        giveCommand()
-        keysCommand()
-        setCommand()
-        forceOpenCommand()
-        resetWinsCommand()
-        resetTotalWinsCommand()
-        convertCommand()
-        giveAllCommand()
-        takeCommand()
-        giveOfflineCommand()
-        sendCommand()
+internal fun ecoCratesCommand(services: CommandServices): EcoCommand =
+    services.plugin.command(name = "ecocrates", permission = "ecocrates.command.ecocrates") {
+        openCommand(services)
+        previewCommand(services)
+        giveCommand(services)
+        keysCommand(services)
+        setCommand(services)
+        forceOpenCommand(services)
+        resetWinsCommand(services)
+        resetTotalWinsCommand(services)
+        convertCommand(services)
+        giveAllCommand(services)
+        takeCommand(services)
+        giveOfflineCommand(services)
+        sendCommand(services)
         reloadSubcommand(
             "ecocrates.command.reload",
-            "crates" to { Crates.values().size },
-            "keys" to { Keys.values().size },
-            "rewards" to { Rewards.values().size }
+            "crates" to { services.crates.all().size },
+            "keys" to { services.keys.all().size },
+            "rewards" to { services.rewards.all().size }
         ) {
-            crateParticleAnimations.reload()
+            services.reloadAnimations()
         }
         topSubcommand(
             permission = "ecocrates.command.top",
             invalidKey = "invalid-crate",
-            ids = { Crates.values().map { it.id } },
+            ids = { services.crates.all().map { it.id } },
             listing = { id ->
-                Crates.getByID(id)?.let { crate ->
+                services.crates.find(id)?.let { crate ->
                     TopListing(crate.leaderboard, mapOf("crate" to crate.name)) { entry ->
                         mapOf("opens" to entry.value.toInt().toString())
                     }
                 }
             },
             invalidPageKey = "invalid-page",
-            enabled = { plugin.configYml.getBool("leaderboard.enabled") }
+            enabled = { services.plugin.configYml.getBool("leaderboard.enabled") }
         )
-        envoyCommand()
+        envoyCommand(services)
     }

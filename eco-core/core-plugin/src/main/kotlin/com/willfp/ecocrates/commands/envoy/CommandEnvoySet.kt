@@ -1,9 +1,8 @@
 package com.willfp.ecocrates.commands.envoy
 
-import com.willfp.ecocrates.envoy.Envoys
-import com.willfp.ecocrates.envoy.spawn.EnvoyPoints
-import com.willfp.ecocrates.envoy.spawn.SpawnLocationMode
-import com.willfp.ecocrates.envoy.withEnvoyPlaceholders
+import com.willfp.ecocrates.commands.CommandServices
+import com.willfp.ecocrates.envoys.model.SpawnLocationMode
+import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
 import org.bukkit.Location
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -13,47 +12,51 @@ import wiki.ecohub.core.command.CommandContext
 /**
  * `/ecocrates envoy set <category> [current|x y z]` - adds a spawn point for a
  * points-mode envoy category, targeting the block the player is looking at by
- * default.
+ * default ("current" or no argument), or explicit x y z coordinates in the player's own world.
  */
-internal fun CommandBuilder<CommandSender>.envoySetCommand() = playerSubcommand(
+internal fun CommandBuilder<CommandSender>.envoySetCommand(services: CommandServices) = playerSubcommand(
     name = "set",
     permission = "ecocrates.command.envoy.set"
 ) {
     executes {
-        val category = argument(0, "must-specify-envoy", "invalid-envoy") { Envoys[it] }
+        val category = argument(
+            index = 0,
+            missingKey = "must-specify-envoy",
+            invalidKey = "invalid-envoy"
+        ) { services.envoys.find(it) }
 
         if (category.locationMode != SpawnLocationMode.POINTS) {
             fail("envoy-not-points-mode")
         }
 
-        val number = EnvoyPoints.add(category.id, pointLocation())
+        val number = services.envoyPoints.add(category.id, pointLocation())
 
         sender.sendMessage(
-            plugin.langYml.getMessage("envoy-point-set")
-                .replace("%number%", number.toString())
+            services.plugin.langYml.getMessage("envoy-point-set")
+                .replace(oldValue = "%number%", newValue = number.toString())
                 .withEnvoyPlaceholders(category)
         )
     }
 
     completes {
         when (args.size) {
-            1 -> Envoys.values().filter { it.locationMode == SpawnLocationMode.POINTS }.map { it.id }
+            1 -> services.envoys.all().filter { it.locationMode == SpawnLocationMode.POINTS }.map { it.id }
             2 -> listOf("current")
             else -> emptyList()
         }
     }
 }
 
-/**
- * Either the block the player is looking at ("current" or no argument),
- * or explicit x y z coordinates in the player's own world.
- */
+private const val TARGET_RANGE = 10
+
+private const val COORDINATE_ARGS = 4
+
 private fun CommandContext<Player>.pointLocation(): Location {
     if (args.size < 2 || args[1].equals("current", ignoreCase = true)) {
-        return sender.getTargetBlockExact(10)?.location ?: fail("must-target-block")
+        return sender.getTargetBlockExact(TARGET_RANGE)?.location ?: fail("must-target-block")
     }
 
-    if (args.size < 4) {
+    if (args.size < COORDINATE_ARGS) {
         fail("invalid-coordinates")
     }
 

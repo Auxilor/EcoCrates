@@ -1,22 +1,25 @@
 package com.willfp.ecocrates.commands.envoy
 
-import com.willfp.ecocrates.envoy.session.EnvoySessions
-import com.willfp.ecocrates.envoy.withEnvoyPlaceholders
+import com.willfp.ecocrates.commands.CommandServices
+import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 
-/** `/ecocrates envoy end` - force-ends the currently active envoy session, if any. */
-internal fun CommandBuilder<CommandSender>.envoyEndCommand() = subcommand(
+/**
+ * `/ecocrates envoy end` - force-ends the currently active envoy session, if any.
+ *
+ * The category is captured before end(), which clears the active session.
+ */
+internal fun CommandBuilder<CommandSender>.envoyEndCommand(services: CommandServices) = subcommand(
     name = "end",
     permission = "ecocrates.command.envoy.end"
 ) {
     executes {
-        val session = EnvoySessions.active ?: fail("envoy-not-active")
+        val session = services.envoySessions.active ?: fail("envoy-not-active")
 
-        // Captured before end(), which clears the active session.
         val category = session.category
-        EnvoySessions.end()
+        services.envoySessions.end()
 
-        sender.sendMessage(plugin.langYml.getMessage("envoy-ended").withEnvoyPlaceholders(category))
+        sender.sendMessage(services.plugin.langYml.getMessage("envoy-ended").withEnvoyPlaceholders(category))
     }
 }

@@ -1,8 +1,8 @@
 package com.willfp.ecocrates.event
 
-import com.willfp.ecocrates.envoy.EnvoyCategory
-import com.willfp.ecocrates.envoy.EnvoyRarity
-import com.willfp.ecocrates.reward.Reward
+import com.willfp.ecocrates.envoys.service.EnvoyCategory
+import com.willfp.ecocrates.envoys.service.EnvoyRarity
+import com.willfp.ecocrates.rewards.service.Reward
 import org.bukkit.Location
 import org.bukkit.entity.Player
 import org.bukkit.event.Event

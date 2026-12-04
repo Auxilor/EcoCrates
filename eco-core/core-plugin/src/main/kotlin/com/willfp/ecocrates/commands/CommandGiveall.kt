@@ -2,35 +2,42 @@ package com.willfp.ecocrates.commands
 
 import com.willfp.ecocrates.commands.target.GiveTargets
 import com.willfp.ecocrates.commands.target.LegacySyntax
-import com.willfp.ecocrates.commands.target.TargetCommands
+import com.willfp.ecocrates.commands.target.giveParsed
+import com.willfp.ecocrates.commands.target.nameOf
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.game.entity.runOwned
 
 /** `/ecocrates giveall <type> <id> [variant] [amount]` - gives to every online player. */
-internal fun CommandBuilder<CommandSender>.giveAllCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.giveAllCommand(services: CommandServices) = subcommand(
     name = "giveall",
     permission = "ecocrates.command.giveall"
 ) {
     executes {
-        val parsed = TargetCommands.parse(sender, args, GiveTargets.giveTypes, LegacySyntax.GIVE) ?: return@executes
-        val (target, resolved) = TargetCommands.resolveGive(sender, parsed) ?: return@executes
+        val parsed = services.targets.parse(this, args, GiveTargets.giveTypes, LegacySyntax.GIVE)
+        val (target, resolved) = services.targets.resolveGive(this, parsed)
 
         for (player in Bukkit.getOnlinePlayers()) {
-            player.runOwned(plugin) { target.give(player, resolved.id, resolved.variant, resolved.amount) }
+            player.runOwned(services.plugin) { target.giveParsed(player, resolved) }
         }
 
         reply(
             "gave-item-all",
             "amount" to resolved.amount,
-            "item" to target.displayName(resolved.id, resolved.variant)
+            "item" to target.nameOf(resolved)
         )
 
-        TargetCommands.warnIfLegacy(sender, "giveall", null, resolved, includeAmount = true)
+        services.targets.warnIfLegacy(
+            sender = sender,
+            subcommand = "giveall",
+            playerArg = null,
+            target = resolved,
+            includeAmount = true
+        )
     }
 
     completes {
-        TargetCommands.tabComplete(args, GiveTargets.giveTypes, includeAmounts = true)
+        services.targets.tabComplete(args, GiveTargets.giveTypes, includeAmounts = true)
     }
 }

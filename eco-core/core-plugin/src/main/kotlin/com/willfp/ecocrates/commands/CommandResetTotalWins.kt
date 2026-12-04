@@ -1,23 +1,22 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.ecocrates.reward.Rewards
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 
 private const val ALL_REWARDS = "all"
 
-internal fun CommandBuilder<CommandSender>.resetTotalWinsCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.resetTotalWinsCommand(services: CommandServices) = subcommand(
     name = "resettotalwins",
     permission = "ecocrates.command.resettotalwins"
 ) {
     executes {
-        val rewardId = argument(0, "must-specify-reward")
+        val rewardId = argument(index = 0, missingKey = "must-specify-reward")
 
         if (rewardId == ALL_REWARDS) {
-            Rewards.values().forEach { it.resetTotalWins() }
+            services.rewards.all().forEach { it.resetTotalWins() }
             reply("reset-total-wins", "reward" to ALL_REWARDS)
         } else {
-            val reward = Rewards.getByID(rewardId) ?: fail("invalid-reward")
+            val reward = services.rewards.find(rewardId) ?: fail("invalid-reward")
 
             reward.resetTotalWins()
             reply("reset-total-wins", "reward" to reward.name)
@@ -25,6 +24,6 @@ internal fun CommandBuilder<CommandSender>.resetTotalWinsCommand() = subcommand(
     }
 
     completes {
-        if (args.size == 1) Rewards.values().map { it.id } + ALL_REWARDS else emptyList()
+        if (args.size == 1) services.rewards.all().map { it.id } + ALL_REWARDS else emptyList()
     }
 }

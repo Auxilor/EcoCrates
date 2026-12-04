@@ -1,15 +1,18 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.ecocrates.converters.Converters
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
 
-internal fun CommandBuilder<CommandSender>.convertCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.convertCommand(services: CommandServices) = subcommand(
     name = "convert",
     permission = "ecocrates.command.convert"
 ) {
     executes {
-        val converter = argument(0, "must-specify-converter", "invalid-converter") { Converters.get(it) }
+        val converter = argument(
+            index = 0,
+            missingKey = "must-specify-converter",
+            invalidKey = "invalid-converter"
+        ) { services.converters[it] }
 
         reply("converting")
         converter.convert()
@@ -17,6 +20,6 @@ internal fun CommandBuilder<CommandSender>.convertCommand() = subcommand(
     }
 
     completes {
-        if (args.size == 1) Converters.values().map { it.id } else emptyList()
+        if (args.size == 1) services.converters.values().map { it.id } else emptyList()
     }
 }

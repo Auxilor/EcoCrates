@@ -1,6 +1,5 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.ecocrates.crate.Crates
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
 import wiki.ecohub.core.command.CommandBuilder
@@ -10,27 +9,27 @@ import wiki.ecohub.game.entity.player.findKnownPlayer
 
 private const val ALL_PLAYERS = "all"
 
-internal fun CommandBuilder<CommandSender>.resetWinsCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.resetWinsCommand(services: CommandServices) = subcommand(
     name = "resetwins",
     permission = "ecocrates.command.resetwins"
 ) {
     executes {
-        val playerName = argument(0, "must-specify-player")
+        val playerName = argument(index = 0, missingKey = "must-specify-player")
 
         if (playerName == ALL_PLAYERS) {
             reply("resetting-wins", "user" to ALL_PLAYERS)
 
             forEachSavedPlayerOwned(
-                plugin,
+                services.plugin,
                 "Failed to reset crate wins for every player",
                 then = { reply("reset-wins", "user" to ALL_PLAYERS) },
-                action = ::resetWins
+                action = { resetWins(services, it) }
             )
         } else {
             val player = findKnownPlayer(playerName) ?: fail("invalid-player")
 
             reply("resetting-wins", "user" to PlayerUtils.getSavedDisplayName(player))
-            resetWins(player)
+            resetWins(services, player)
             reply("reset-wins", "user" to PlayerUtils.getSavedDisplayName(player))
         }
     }
@@ -40,8 +39,8 @@ internal fun CommandBuilder<CommandSender>.resetWinsCommand() = subcommand(
     }
 }
 
-private fun resetWins(player: OfflinePlayer) {
-    for (crate in Crates.values()) {
+private fun resetWins(services: CommandServices, player: OfflinePlayer) {
+    for (crate in services.crates.all()) {
         crate.rewards.forEach { it.resetWins(player) }
     }
 }
