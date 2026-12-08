@@ -54,7 +54,6 @@ key: demo_crate # The key ID this crate uses (configure in /keys/demo_crate.yml)
 # === Preview: the GUI players browse before opening ===
 preview:
   title: "Demo Crate (%page%/%max_page%)" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 6 # Number of rows, between 1 and 6
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last
@@ -169,7 +168,6 @@ The GUI players see when they preview the crate, laid out as one or more pages w
 ```yaml
 preview:
   title: "Demo Crate (%page%/%max_page%)" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 6 # Number of rows, between 1 and 6
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last

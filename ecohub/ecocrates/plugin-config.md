@@ -47,7 +47,6 @@ permission-multipliers:
     priority: 2
 
 reroll:
-  rows: 3
   mask:
     items:
       - black_stained_glass_pane
@@ -77,7 +76,6 @@ reroll:
   # Each reward is rerolled on its own; closing the menu accepts every reward.
   multi:
     title: "Accept your rewards?"
-    rows: 4
     mask:
       items:
         - black_stained_glass_pane
@@ -132,7 +130,6 @@ multi-reward:
 
 pay-to-open-confirm:
   enabled: true # If players must confirm in a GUI before paying to open a crate.
-  rows: 3
   mask:
     items:
       - black_stained_glass_pane
@@ -160,7 +157,6 @@ pay-to-open-confirm:
   custom-slots: [ ]
 
 keygui:
-  rows: 3
   mask:
     items:
       - black_stained_glass_pane
@@ -474,8 +470,7 @@ The menu shown after an animation that shows several rewards at once. It lists e
 | Key | What it does |
 | --- | --- |
 | `title` | The GUI title. |
-| `rows` | Rows in the menu. |
-| `mask` | The decorative filler items and pattern. |
+| `mask` | The decorative filler items and pattern. The menu has one row for each pattern line. |
 | `rewards` | A list of `row` and `column` slots the rewards show in, in order. Rewards beyond the last slot are not shown, so they can't be rerolled, but they are still given. |
 | `accept` | The button that keeps every reward. |
 | `reroll-lore` | Lines added to the lore of each reward that can be rerolled. `%price%` shows the cost of its next reroll. Rewards that can't be rerolled show without these lines. |

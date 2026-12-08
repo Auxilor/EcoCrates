@@ -79,7 +79,6 @@ open-conditions: [ ]
 # === Preview: the GUI players browse before opening ===
 preview:
   title: "Mining Pouch" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 3 # Number of rows, between 1 and 6
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last
@@ -210,7 +209,6 @@ The GUI players see when they preview the pouch, opened with shift right-click o
 ```yaml
 preview:
   title: "Mining Pouch" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 3 # Number of rows, between 1 and 6
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages
   forwards-arrow: # Shown on every page except the last
