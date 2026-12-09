@@ -54,8 +54,9 @@ class ExcellentCratesConverter(private val context: ConversionContext) : Convert
             result["pay-to-open.price"] = crate.getOpenCost(OpenCostType.MONEY)
         }
 
-        if (crate.keyIds.isNotEmpty()) {
-            val key = ExcellentCratesAPI.getKeyManager().getKeyById(crate.keyIds.first())!!
+        val key = crate.keyIds.firstOrNull()?.let { ExcellentCratesAPI.getKeyManager().getKeyById(it) }
+
+        if (key != null) {
             result["key.item"] = key.item.toLookupString()
             result["key.lore"] = key.item.itemMeta?.lore
         } else {
@@ -77,19 +78,9 @@ class ExcellentCratesConverter(private val context: ConversionContext) : Convert
         result["open.broadcasts"] = mutableListOf("%player%&f is opening the ${crate.name}!")
         result["finish.broadcasts"] = mutableListOf("%player%&f won %reward%&f from the ${crate.name}!")
 
-        val newRewards = mutableListOf<ConvertedRewardConfig>()
-        var row = 2
-        var col = 2
-        var counter = 1
-        crate.rewards.forEach {
-            val salt = id + "_" + counter
-            newRewards.add(convertReward(it, salt, row, col, result))
-            col++
-            if (col >= 8) {
-                col = 2
-                row++
-            }
-            counter++
+        val newRewards = crate.rewards.mapIndexed { index, reward ->
+            val (row, col) = ConversionHelpers.previewSlot(index)
+            convertReward(reward, "${id}_${index + 1}", row, col, result)
         }
 
         result["rewards"] = newRewards.map { it.id }
@@ -106,12 +97,12 @@ class ExcellentCratesConverter(private val context: ConversionContext) : Convert
     ): ConvertedRewardConfig {
         val result = ConversionHelpers.createEmptyReward()
 
-        result["commands"] = reward.commands.map {
-        it.replace("[CONSOLE]", "")
-            .replace("[CONSOLE] ", "")
-            .replace("[PLAYER]", "")
-            .replace("[PLAYER] ", "")
-    }
+        result["commands"] = reward.commands.map { command ->
+            command.replace(oldValue = "[CONSOLE]", newValue = "")
+                .replace(oldValue = "[CONSOLE] ", newValue = "")
+                .replace(oldValue = "[PLAYER]", newValue = "")
+                .replace(oldValue = "[PLAYER] ", newValue = "")
+        }
         result["items"] = reward.items.map { it.toLookupString() }
 
         result["max-wins"] = reward.winLimitAmount

@@ -18,6 +18,8 @@ import org.bukkit.util.Vector
 import wiki.ecohub.game.entity.teleportRegionAware
 import java.util.concurrent.CopyOnWriteArrayList
 
+private const val CYCLE_PITCH = 0.5f
+
 class RollCycle private constructor(
     options: RollOptions
 ) : Roll {
@@ -109,7 +111,7 @@ class RollCycle private constructor(
                 player.location,
                 Sound.BLOCK_NOTE_BLOCK_PLING,
                 1f,
-                0.5f
+                CYCLE_PITCH
             )
         }
     }

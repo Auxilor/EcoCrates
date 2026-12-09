@@ -28,7 +28,7 @@ class EnvoyBossBarManager(
 
     fun refresh() {
         val session = sessions.active
-        val bossbar = session?.category?.bossbar
+        val bossbar = session?.run { category.bossbar }
 
         if (session == null || bossbar == null) {
             clear()

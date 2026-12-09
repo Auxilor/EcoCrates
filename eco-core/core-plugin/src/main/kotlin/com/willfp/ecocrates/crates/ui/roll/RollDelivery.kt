@@ -18,6 +18,11 @@ import wiki.ecohub.game.entity.Entities
 import wiki.ecohub.game.entity.teleportRegionAware
 import java.util.concurrent.atomic.AtomicInteger
 
+private const val ARRIVAL_SLACK = 0.5
+private const val PICKUP_PITCH = 1.2f
+private const val AMBIENT_INTERVAL = 8
+private const val AMBIENT_VOLUME = 0.6f
+
 /**
  * A courier entity is spawned at the crate holding the won reward, flies it over to
  * the player, and hands it off. The entity comes from eco's entity lookup, so it can
@@ -62,11 +67,15 @@ class RollDelivery private constructor(
 
     private val heldIndex = AtomicInteger(0)
 
+    /**
+     * Start behind the crate, relative to the player, so the courier flies towards them.
+     *
+     * Entities without equipment carry the reward as a passenger instead.
+     */
     @Suppress("DEPRECATION")
     override fun roll() {
         val world = location.world!!
 
-        // Start behind the crate, relative to the player, so the courier flies towards them.
         val awayFromPlayer = location.toVector()
             .subtract(player.location.toVector())
             .setY(0.0)
@@ -97,7 +106,6 @@ class RollDelivery private constructor(
             spawned.equipment?.setItemInMainHand(reward.getDisplay(player, source))
         }
 
-        // Entities without equipment carry the reward as a passenger instead.
         if (spawned !is LivingEntity || spawned.equipment == null) {
             val item = world.dropItem(spawnLocation, reward.getDisplay(player, source))
 
@@ -117,6 +125,9 @@ class RollDelivery private constructor(
         player.playSound(player.location, Sound.ENTITY_ALLAY_ITEM_TAKEN, 1.0f, 1.0f)
     }
 
+    /**
+     * Step towards the player and turn to face them as it goes.
+     */
     override fun tick(tick: Int) {
         val courier = this.courier
 
@@ -129,10 +140,10 @@ class RollDelivery private constructor(
         val target = player.location.clone().add(0.0, hoverHeight, 0.0)
         val delta = target.toVector().subtract(courier.location.toVector())
 
-        if (delta.length() <= speed + 0.5) {
+        if (delta.length() <= speed + ARRIVAL_SLACK) {
             if (!hasArrived) {
                 hasArrived = true
-                player.playSound(player.location, Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f)
+                player.playSound(player.location, Sound.ENTITY_ITEM_PICKUP, 1.0f, PICKUP_PITCH)
             }
 
             timeSpentHandingOver++
@@ -140,14 +151,13 @@ class RollDelivery private constructor(
             return
         }
 
-        // Step towards the player and turn to face them as it goes.
         val next = courier.location.clone().add(delta.clone().normalize().multiply(speed))
         next.direction = delta
 
         courier.teleportRegionAware(next)
 
-        if (tick % 8 == 0) {
-            player.playSound(player.location, Sound.ENTITY_ALLAY_AMBIENT_WITH_ITEM, 0.6f, 1.0f)
+        if (tick % AMBIENT_INTERVAL == 0) {
+            player.playSound(player.location, Sound.ENTITY_ALLAY_AMBIENT_WITH_ITEM, AMBIENT_VOLUME, 1.0f)
         }
     }
 
@@ -175,7 +185,7 @@ class RollDelivery private constructor(
             item.customName = next.displayName
         }
 
-        player.playSound(player.location, Sound.ENTITY_ITEM_PICKUP, 1.0f, 1.2f)
+        player.playSound(player.location, Sound.ENTITY_ITEM_PICKUP, 1.0f, PICKUP_PITCH)
     }
 
     override fun shouldContinueTicking(tick: Int): Boolean =

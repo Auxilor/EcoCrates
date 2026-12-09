@@ -14,37 +14,24 @@ object InventoryTake {
      */
     fun takeAllOrNothing(player: Player, amount: Int, matches: (ItemStack) -> Boolean): Boolean {
         val toTake = amount.coerceAtLeast(1)
+        val matching = player.inventory.contents.filterNotNull().filter(matches)
+        val canTake = matching.sumOf { it.amount } >= toTake
 
-        val held = player.inventory.contents
-            .filterNotNull()
-            .filter(matches)
-            .sumOf { it.amount }
+        if (canTake) {
+            var remaining = toTake
 
-        if (held < toTake) {
-            return false
+            for (item in matching.asSequence().takeWhile { remaining > 0 }) {
+                val removed = minOf(a = remaining, b = item.amount)
+                item.amount -= removed
+
+                if (item.amount == 0) {
+                    item.type = Material.AIR
+                }
+
+                remaining -= removed
+            }
         }
 
-        var remaining = toTake
-
-        for (item in player.inventory.contents) {
-            if (remaining <= 0) {
-                break
-            }
-
-            if (item == null || !matches(item)) {
-                continue
-            }
-
-            val removed = minOf(remaining, item.amount)
-            item.amount -= removed
-
-            if (item.amount == 0) {
-                item.type = Material.AIR
-            }
-
-            remaining -= removed
-        }
-
-        return true
+        return canTake
     }
 }

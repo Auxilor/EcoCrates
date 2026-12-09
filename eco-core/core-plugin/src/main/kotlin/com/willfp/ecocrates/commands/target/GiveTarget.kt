@@ -43,18 +43,28 @@ class KeyTarget(private val services: CommandServices) : GiveTarget {
         services.keys.find(id)?.displayName ?: id
 
     override fun give(player: OfflinePlayer, id: String, variant: String?, amount: Int): Boolean {
-        val key = services.keys.find(id) ?: return false
+        val key = services.keys.find(id)
+        val online = player.player
 
-        if (variant != "physical") {
-            key.adjustVirtualKeys(player, amount)
-            return true
+        return when {
+            key == null -> {
+                false
+            }
+
+            variant != "physical" -> {
+                key.adjustVirtualKeys(player, amount)
+                true
+            }
+
+            online == null -> {
+                false
+            }
+
+            else -> {
+                online.giveOrDrop(List(amount) { key.createItem(online) })
+                true
+            }
         }
-
-        val online = player.player ?: return false
-
-        online.giveOrDrop(List(amount) { key.createItem(online) })
-
-        return true
     }
 
     override fun queue(player: OfflinePlayer, id: String, variant: String?, amount: Int) {
@@ -68,18 +78,26 @@ class KeyTarget(private val services: CommandServices) : GiveTarget {
     }
 
     override fun take(player: Player, id: String, variant: String?, amount: Int): Boolean {
-        val key = services.keys.find(id) ?: return false
+        val key = services.keys.find(id)
 
-        if (variant == "physical") {
-            return InventoryTake.takeAllOrNothing(player, amount) { key.matches(it) }
+        return when {
+            key == null -> {
+                false
+            }
+
+            variant == "physical" -> {
+                InventoryTake.takeAllOrNothing(player, amount) { key.matches(it) }
+            }
+
+            key.getVirtualKeys(player) < amount -> {
+                false
+            }
+
+            else -> {
+                key.adjustVirtualKeys(player, -amount)
+                true
+            }
         }
-
-        if (key.getVirtualKeys(player) < amount) {
-            return false
-        }
-
-        key.adjustVirtualKeys(player, -amount)
-        return true
     }
 }
 
@@ -89,35 +107,50 @@ class EnvoyTarget(private val services: CommandServices) : GiveTarget {
     override fun ids() = services.envoys.all().map { it.id }
 
     override fun validationError(id: String, variant: String?): String? {
-        val category = services.envoys.find(id) ?: return services.plugin.langYml.getMessage("invalid-envoy")
-
+        val lang = services.plugin.langYml
+        val category = services.envoys.find(id)
         val itemType = envoyItemType(variant)
-            ?: return services.plugin.langYml.getMessage("invalid-variant")
-                .replace(oldValue = "%variants%", newValue = type.variants.joinToString(", "))
 
-        if (services.envoyItems.itemFor(category, itemType) == null) {
-            return services.plugin.langYml.getMessage("envoy-item-not-enabled").withEnvoyPlaceholders(category)
+        return when {
+            category == null -> {
+                lang.getMessage("invalid-envoy")
+            }
+
+            itemType == null -> {
+                lang.getMessage("invalid-variant")
+                    .replace(oldValue = "%variants%", newValue = type.variants.joinToString(", "))
+            }
+
+            services.envoyItems.itemFor(category, itemType) == null -> {
+                lang.getMessage("envoy-item-not-enabled").withEnvoyPlaceholders(category)
+            }
+
+            else -> {
+                null
+            }
         }
-
-        return null
     }
 
     override fun displayName(id: String, variant: String?): String {
-        val category = services.envoys.find(id) ?: return id
-        val itemType = envoyItemType(variant) ?: return id
-
-        return services.envoyItems.itemFor(category, itemType)?.itemMeta
+        val category = services.envoys.find(id)
+        val itemType = envoyItemType(variant)
+        val item = if (category != null && itemType != null) services.envoyItems.itemFor(category, itemType) else null
+        val itemName = item?.itemMeta
             ?.takeIf { it.hasDisplayName() }
             ?.displayName
-            ?: itemType.token
+
+        return if (category == null || itemType == null) id else itemName ?: itemType.token
     }
 
     override fun give(player: OfflinePlayer, id: String, variant: String?, amount: Int): Boolean {
-        val online = player.player ?: return false
-        val category = services.envoys.find(id) ?: return false
-        val itemType = envoyItemType(variant) ?: return false
+        val online = player.player
+        val category = services.envoys.find(id)
+        val itemType = envoyItemType(variant)
 
-        return services.envoyItems.give(online, category, itemType, amount)
+        return online != null &&
+            category != null &&
+            itemType != null &&
+            services.envoyItems.give(online, category, itemType, amount)
     }
 
     override fun queue(player: OfflinePlayer, id: String, variant: String?, amount: Int) {
@@ -128,10 +161,10 @@ class EnvoyTarget(private val services: CommandServices) : GiveTarget {
     }
 
     override fun take(player: Player, id: String, variant: String?, amount: Int): Boolean {
-        val category = services.envoys.find(id) ?: return false
-        val itemType = envoyItemType(variant) ?: return false
+        val category = services.envoys.find(id)
+        val itemType = envoyItemType(variant)
 
-        return services.envoyItems.take(player, category, itemType, amount)
+        return category != null && itemType != null && services.envoyItems.take(player, category, itemType, amount)
     }
 }
 
@@ -147,11 +180,14 @@ class PouchTarget(private val services: CommandServices) : GiveTarget {
         services.pouches.find(id)?.run { item.displayName } ?: id
 
     override fun give(player: OfflinePlayer, id: String, variant: String?, amount: Int): Boolean {
-        val online = player.player ?: return false
-        val pouch = services.pouches.find(id) ?: return false
+        val online = player.player
+        val pouch = services.pouches.find(id)
 
-        pouch.item.give(online, amount)
-        return true
+        if (online != null && pouch != null) {
+            pouch.item.give(online, amount)
+        }
+
+        return online != null && pouch != null
     }
 
     override fun queue(player: OfflinePlayer, id: String, variant: String?, amount: Int) {

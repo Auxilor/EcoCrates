@@ -124,7 +124,7 @@ class RollCSGO private constructor(
                         ItemStack(Material.AIR)
                     ) {
                         setUpdater { _, _, _ ->
-                            lane.display[((9 - i) + lane.scroll).coerceAtMost(lane.display.lastIndex)]
+                            lane.display[(9 - i + lane.scroll).coerceAtMost(lane.display.lastIndex)]
                                 .getDisplay(player, source)
                         }
                     }

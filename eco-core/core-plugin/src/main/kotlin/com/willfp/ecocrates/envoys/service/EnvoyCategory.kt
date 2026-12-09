@@ -73,7 +73,7 @@ class EnvoyCategory(
         if (spawning.maxSpawns <= spawning.minSpawns) {
             spawning.minSpawns
         } else {
-            random.nextInt(spawning.minSpawns, spawning.maxSpawns + 1)
+            random.nextInt(from = spawning.minSpawns, until = spawning.maxSpawns + 1)
         }
 
     fun randomRarity(random: Random = Random.Default): EnvoyRarity? =
@@ -89,7 +89,7 @@ class EnvoyCategory(
                 .apply {
                     addPlaceholders(
                         listOf(
-                            NamedValue("envoy_category", name),
+                            NamedValue(identifier = "envoy_category", value = name),
                             NamedValue("envoy_crates", crateCount)
                         )
                     )
@@ -109,8 +109,8 @@ class EnvoyCategory(
                 .apply {
                     addPlaceholders(
                         listOf(
-                            NamedValue("envoy_category", name),
-                            NamedValue("envoy_top_collector", topCollector),
+                            NamedValue(identifier = "envoy_category", value = name),
+                            NamedValue(identifier = "envoy_top_collector", value = topCollector),
                             NamedValue("envoy_top_collector_amount", topCollectorAmount),
                             NamedValue("envoy_crates_collected", collected),
                             NamedValue("envoy_crates_remaining", remaining)

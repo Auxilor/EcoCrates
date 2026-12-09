@@ -1,8 +1,9 @@
 package com.willfp.ecocrates.envoys.service.session
 
+import com.willfp.ecocrates.core.location.locationFromShortString
+import com.willfp.ecocrates.core.location.toShortString
 import com.willfp.ecocrates.envoys.service.EnvoyCategory
-import com.willfp.ecocrates.envoys.service.envoyLocationFromString
-import com.willfp.ecocrates.envoys.service.toEnvoyString
+import wiki.ecohub.config.Config
 import wiki.ecohub.config.ConfigType
 import wiki.ecohub.config.file.StaticBaseConfig
 import wiki.ecohub.core.plugin.EcoPlugin
@@ -32,6 +33,10 @@ class EnvoySessionStore(
 ) {
     private val envoySessionYml by lazy { EnvoySessionYml(plugin) }
 
+    /**
+     * Collection counts drive the top-collector placeholder and the
+     * end-effects, so a reload mid-session must not reset the scoreboard.
+     */
     @Synchronized
     fun save(session: EnvoySession?) {
         if (session == null) {
@@ -42,15 +47,13 @@ class EnvoySessionStore(
         envoySessionYml["session.category"] = session.category.id
         envoySessionYml["session.ticks-remaining"] = session.ticksRemaining
         envoySessionYml["session.total-spawned"] = session.totalSpawned
-        envoySessionYml["session.spawns"] = session.spawns.map {
+        envoySessionYml["session.spawns"] = session.spawns.map { spawn ->
             mapOf(
-                "location" to it.blockLocation.toEnvoyString(),
-                "rarity" to it.rarity.id
+                "location" to spawn.blockLocation.toShortString(),
+                "rarity" to spawn.rarity.id
             )
         }
 
-        // Collection counts drive the top-collector placeholder and the
-        // end-effects, so a reload mid-session must not reset the scoreboard.
         for ((uuid, amount) in session.collectionEntries()) {
             envoySessionYml["session.collections.$uuid"] = amount
         }
@@ -73,51 +76,58 @@ class EnvoySessionStore(
      */
     @Synchronized
     fun load(): EnvoySession? {
-        val categoryId = envoySessionYml.getStringOrNull("session.category") ?: return null
-        val category = findCategory(categoryId)
+        val categoryId = envoySessionYml.getStringOrNull("session.category")
+        val category = categoryId?.let(findCategory)
 
-        if (category == null) {
+        if (categoryId != null && category == null) {
             plugin.logger.warning(
                 "Saved envoy session references unknown envoy '$categoryId' - discarding it."
             )
             clear()
-            return null
         }
 
+        return category?.let { restore(it) }
+    }
+
+    private fun restore(category: EnvoyCategory): EnvoySession {
         val session = EnvoySession(category, envoySessionYml.getInt("session.ticks-remaining"))
         session.totalSpawned = envoySessionYml.getInt("session.total-spawned")
 
-        envoySessionYml.getSubsectionOrNull("session.collections")?.let { collections ->
-            for (key in collections.getKeys(false)) {
-                val uuid = runCatching { UUID.fromString(key) }.getOrNull() ?: continue
+        val collections = envoySessionYml.getSubsectionOrNull("session.collections")
+
+        for (key in collections?.getKeys(false).orEmpty()) {
+            val uuid = runCatching { UUID.fromString(key) }.getOrNull()
+
+            if (uuid != null && collections != null) {
                 session.restoreCollection(uuid, collections.getInt(key))
             }
         }
 
         for (entry in envoySessionYml.getSubsections("session.spawns")) {
-            val location = envoyLocationFromString(entry.getString("location"))
-
-            if (location == null) {
-                plugin.logger.warning(
-                    "Saved envoy session has a spawn in an unloaded or unknown world - skipping it."
-                )
-                continue
-            }
-
-            val rarityId = entry.getString("rarity")
-            val rarity = category.getRarity(rarityId)
-
-            if (rarity == null) {
-                plugin.logger.warning(
-                    "Saved envoy session references unknown rarity '$rarityId' " +
-                        "in envoy '$categoryId' - skipping that crate."
-                )
-                continue
-            }
-
-            session.addSpawn(SpawnedEnvoy(category, rarity, location, plugin))
+            restoreSpawn(category, entry)?.let { session.addSpawn(it) }
         }
 
         return session
+    }
+
+    private fun restoreSpawn(category: EnvoyCategory, entry: Config): SpawnedEnvoy? {
+        val location = locationFromShortString(entry.getString("location"))
+        val rarityId = entry.getString("rarity")
+        val rarity = category.getRarity(rarityId)
+
+        when {
+            location == null -> plugin.logger.warning(
+                "Saved envoy session has a spawn in an unloaded or unknown world - skipping it."
+            )
+
+            rarity == null -> plugin.logger.warning(
+                "Saved envoy session references unknown rarity '$rarityId' " +
+                    "in envoy '${category.id}' - skipping that crate."
+            )
+
+            else -> Unit
+        }
+
+        return if (location != null && rarity != null) SpawnedEnvoy(category, rarity, location, plugin) else null
     }
 }

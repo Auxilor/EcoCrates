@@ -15,12 +15,54 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
+private fun placeEach(
+    plugin: EcoPlugin,
+    spawner: EnvoySpawner,
+    session: EnvoySession,
+    planned: List<Pair<EnvoyRarity, Location>>,
+    complete: () -> Unit
+) {
+    val pending = AtomicInteger(planned.size)
+
+    if (planned.isEmpty()) {
+        complete()
+    }
+
+    for ((rarity, candidate) in planned) {
+        plugin.scheduler.at(candidate).run {
+            placeThen(spawner, session, rarity to candidate) {
+                if (pending.decrementAndGet() == 0) {
+                    plugin.scheduler.global().run { complete() }
+                }
+            }
+        }
+    }
+}
+
+private fun placeThen(
+    spawner: EnvoySpawner,
+    session: EnvoySession,
+    spawn: Pair<EnvoyRarity, Location>,
+    after: () -> Unit
+) {
+    try {
+        spawner.placeSpawn(session, spawn.first, spawn.second)
+    } finally {
+        after()
+    }
+}
+
 /**
  * The one place that knows whether an envoy is running.
+ *
+ * `placeEach`: Places each planned spawn on the region that owns it, then runs `complete` on the
+ * global region once every placement has finished, or straight away if there are none.
  *
  * Only one session may be active globally. Starting one while another runs
  * fails - an admin or a schedule stepping on a live player-facing event
  * should be visible, not a silent takeover.
+ *
+ * In `endNow`: Snapshot before despawnAll clears the spawn list.
  */
 class EnvoySessions(
     private val plugin: EcoPlugin,
@@ -48,7 +90,7 @@ class EnvoySessions(
     }
 
     /** Total crates left standing in the active session. */
-    fun remaining(): Int = active?.spawns?.size ?: 0
+    fun remaining(): Int = active?.run { spawns.size } ?: 0
 
     /**
      * Starts a session. Returns false if one is already active, or if the
@@ -93,15 +135,11 @@ class EnvoySessions(
 
         Bukkit.getServer().runGlobal(plugin) {
             val session = EnvoySession(category, category.duration)
-            val planned = mutableListOf<Pair<EnvoyRarity, Location>>()
-
-            for (candidate in spawner.candidates(category)) {
-                val rarity = category.randomRarity() ?: continue
-
-                planned.add(rarity to candidate)
+            val planned = spawner.candidates(category).mapNotNull { candidate ->
+                category.randomRarity()?.let { it to candidate }
             }
 
-            val complete = {
+            placeEach(plugin, spawner, session, planned) {
                 val started = active == null && activate(session)
 
                 if (!started) {
@@ -110,25 +148,6 @@ class EnvoySessions(
 
                 starting.set(false)
                 onResult(started)
-            }
-
-            if (planned.isEmpty()) {
-                complete()
-                return@runGlobal
-            }
-
-            val pending = AtomicInteger(planned.size)
-
-            for ((rarity, candidate) in planned) {
-                plugin.scheduler.at(candidate).run {
-                    try {
-                        spawner.placeSpawn(session, rarity, candidate)
-                    } finally {
-                        if (pending.decrementAndGet() == 0) {
-                            plugin.scheduler.global().run { complete() }
-                        }
-                    }
-                }
             }
         }
 
@@ -168,7 +187,6 @@ class EnvoySessions(
 
         onClose()
 
-        // Snapshot before despawnAll clears the spawn list.
         val remaining = session.spawns.size
         val collected = session.collectedCount
         val topCollector = session.topCollector?.let { PlayerUtils.getSavedDisplayName(it) }
@@ -192,17 +210,20 @@ class EnvoySessions(
      * Returns true if this was the last crate and the session is now empty.
      */
     fun collect(spawn: SpawnedEnvoy): Boolean {
-        val session = active ?: return false
+        val session = active
 
-        session.removeSpawn(spawn)
-        spawn.despawn()
-
-        if (session.spawns.isEmpty()) {
-            return true
+        if (session != null) {
+            session.removeSpawn(spawn)
+            spawn.despawn()
         }
 
-        store.save(session)
-        return false
+        val isEmpty = session != null && session.spawns.isEmpty()
+
+        if (session != null && !isEmpty) {
+            store.save(session)
+        }
+
+        return isEmpty
     }
 
     fun tick(tick: Int) {
@@ -227,19 +248,22 @@ class EnvoySessions(
 
     /** Rebuilds an interrupted session from disk, if configured to. */
     fun restore() {
-        if (!plugin.configYml.getBool("envoy.restore-session-on-restart")) {
-            store.clear()
-            return
+        val restoreEnabled = plugin.configYml.getBool("envoy.restore-session-on-restart")
+        val session = if (restoreEnabled) store.load() else null
+        val isLive = session != null && session.spawns.isNotEmpty() && session.ticksRemaining > 0
+
+        if (session != null && isLive) {
+            resume(session)
+        } else {
+            session?.despawnAll()
+
+            if (session != null || !restoreEnabled) {
+                store.clear()
+            }
         }
+    }
 
-        val session = store.load() ?: return
-
-        if (session.spawns.isEmpty() || session.ticksRemaining <= 0) {
-            session.despawnAll()
-            store.clear()
-            return
-        }
-
+    private fun resume(session: EnvoySession) {
         for (spawn in session.spawns) {
             spawn.blockLocation.runOwned(plugin) { spawn.place(withFireworks = false) }
         }

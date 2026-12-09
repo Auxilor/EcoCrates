@@ -61,8 +61,8 @@ class Reward(
 
         val lore = definition.display.lore.map { line ->
             BonusPlaceholders.replace(
-                line.replace("%chance%", services.chanceFormat.format(chance))
-                    .replace("%weight%", rewardWeight.weight.toNiceString()),
+                line.replace(oldValue = "%chance%", newValue = services.chanceFormat.format(chance))
+                    .replace(oldValue = "%weight%", newValue = rewardWeight.weight.toNiceString()),
                 source,
                 player,
                 services.chanceFormat::format
@@ -91,18 +91,15 @@ class Reward(
     /** The weight for [player] before permission multipliers: 0 once won out or without permission. */
     fun getWeight(player: Player): Double {
         val weight = definition.weighting.weight(player)
+        val isWonOut = maxWins > 0 && player.profile.read(definition.stats.winsKey) >= maxWins
 
-        if (maxWins > 0 && player.profile.read(definition.stats.winsKey) >= maxWins) {
-            return 0.0
+        return if (isWonOut || !player.hasPermission(definition.weighting.permission)) {
+            0.0
+        } else {
+            val event = RewardWeightEvent(player, this, weight)
+            Bukkit.getPluginManager().callEvent(event)
+            event.weight
         }
-
-        if (!player.hasPermission(definition.weighting.permission)) {
-            return 0.0
-        }
-
-        val event = RewardWeightEvent(player, this, weight)
-        Bukkit.getPluginManager().callEvent(event)
-        return event.weight
     }
 
     fun getEffectiveWeight(player: Player): Double =
@@ -133,10 +130,10 @@ class Reward(
                 .apply {
                     addPlaceholders(
                         listOf(
-                            NamedValue("reward", name),
-                            NamedValue("reward_id", id),
-                            NamedValue("crate", sourceName),
-                            NamedValue("crate_id", sourceId)
+                            NamedValue(identifier = "reward", value = name),
+                            NamedValue(identifier = "reward_id", value = id),
+                            NamedValue(identifier = "crate", value = sourceName),
+                            NamedValue(identifier = "crate_id", value = sourceId)
                         ) + extraPlaceholders
                     )
                 }

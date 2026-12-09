@@ -13,6 +13,8 @@ import wiki.ecohub.game.item.toLookupString
 import java.io.File
 
 @Suppress("DEPRECATION")
+private const val WRAPPED_PREVIEW_ROWS = 3
+
 class CrazyCratesConverter(private val context: ConversionContext) : Converter {
     private val plugin = context.plugin
 
@@ -68,22 +70,9 @@ class CrazyCratesConverter(private val context: ConversionContext) : Converter {
         result["open.broadcasts"] = mutableListOf("%player%&f is opening the ${crate.name}!")
         result["finish.broadcasts"] = mutableListOf("%player%&f won %reward%&f from the ${crate.name}!")
 
-        val newRewards = mutableListOf<ConvertedRewardConfig>()
-        var row = 2
-        var col = 2
-        var counter = 1
-        crate.prizes.forEach {
-            val salt = id + "_" + counter
-            newRewards.add(convertReward(it, salt, row, col, result))
-            col++
-            if (col >= 8) {
-                col = 2
-                row++
-            }
-            if (row >= 5) {
-                row = 2
-            }
-            counter++
+        val newRewards = crate.prizes.mapIndexed { index, prize ->
+            val (row, col) = ConversionHelpers.previewSlot(index, rows = WRAPPED_PREVIEW_ROWS)
+            convertReward(prize, "${id}_${index + 1}", row, col, result)
         }
 
         result["rewards"] = newRewards.map { it.id }

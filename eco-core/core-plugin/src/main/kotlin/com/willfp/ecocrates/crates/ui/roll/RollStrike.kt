@@ -27,6 +27,7 @@ private const val SPARK_SPREAD = 0.4
 private const val SPARK_SPEED = 0.15
 private const val THUNDER_VOLUME = 0.7f
 private const val THUNDER_PITCH = 1.2f
+private const val REVEAL_PITCH = 0.8f
 
 /**
  * Short and loud: the item rises out of the crate flicking through rewards, hangs,
@@ -151,7 +152,7 @@ class RollStrike private constructor(
             validItems.forEach { it.rise(tick) }
 
             if (tick % interval == 0 && validItems.isNotEmpty()) {
-                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 0.8f)
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, REVEAL_PITCH)
             }
         }
 

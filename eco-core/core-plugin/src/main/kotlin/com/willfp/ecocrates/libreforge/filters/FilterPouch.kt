@@ -26,9 +26,11 @@ object FilterPouch : Filter<NoCompileData, Collection<String>>("pouch") {
         "Passes automatically if the triggering event is not pouch related."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getFormattedStrings(key)
-    }
+    override fun getValue(
+        config: Config,
+        data: TriggerData?,
+        key: String
+    ): Collection<String> = config.getFormattedStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val pouch = pouchOf(data) ?: return true
@@ -48,9 +50,11 @@ object FilterPouchRarity : Filter<NoCompileData, Collection<String>>("pouch_rari
         "Passes automatically if the triggering event is not pouch related."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getFormattedStrings(key)
-    }
+    override fun getValue(
+        config: Config,
+        data: TriggerData?,
+        key: String
+    ): Collection<String> = config.getFormattedStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val pouch = pouchOf(data) ?: return true

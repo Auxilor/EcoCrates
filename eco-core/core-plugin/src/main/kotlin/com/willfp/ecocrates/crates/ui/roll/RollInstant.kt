@@ -21,21 +21,13 @@ class RollInstant private constructor(
 
     override val reward: Reward = rewards.first()
 
-    override fun roll() {
-        // No roll.
-    }
+    override fun roll() = Unit
 
-    override fun tick(tick: Int) {
-        // No tick.
-    }
+    override fun tick(tick: Int) = Unit
 
-    override fun shouldContinueTicking(tick: Int): Boolean {
-        return false
-    }
+    override fun shouldContinueTicking(tick: Int): Boolean = false
 
-    override fun onFinish() {
-        // No finish.
-    }
+    override fun onFinish() = Unit
 
     object Factory : RollFactory<RollInstant>("instant") {
         override val isGuiRoll = true

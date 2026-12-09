@@ -61,8 +61,8 @@ class PouchItem(
         give(player, pending)
         player.sendMessage(
             lang("offline-items-received")
-                .replace("%amount%", pending.toString())
-                .replace("%item%", displayName)
+                .replace(oldValue = "%amount%", newValue = pending.toString())
+                .replace(oldValue = "%item%", newValue = displayName)
         )
     }
 }

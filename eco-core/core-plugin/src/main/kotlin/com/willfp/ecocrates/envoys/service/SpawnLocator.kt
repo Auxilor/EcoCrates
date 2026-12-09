@@ -15,60 +15,40 @@ class SpawnLocator(private val plugin: EcoPlugin) {
      *
      * Must run on the region owning [candidate]. Blocks owned by another region
      * are skipped, so on Folia the scan stops at region borders.
+     *
+     * Expand outwards a shell at a time so the nearest legal spot wins.
      */
     fun resolve(candidate: Location): Location? {
-        val world = candidate.world ?: return null
+        val world = candidate.world
         val scanRadius = plugin.configYml.getInt("envoy.spawn-scan-radius").coerceAtLeast(0)
+        val above = world?.let { candidate.block.getRelative(0, 1, 0).location }
 
-        if (isLegal(candidate)) {
-            return candidate.block.location
-        }
-
-        val above = candidate.block.getRelative(0, 1, 0).location
-
-        if (isLegal(above)) {
-            return above
-        }
-
-        // Expand outwards a shell at a time so the nearest legal spot wins.
-        for (radius in 1..scanRadius) {
-            for ((x, y, z) in shellOffsets(radius)) {
-                val test = Location(
-                    world,
-                    (candidate.blockX + x).toDouble(),
-                    (candidate.blockY + y).toDouble(),
-                    (candidate.blockZ + z).toDouble()
-                )
-
-                if (!test.isReachable()) {
-                    continue
+        return when {
+            world == null || above == null -> null
+            isLegal(candidate) -> candidate.block.location
+            isLegal(above) -> above
+            else -> (1..scanRadius).asSequence()
+                .flatMap { radius -> shellOffsets(radius) }
+                .map { (x, y, z) ->
+                    Location(
+                        world,
+                        (candidate.blockX + x).toDouble(),
+                        (candidate.blockY + y).toDouble(),
+                        (candidate.blockZ + z).toDouble()
+                    )
                 }
-
-                if (isLegal(test)) {
-                    return test.block.location
-                }
-            }
+                .firstOrNull { it.isReachable() && isLegal(it) }
+                ?.run { block.location }
         }
-
-        return null
     }
 
     private fun isLegal(location: Location): Boolean {
-        val world = location.world ?: return false
+        val world = location.world
+        val inHeight = world != null && location.blockY > world.minHeight && location.blockY < world.maxHeight
+        val block = if (inHeight) location.block.takeIf { it.type.isAir } else null
+        val below = block?.getRelative(0, -1, 0)
 
-        if (location.blockY <= world.minHeight || location.blockY >= world.maxHeight) {
-            return false
-        }
-
-        val block = location.block
-
-        if (!block.type.isAir) {
-            return false
-        }
-
-        val below = block.getRelative(0, -1, 0)
-
-        return below.type.isSolid && !below.isLiquid
+        return below != null && below.type.isSolid && !below.isLiquid
     }
 
     companion object {

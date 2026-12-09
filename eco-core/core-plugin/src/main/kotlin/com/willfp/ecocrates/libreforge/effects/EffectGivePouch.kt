@@ -24,8 +24,8 @@ class EffectGivePouch(
 
     override val arguments = arguments {
         require(
-            "id",
-            "You must specify the pouch ID!",
+            name = "id",
+            message = "You must specify the pouch ID!",
             description = "The ID of the pouch to give.",
             type = ArgType.STRING
         )
@@ -38,18 +38,15 @@ class EffectGivePouch(
     }
 
     override fun onTrigger(config: Config, data: TriggerData, compileData: NoCompileData): Boolean {
-        val player = data.player ?: return false
-
-        val pouch = findPouch(config.getFormattedString("id", data)) ?: return false
-
+        val player = data.player
+        val pouch = player?.let { findPouch(config.getFormattedString("id", data)) }
         val amount = if (config.has("amount")) config.getIntFromExpression("amount", data) else 1
+        val gives = player != null && pouch != null && amount > 0
 
-        if (amount <= 0) {
-            return false
+        if (gives) {
+            pouch.item.give(player, amount)
         }
 
-        pouch.item.give(player, amount)
-
-        return true
+        return gives
     }
 }

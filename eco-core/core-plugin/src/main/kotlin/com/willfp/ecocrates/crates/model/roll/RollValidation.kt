@@ -13,12 +13,19 @@ object RollValidation {
     /**
      * For sources limited to GUI rolls, such as pouches.
      *
+     * @param requested The roll ID the source asked for.
      * @param isGuiRoll Whether the roll with that ID is a GUI roll, or null if no such roll exists.
      */
     fun resolveGuiRoll(requested: String, isGuiRoll: (String) -> Boolean?): RollResolution =
         when (isGuiRoll(requested)) {
             true -> RollResolution(requested, null)
-            false -> RollResolution(FALLBACK_ROLL, "uses non-GUI roll '$requested', falling back to $FALLBACK_ROLL")
-            null -> RollResolution(FALLBACK_ROLL, "uses unknown roll '$requested', falling back to $FALLBACK_ROLL")
+            false -> RollResolution(
+                id = FALLBACK_ROLL,
+                warning = "uses non-GUI roll '$requested', falling back to $FALLBACK_ROLL"
+            )
+            null -> RollResolution(
+                id = FALLBACK_ROLL,
+                warning = "uses unknown roll '$requested', falling back to $FALLBACK_ROLL"
+            )
         }
 }

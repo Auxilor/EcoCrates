@@ -19,6 +19,11 @@ import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
 
+private const val WIN_PITCH = 1.4f
+private const val TICK_VOLUME = 0.7f
+private const val OPEN_PITCH = 0.8f
+private const val TICK_SOUND_INTERVAL = 10
+
 /**
  * A row of boxes: the player picks one box per reward, and each picked box reveals the next reward
  * in the order picked. The boxes the player didn't pick then open to show near misses.
@@ -55,7 +60,7 @@ class RollPick private constructor(
     // What the boxes the player didn't choose turn out to have been holding.
     private val nearMisses = source.getRandomRewards(player, boxCount)
 
-    private val slotColumns = List(boxCount) { ((9 - boxCount) / 2) + 1 + it }
+    private val slotColumns = List(boxCount) { (9 - boxCount) / 2 + 1 + it }
 
     private val revealedRewardIndex = IntArray(boxCount) { UNPICKED }
     private var picksMade = 0
@@ -76,7 +81,7 @@ class RollPick private constructor(
 
         setTitle(
             plugin.configYml.getFormattedString("rolls.pick.title")
-                .replace("%crate%", source.name)
+                .replace(oldValue = "%crate%", newValue = source.name)
         )
 
         for ((index, column) in slotColumns.withIndex()) {
@@ -117,7 +122,7 @@ class RollPick private constructor(
         gui.refresh(player)
 
         player.playSound(player.location, Sound.BLOCK_CHEST_OPEN, 1.0f, 1.0f)
-        player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f)
+        player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, WIN_PITCH)
     }
 
     override fun roll() {
@@ -132,7 +137,7 @@ class RollPick private constructor(
                 hasOpenedOthers = true
                 gui.refresh(player)
 
-                player.playSound(player.location, Sound.BLOCK_CHEST_OPEN, 0.7f, 0.8f)
+                player.playSound(player.location, Sound.BLOCK_CHEST_OPEN, TICK_VOLUME, OPEN_PITCH)
             }
 
             return
@@ -145,8 +150,8 @@ class RollPick private constructor(
             return
         }
 
-        if (tick % 10 == 0) {
-            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_HAT, 0.7f, 1.0f)
+        if (tick % TICK_SOUND_INTERVAL == 0) {
+            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_HAT, TICK_VOLUME, 1.0f)
         }
     }
 

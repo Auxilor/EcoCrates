@@ -19,31 +19,34 @@ class PendingRewards(
     fun register(): PersistentDataKey<List<String>> = keys.pendingRewards
 
     fun queue(player: OfflinePlayer, source: RewardSource, reward: Reward) {
-        val entry = PendingRewardEntry(source.sourceType, source.id, reward.id).serialize()
+        val entry = PendingRewardEntry(
+            sourceType = source.sourceType,
+            sourceId = source.id,
+            rewardId = reward.id
+        ).serialize()
         player.profile.write(keys.pendingRewards, player.profile.read(keys.pendingRewards) + entry)
     }
 
     fun grantPending(player: Player) {
         val pending = player.profile.read(keys.pendingRewards)
 
-        if (pending.isEmpty()) {
-            return
+        if (pending.isNotEmpty()) {
+            player.profile.write(keys.pendingRewards, emptyList())
         }
 
-        player.profile.write(keys.pendingRewards, emptyList())
+        for (entry in pending.mapNotNull { PendingRewardEntry.parse(it) }) {
+            val source = sources.resolve(sourceType = entry.sourceType, id = entry.sourceId)
+            val reward = source?.let { findReward(entry.rewardId) }
 
-        for (raw in pending) {
-            val entry = PendingRewardEntry.parse(raw) ?: continue
-            val source = sources.resolve(entry.sourceType, entry.sourceId) ?: continue
-            val reward = findReward(entry.rewardId) ?: continue
+            if (source != null && reward != null) {
+                source.handleFinish(player, reward)
 
-            source.handleFinish(player, reward)
-
-            player.sendMessage(
-                plugin.langYml.getMessage("offline-reward-received")
-                    .replace("%reward%", reward.name)
-                    .replace("%crate%", source.name)
-            )
+                player.sendMessage(
+                    plugin.langYml.getMessage("offline-reward-received")
+                        .replace(oldValue = "%reward%", newValue = reward.name)
+                        .replace(oldValue = "%crate%", newValue = source.name)
+                )
+            }
         }
     }
 }

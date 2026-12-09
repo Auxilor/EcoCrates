@@ -15,6 +15,9 @@ import org.bukkit.util.Vector
 import wiki.ecohub.provider.hologram.Hologram
 import wiki.ecohub.provider.hologram.HologramManager
 
+private const val CYCLE_PITCH = 0.5f
+private const val REVEAL_PITCH = 1.2f
+
 /**
  * A roll with no items at all - the crate's own hologram cycles through rewards
  * and locks onto the winner. Pairs with rolls.hologram.hide-placed-crate so the
@@ -42,7 +45,7 @@ class RollHologram private constructor(
 
     private val rollingLines = plugin.configYml.getFormattedStrings("rolls.hologram.rolling")
     private val winnerLines = plugin.configYml.getFormattedStrings("rolls.hologram.winner")
-        .map { line -> line.replace("%rewards%", rewards.joinToString(", ") { it.displayName }) }
+        .map { line -> line.replace(oldValue = "%rewards%", newValue = rewards.joinToString(", ") { it.displayName }) }
 
     private val blocks = rewards.mapIndexed { index, blockReward ->
         HologramBlock(blockReward, RewardStagger.lockTick(index = index, firstLock = duration, gap = wait))
@@ -91,16 +94,17 @@ class RollHologram private constructor(
 
         if (isIntervalTick) {
             if (blocks.any { it.isRolling(tick) }) {
-                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 0.5f)
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, CYCLE_PITCH)
             } else {
-                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BELL, 1f, 1.2f)
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BELL, 1f, REVEAL_PITCH)
             }
         }
     }
 
-    private fun linesFor(lines: List<String>, reward: Reward): List<String> {
-        return lines.map { it.replace("%reward%", reward.displayName) }
-    }
+    private fun linesFor(
+        lines: List<String>,
+        reward: Reward
+    ): List<String> = lines.map { it.replace(oldValue = "%reward%", newValue = reward.displayName) }
 
     override fun shouldContinueTicking(tick: Int): Boolean =
         tick < RewardStagger.endTick(count = rewards.size, firstLock = duration, gap = wait, hold = wait)

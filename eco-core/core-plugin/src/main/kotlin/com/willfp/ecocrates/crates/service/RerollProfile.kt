@@ -17,11 +17,12 @@ class RerollProfile(
      * Builds the price for a given reroll number, injecting `%reroll%`
      * (1-based) so the price can scale, e.g. `"%reroll%*2"`.
      * Legacy crates have no price config and are free.
+     *
+     * Clone so simultaneous rerolls by different players don't clobber
+     * each other's injected %reroll% value on the shared crate config.
      */
     fun priceFor(rerollNumber: Int): ConfiguredPrice {
         val cfg = priceConfig ?: return ConfiguredPrice.FREE
-        // Clone so simultaneous rerolls by different players don't clobber
-        // each other's injected %reroll% value on the shared crate config.
         val injected = cfg.clone()
         injected.injectPlaceholders(StaticPlaceholder("reroll") { rerollNumber.toString() })
         return ConfiguredPrice.create(injected) ?: ConfiguredPrice.FREE

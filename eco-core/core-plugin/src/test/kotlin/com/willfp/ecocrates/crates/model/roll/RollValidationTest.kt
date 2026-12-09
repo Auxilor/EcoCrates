@@ -11,21 +11,21 @@ class RollValidationTest {
     @Test
     fun `gui roll is accepted`() {
         val result = RollValidation.resolveGuiRoll("pick") { rolls[it] }
-        assertEquals("pick", result.id)
+        assertEquals(expected = "pick", actual = result.id)
         assertNull(result.warning)
     }
 
     @Test
-    fun `non-gui roll falls back to csgo with warning`() {
+    fun `non-gui roll falls back`() {
         val result = RollValidation.resolveGuiRoll("flash") { rolls[it] }
-        assertEquals("csgo", result.id)
+        assertEquals(expected = "csgo", actual = result.id)
         assertNotNull(result.warning)
     }
 
     @Test
-    fun `unknown roll falls back to csgo for gui-only sources`() {
+    fun `unknown roll falls back`() {
         val result = RollValidation.resolveGuiRoll("nope") { rolls[it] }
-        assertEquals("csgo", result.id)
+        assertEquals(expected = "csgo", actual = result.id)
         assertNotNull(result.warning)
     }
 }

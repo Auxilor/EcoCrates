@@ -2,9 +2,11 @@ package com.willfp.ecocrates.crates.service.placed
 
 import com.willfp.ecocrates.crates.model.HologramFrame
 import com.willfp.ecocrates.crates.service.Crate
+import com.willfp.ecocrates.crates.service.roll.RollItems
 import com.willfp.ecocrates.rewards.service.Reward
 import org.bukkit.Bukkit
 import org.bukkit.Location
+import org.bukkit.World
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
@@ -15,6 +17,34 @@ import wiki.ecohub.provider.hologram.HologramManager
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
+private const val NEARBY_RADIUS = 0.5
+
+private fun rewardName(template: String, reward: Reward): String =
+    template.replace(oldValue = "%reward%", newValue = reward.displayName)
+
+@Suppress("DEPRECATION")
+private fun spawnDisplayItem(world: World, at: Location, reward: Reward, nameTemplate: String): Item {
+    val entity = world.dropItem(at, reward.getDisplay())
+    entity.velocity = Vector(0.0, 0.0, 0.0)
+    entity.pickupDelay = Int.MAX_VALUE
+    entity.setGravity(false)
+    entity.isCustomNameVisible = true
+    entity.customName = rewardName(nameTemplate, reward)
+    return entity
+}
+
+private fun isStrayDisplayItem(entity: Item, rollItems: RollItems): Boolean =
+    !entity.hasGravity() && !rollItems.isRollItem(entity)
+
+/**
+ * A crate placed in the world, with its hologram, particles and random reward display item.
+ *
+ * `ensureItemSpawned`: Returns true if `item` now points at an entity it wasn't pointing at before.
+ * It clears the other display items, but not roll animation items: those float here too, and adopting
+ * one would both corrupt the roll and leave the crate without a preview. The item is spawned if gone.
+ *
+ * `tickParticles`: Iterates a copy of the particles, to avoid a ConcurrentModificationException.
+ */
 class PlacedCrate(
     val crate: Crate,
     blockLocation: Location,
@@ -119,68 +149,25 @@ class PlacedCrate(
         item?.let { player.showEntity(plugin, it) }
     }
 
+    private val itemLocation: Location
+        get() = location.clone().add(0.0, placement.randomReward.height, 0.0)
+
     @Suppress("DEPRECATION")
     private fun tickRandomReward(tick: Int) {
-        if (!placement.randomReward.isEnabled || crate.rewards.isEmpty()) {
-            return
-        }
+        val world = location.world
+        val isDue = placement.randomReward.isEnabled &&
+            crate.rewards.isNotEmpty() &&
+            tick % placement.randomReward.delay == 0
 
-        val world = location.world ?: return
-
-        // Returns true if [item] now points at an entity it wasn't pointing at before.
-        fun ensureItemSpawned(reward: Reward): Boolean {
-            val previous = item
-            // clear the other items, but not roll animation items
-            item?.run {
-                getNearbyEntities(0.5, 0.5, 0.5).filterIsInstance<Item>()
-                    .filter { !it.hasGravity() && !environment.rollItems.isRollItem(it) }
-                    .forEach { it.remove() }
-            }
-
-            if (item == null) {
-                val scan = world.getNearbyEntities(
-                    location.clone().add(0.0, placement.randomReward.height, 0.0),
-                    0.5, 0.5, 0.5
-                ).filterIsInstance<Item>()
-                    // Roll animation items float here too, and adopting one would
-                    // both corrupt the roll and leave the crate without a preview.
-                    .firstOrNull { !it.hasGravity() && !environment.rollItems.isRollItem(it) }
-
-                if (scan != null) {
-                    environment.displayItems.mark(scan)
-                    item = scan
-                }
-            }
-
-            if (item == null || item?.isDead == true) {
-                val entity = world.dropItem(
-                    location.clone().add(0.0, placement.randomReward.height, 0.0),
-                    reward.getDisplay()
-                )
-                entity.velocity = Vector(0.0, 0.0, 0.0)
-                entity.pickupDelay = Int.MAX_VALUE
-                entity.setGravity(false)
-                entity.isCustomNameVisible = true
-                entity.customName = placement.randomReward.name.replace("%reward%", reward.displayName)
-                environment.displayItems.mark(entity)
-                item = entity
-            }
-
-            return item !== previous
-        }
-
-        if (tick % placement.randomReward.delay == 0) {
+        if (world != null && isDue) {
             val reward = crate.rewards.random()
 
-            /*
-            Spawn item if item is gone
-             */
-            val isNewItem = ensureItemSpawned(reward)
+            val isNewItem = ensureItemSpawned(world, reward)
 
             item?.itemStack = reward.getDisplay()
-            item?.customName = placement.randomReward.name.replace("%reward%", reward.displayName)
+            item?.customName = rewardName(placement.randomReward.name, reward)
             item?.isCustomNameVisible = true
-            item?.teleportRegionAware(location.clone().add(0.0, placement.randomReward.height, 0.0))
+            item?.teleportRegionAware(itemLocation)
 
             if (isNewItem) {
                 hideNewItemFromHiddenPlayers()
@@ -188,13 +175,40 @@ class PlacedCrate(
         }
     }
 
+    private fun ensureItemSpawned(world: World, reward: Reward): Boolean {
+        val previous = item
+
+        item?.run {
+            getNearbyEntities(NEARBY_RADIUS, NEARBY_RADIUS, NEARBY_RADIUS)
+                .filterIsInstance<Item>()
+                .filter { isStrayDisplayItem(it, environment.rollItems) }
+                .forEach { it.remove() }
+        }
+
+        if (item == null) {
+            val scan = world.getNearbyEntities(itemLocation, NEARBY_RADIUS, NEARBY_RADIUS, NEARBY_RADIUS)
+                .filterIsInstance<Item>()
+                .firstOrNull { isStrayDisplayItem(it, environment.rollItems) }
+
+            if (scan != null) {
+                environment.displayItems.mark(scan)
+                item = scan
+            }
+        }
+
+        if (item == null || item?.isDead == true) {
+            item = spawnDisplayItem(world, itemLocation, reward, placement.randomReward.name)
+                .also { environment.displayItems.mark(it) }
+        }
+
+        return item !== previous
+    }
+
     private fun tickParticles(tick: Int) {
-        for ((particle, animation) in placement.particles.toList()) { // Anti ConcurrentModification
+        for ((particle, animation) in placement.particles.toList()) {
             animation.spawnParticle(location, tick, particle)
         }
     }
 
-    override fun toString(): String {
-        return "PlacedCrate{crate=$crate,location=$location}"
-    }
+    override fun toString(): String = "PlacedCrate{crate=$crate,location=$location}"
 }

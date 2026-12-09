@@ -15,8 +15,13 @@ import org.bukkit.util.Vector
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.math.NumberUtils
 import kotlin.math.PI
+import java.util.concurrent.CopyOnWriteArrayList
 
 private const val SPARKLE_INTERVAL = 4
+private const val SPARKLE_COUNT = 6
+private const val SPARKLE_SPREAD = 0.1
+private const val SPARKLE_SPEED = 0.01
+private const val WIN_PITCH = 1.4f
 
 /**
  * The inverse of encircle: the items stand still in a ring on the ground and a
@@ -79,7 +84,7 @@ class RollRoulette private constructor(
 
     private val center = location.toVector().add(Vector(0.0, height, 0.0))
 
-    private val display = mutableListOf<Item>()
+    private val display = CopyOnWriteArrayList<Item>()
 
     private var step = 0
     private var stop = 0
@@ -121,9 +126,11 @@ class RollRoulette private constructor(
         display.firstOrNull()?.isGlowing = true
     }
 
+    /**
+     * The ring keeps its original size even if an item is lost, otherwise the
+     * cursor's landing position would no longer line up with the winner.
+     */
     override fun tick(tick: Int) {
-        // The ring keeps its original size even if an item is lost, otherwise the
-        // cursor's landing position would no longer line up with the winner.
         when {
             display.none { it.isValid } -> timeSpentRevealing = revealTime + 1
             stop >= stopSteps.size -> reveal(tick)
@@ -142,7 +149,17 @@ class RollRoulette private constructor(
     private fun sparkle(indices: Collection<Int>) {
         indices.map { display[it] }
             .filter { it.isValid }
-            .forEach { it.world.spawnParticle(Particle.END_ROD, it.location, 6, 0.1, 0.1, 0.1, 0.01) }
+            .forEach { item ->
+                item.world.spawnParticle(
+                    Particle.END_ROD,
+                    item.location,
+                    SPARKLE_COUNT,
+                    SPARKLE_SPREAD,
+                    SPARKLE_SPREAD,
+                    SPARKLE_SPREAD,
+                    SPARKLE_SPEED
+                )
+            }
     }
 
     private fun advanceCursor() {
@@ -180,7 +197,7 @@ class RollRoulette private constructor(
         }
 
         if (landed) {
-            player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f)
+            player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, WIN_PITCH)
         } else {
             player.playSound(player.location, Sound.BLOCK_STONE_BUTTON_CLICK_ON, 1.0f, 1.0f)
         }

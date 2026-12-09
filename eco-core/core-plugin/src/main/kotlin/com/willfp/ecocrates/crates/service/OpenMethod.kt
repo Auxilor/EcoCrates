@@ -65,9 +65,7 @@ abstract class OpenMethod(
                 crate.adjustVirtualKeys(player, -1)
             }
 
-            override fun getBulkAmount(crate: Crate, player: Player): Int {
-                return crate.getVirtualKeys(player)
-            }
+            override fun getBulkAmount(crate: Crate, player: Player): Int = crate.getVirtualKeys(player)
         }
 
         val MONEY = object : OpenMethod(OpenMethodType.MONEY) {
@@ -91,7 +89,7 @@ abstract class OpenMethod(
         val OTHER = object : OpenMethod(OpenMethodType.OTHER) {
             override fun canUseAndNotify(crate: Crate, player: Player) = true
 
-            override fun useMethod(crate: Crate, player: Player) {}
+            override fun useMethod(crate: Crate, player: Player) = Unit
         }
 
         /** The open method for [type]. */

@@ -24,6 +24,10 @@ import wiki.ecohub.modules.menus.setMask
 import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.Slot
 
+private const val WIN_PITCH = 1.4f
+private const val TICK_SOUND_INTERVAL = 10
+private const val TICK_VOLUME = 0.7f
+
 /**
  * Lets the player choose their reward instead of the crate picking one at random, for crates that
  * must not be random. The player makes one choice per reward in the same menu, each replacing
@@ -106,13 +110,23 @@ class RollChoose private constructor(
         menu(pattern.size) {
             setTitle(
                 plugin.configYml.getFormattedString("rolls.choose.title")
-                    .replace("%crate%", source.name)
+                    .replace(oldValue = "%crate%", newValue = source.name)
             )
 
             maxPages(maxPages)
 
-            addPageChanger(plugin.configYml, "rolls.choose.forwards-arrow", PageChanger.Direction.FORWARDS, pageChangeSound)
-            addPageChanger(plugin.configYml, "rolls.choose.backwards-arrow", PageChanger.Direction.BACKWARDS, pageChangeSound)
+            addPageChanger(
+                plugin.configYml,
+                "rolls.choose.forwards-arrow",
+                PageChanger.Direction.FORWARDS,
+                pageChangeSound
+            )
+            addPageChanger(
+                plugin.configYml,
+                "rolls.choose.backwards-arrow",
+                PageChanger.Direction.BACKWARDS,
+                pageChangeSound
+            )
 
             for (pageNum in 1..maxPages) {
                 addPage(pageNum) {
@@ -163,7 +177,7 @@ class RollChoose private constructor(
         choices.choose(option)
 
         player.playSound(player.location, Sound.BLOCK_CHEST_OPEN, 1.0f, 1.0f)
-        player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f)
+        player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, WIN_PITCH)
     }
 
     override fun roll() {
@@ -183,8 +197,8 @@ class RollChoose private constructor(
             return
         }
 
-        if (tick % 10 == 0) {
-            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_HAT, 0.7f, 1.0f)
+        if (tick % TICK_SOUND_INTERVAL == 0) {
+            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_HAT, TICK_VOLUME, 1.0f)
         }
     }
 

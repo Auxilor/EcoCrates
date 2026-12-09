@@ -30,6 +30,8 @@ private const val RISE_PITCH = 0.8f
 private const val PAUSE_PITCH = 1.2f
 private const val DROP_PITCH = 0.6f
 private const val DONE_PITCH = 1.0f
+private const val FALL_SOUND_INTERVAL = 5
+private const val FALL_VOLUME = 0.9f
 
 class RollSkyDrop private constructor(
     options: RollOptions
@@ -174,6 +176,9 @@ class RollSkyDrop private constructor(
         }
     }
 
+    /**
+     * Decoys keep their gravity: they burst out of the crate and fall back down.
+     */
     override fun roll() {
         val world = location.world!!
 
@@ -191,7 +196,6 @@ class RollSkyDrop private constructor(
 
         launches.first().spawn()
 
-        // Decoys keep their gravity: they burst out of the crate and fall back down.
         for (filler in source.getRandomRewards(player, decoyCount)) {
             val decoy = world.dropItem(location, filler.getDisplay(player, source))
 
@@ -211,8 +215,8 @@ class RollSkyDrop private constructor(
     override fun tick(tick: Int) {
         launches.mapNotNull { it.tick(tick) }
             .lastOrNull()
-            ?.takeIf { tick % 5 == 0 }
-            ?.let { player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_PLING, 0.9f, pitchFor(it)) }
+            ?.takeIf { tick % FALL_SOUND_INTERVAL == 0 }
+            ?.let { player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_PLING, FALL_VOLUME, pitchFor(it)) }
     }
 
     private fun pitchFor(state: SkyDropState): Float =

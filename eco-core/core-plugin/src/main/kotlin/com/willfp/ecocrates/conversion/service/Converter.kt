@@ -6,7 +6,5 @@ interface Converter : Registrable {
     val id: String
     fun convert()
 
-    override fun getID(): String {
-        return id
-    }
+    override fun getID(): String = id
 }

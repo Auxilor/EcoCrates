@@ -13,9 +13,7 @@ class PouchRewardEvent @JvmOverloads constructor(
     var reward: Reward,
     override val pick: PickInfo = PickInfo.FIRST
 ) : PlayerEvent(player), PickEvent {
-    override fun getHandlers(): HandlerList {
-        return Companion.handlers
-    }
+    override fun getHandlers(): HandlerList = Companion.handlers
 
     companion object {
         private val handlers = HandlerList()

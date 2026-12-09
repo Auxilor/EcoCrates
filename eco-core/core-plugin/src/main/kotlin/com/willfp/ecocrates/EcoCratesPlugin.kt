@@ -218,6 +218,9 @@ class EcoCratesPlugin : EcoPlugin() {
         envoys.shutdown()
     }
 
+    /**
+     * Rebuild the session against the freshly loaded categories.
+     */
     override fun handleReload() {
         leaderboards.reload()
 
@@ -227,7 +230,6 @@ class EcoCratesPlugin : EcoPlugin() {
         keys.menu.update()
         placedCrates.reload()
 
-        // Rebuild the session against the freshly loaded categories.
         envoys.reload()
 
         lifecycle.restart()

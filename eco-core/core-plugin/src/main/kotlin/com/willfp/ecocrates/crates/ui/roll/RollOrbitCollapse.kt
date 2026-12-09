@@ -18,6 +18,13 @@ import wiki.ecohub.math.lerp
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.PI
 
+private const val SOUND_INTERVAL = 4
+private const val SOUND_VOLUME = 0.8f
+private const val MIN_PITCH = 0.6
+private const val MAX_PITCH = 2.0
+private const val ARRIVED_DISTANCE = 0.25
+private const val COLLAPSED_DISTANCE = 0.3
+
 /**
  * Items orbit the crate, then collapse. Everything that isn't a winner falls inwards
  * and is swallowed at the centre, while the winners settle in a line across it.
@@ -62,7 +69,7 @@ class RollOrbitCollapse private constructor(
     private val circleCenter = location.toVector()
         .add(Vector(0.0, height, 0.0))
 
-    private val display = mutableListOf<Item>()
+    private val display = CopyOnWriteArrayList<Item>()
     private val winners = CopyOnWriteArrayList<Item>()
     private val winnerTargets = RingItems.winnerTargets(
         center = circleCenter,
@@ -112,12 +119,16 @@ class RollOrbitCollapse private constructor(
             OrbitCollapseState.DONE -> return
         }
 
-        if (tick % 4 == 0) {
+        if (tick % SOUND_INTERVAL == 0) {
             player.playSound(
                 player.location,
                 Sound.BLOCK_NOTE_BLOCK_PLING,
-                0.8f,
-                lerp(0.6, 2.0, tick.toDouble() / (orbitTime + rewardHoldTime).coerceAtLeast(1)).toFloat()
+                SOUND_VOLUME,
+                lerp(
+                    a = MIN_PITCH,
+                    b = MAX_PITCH,
+                    t = tick.toDouble() / (orbitTime + rewardHoldTime).coerceAtLeast(1)
+                ).toFloat()
             )
         }
     }
@@ -129,7 +140,7 @@ class RollOrbitCollapse private constructor(
             val endPosition = positionOnRing(index, 0)
             val delta = endPosition.clone().subtract(item.location.toVector())
 
-            if (delta.length() <= 0.25) {
+            if (delta.length() <= ARRIVED_DISTANCE) {
                 item.velocity = Vector(0, 0, 0)
             } else {
                 allAtTarget = false
@@ -172,7 +183,7 @@ class RollOrbitCollapse private constructor(
                 continue
             }
 
-            if (item.location.toVector().distance(circleCenter) <= 0.3) {
+            if (item.location.toVector().distance(circleCenter) <= COLLAPSED_DISTANCE) {
                 item.remove()
                 display.remove(item)
             } else {
@@ -211,7 +222,7 @@ class RollOrbitCollapse private constructor(
     }
 
     private fun positionOnRing(index: Int, ticksElapsed: Int): Vector {
-        val theta = (angle * index) + (spinsPerSecond * 2 * PI * ticksElapsed / 20)
+        val theta = angle * index + spinsPerSecond * 2 * PI * ticksElapsed / 20
 
         return circleCenter.clone().add(
             Vector(
@@ -222,9 +233,7 @@ class RollOrbitCollapse private constructor(
         )
     }
 
-    override fun shouldContinueTicking(tick: Int): Boolean {
-        return state != OrbitCollapseState.DONE && tick < timeout
-    }
+    override fun shouldContinueTicking(tick: Int): Boolean = state != OrbitCollapseState.DONE && tick < timeout
 
     override fun onFinish() {
         display.forEach { it.remove() }

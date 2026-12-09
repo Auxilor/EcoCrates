@@ -9,7 +9,8 @@ import wiki.ecohub.rules.filter.Filter
 import wiki.ecohub.rules.trigger.TriggerData
 
 object FilterCrateReward : Filter<NoCompileData, Collection<String>>("crate_reward") {
-    override val description = "Matches when the reward involved in the triggering event is one of the given reward IDs."
+    override val description =
+        "Matches when the reward involved in the triggering event is one of the given reward IDs."
 
     override val categories = setOf("inventory")
 
@@ -19,9 +20,11 @@ object FilterCrateReward : Filter<NoCompileData, Collection<String>>("crate_rewa
         "Passes automatically if the triggering event is not reward related."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getFormattedStrings(key)
-    }
+    override fun getValue(
+        config: Config,
+        data: TriggerData?,
+        key: String
+    ): Collection<String> = config.getFormattedStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val reward = (data.event as? CrateRewardEvent)?.reward

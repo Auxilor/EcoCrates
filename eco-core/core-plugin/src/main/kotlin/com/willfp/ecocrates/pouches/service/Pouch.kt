@@ -34,6 +34,8 @@ import com.willfp.ecocrates.api.pouch.Pouch as PouchApi
  * and no rerolls.
  *
  * [name] is the formatted name.
+ *
+ * In `canOpenAndNotify`: Failing conditions report through their own not-met-effects.
  */
 class Pouch(
     override val id: String,
@@ -88,9 +90,9 @@ class Pouch(
         get() = item.item
 
     private val pouchValues: List<NamedValue> = listOf(
-        NamedValue("pouch", name),
-        NamedValue("pouch_id", id),
-        NamedValue("pouch_rarity", rarity)
+        NamedValue(identifier = "pouch", value = name),
+        NamedValue(identifier = "pouch_id", value = id),
+        NamedValue(identifier = "pouch_rarity", value = rarity)
     )
 
     private val previewMenu = preview(this)
@@ -101,7 +103,13 @@ class Pouch(
         previewMenu.open(player)
     }
 
-    /** Opens the pouch [player] is holding, taking the price and the item once every pick is decided. */
+    /**
+     * Opens the pouch [player] is holding, taking the price and the item once every pick is decided.
+     *
+     * The held item may have changed since it was captured (e.g. another
+     * plugin modified the inventory during the event); re-read it so we
+     * don't pay for or consume a pouch the player no longer holds.
+     */
     fun open(player: Player, held: ItemStack) {
         if (canOpenAndNotify(player, held)) {
             val picks = planPicks(player) { pickNumber, reward, isBonus ->
@@ -111,9 +119,6 @@ class Pouch(
                     ?.let { services.resolver.resolve(reward = it.reward, fallback = reward) }
             }
 
-            // The held item may have changed since it was captured (e.g. another
-            // plugin modified the inventory during the event); re-read it so we
-            // don't pay for or consume a pouch the player no longer holds.
             val current = player.inventory.itemInMainHand
 
             if (picks.isNotEmpty() && item.matches(current)) {
@@ -143,7 +148,7 @@ class Pouch(
 
     private fun canOpenAndNotify(player: Player, held: ItemStack): Boolean = when {
         !player.hasPermission(permission) -> {
-            player.sendMessage(services.lang("no-pouch-permission").replace("%name%", name))
+            player.sendMessage(services.lang("no-pouch-permission").replace(oldValue = "%name%", newValue = name))
             false
         }
 
@@ -156,7 +161,6 @@ class Pouch(
             false
         }
 
-        // Failing conditions report through their own not-met-effects.
         !definition.access.openConditions.areMetAndTrigger(
             TriggerData(
                 player = player,
@@ -170,8 +174,8 @@ class Pouch(
         !price.canAfford(player) -> {
             player.sendMessage(
                 services.lang("pouch-cannot-afford")
-                    .replace("%name%", name)
-                    .replace("%price%", price.getDisplay(player))
+                    .replace(oldValue = "%name%", newValue = name)
+                    .replace(oldValue = "%price%", newValue = price.getDisplay(player))
             )
             false
         }
@@ -208,8 +212,8 @@ class Pouch(
                 .apply {
                     addPlaceholders(
                         pouchValues + listOf(
-                            NamedValue("reward", reward.name),
-                            NamedValue("reward_id", reward.id)
+                            NamedValue(identifier = "reward", value = reward.name),
+                            NamedValue(identifier = "reward_id", value = reward.id)
                         ) + pickValues
                     )
                 }
@@ -226,7 +230,7 @@ class Pouch(
                 .apply {
                     addPlaceholders(
                         pouchValues + listOf(
-                            NamedValue("rewards", rewards.joinToString(", ") { it.name }),
+                            NamedValue(identifier = "rewards", value = rewards.joinToString(", ") { it.name }),
                             NamedValue("reward_amount", rewards.size)
                         )
                     )

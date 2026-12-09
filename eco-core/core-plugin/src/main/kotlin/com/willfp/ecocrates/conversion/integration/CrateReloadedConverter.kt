@@ -15,6 +15,9 @@ import wiki.ecohub.config.section.TransientConfig
 import wiki.ecohub.game.item.toLookupString
 import java.io.File
 
+private const val KEYGUI_COLUMN = 3
+private const val SOUND_VOLUME = 10
+
 class CrateReloadedConverter(private val context: ConversionContext) : Converter {
     private val plugin = context.plugin
 
@@ -80,102 +83,64 @@ class CrateReloadedConverter(private val context: ConversionContext) : Converter
         crateConfig["pay-to-open.enabled"] = crateToConvert.isBuyable
         crateConfig["pay-to-open.price"] = crateToConvert.cost
 
-        crateConfig["key"] = BuildableConfig()
-            .add(
-                path = "item",
-                obj = "tripwire_hook unbreaking:1 hide_enchants name:\"${crateConfig.getString("name")} Key\""
-            )
-            .add(
-                path = "lore",
-                obj = listOf(
-                    "&fUse this key to open",
-                    "&fthe ${crateConfig.getString("name")}"
-                )
-            )
+        val name = crateConfig.getString("name")
+        crateConfig["key"] = keyConfig(name)
+        crateConfig["keygui"] = keyGuiConfig(name)
+        crateConfig["open"] = openConfig(name)
+        crateConfig["finish"] = finishConfig(name)
 
-        crateConfig["keygui"] = BuildableConfig()
-            .add(path = "enabled", obj = true)
-            .add(
-                path = "item",
-                obj = "tripwire_hook unbreaking:1 hide_enchants name:\"${crateConfig.getString("name")}\""
-            )
-            .add(
-                path = "lore", obj = listOf(
-                    crateConfig.getString("name"),
-                    "&fYou have %keys% keys",
-                    "&fGet more at &astore.example.net"
-                )
-            )
-            .add(path = "row", obj = 2)
-            .add(path = "column", obj = 3)
-            .add(path = "right-click-previews", obj = true)
-            .add(path = "left-click-opens", obj = true)
-            .add(
-                path = "shift-left-click-messsage",
-                obj = listOf("Buy a ${crateConfig.getString("name")} key here! &astore.example.net")
-            )
-
-        crateConfig["open"] = BuildableConfig()
-            .add(path = "messages", obj = listOf("Good luck!"))
-            .add(path = "broadcasts", obj = listOf("%player%&f is opening the ${crateConfig.getString("name")}!"))
-            .add(path = "commands", obj = listOf<String>())
-            .add(
-                path = "sounds", obj = listOf(
-                    BuildableConfig()
-                        .add(path = "sound", obj = "entity_villager_yes")
-                        .add(path = "volume", obj = 10)
-                        .add(path = "pitch", obj = 1)
-                )
-            )
-
-        crateConfig["finish"] = BuildableConfig()
-            .add(path = "messages", obj = listOf("You won %reward%&f!"))
-            .add(
-                path = "broadcasts",
-                obj = listOf("%player%&f won %reward%&f from the ${crateConfig.getString("name")}!")
-            )
-            .add(path = "commands", obj = listOf<String>())
-            .add(
-                path = "fireworks", obj = listOf(
-                    BuildableConfig()
-                        .add(path = "power", obj = 2)
-                        .add(path = "type", obj = "ball_large")
-                        .add(path = "colors", obj = listOf("ffffff"))
-                        .add(path = "fade-colors", obj = listOf("ffffff"))
-                        .add(path = "trail", obj = true)
-                        .add(path = "flicker", obj = true)
-                )
-            )
-            .add(
-                path = "sounds", obj = listOf(
-                    BuildableConfig()
-                        .add(path = "sound", obj = "entity_generic_explode")
-                        .add(path = "volume", obj = 10)
-                        .add(path = "pitch", obj = 1)
-                )
-            )
-
-        var row = 2
-        var col = 2
-        var counter = 1
-
-        val newRewards = mutableListOf<ConvertedRewardConfig>()
-
-        crateToConvert.rewards.forEach {
-            val salt = id + "_" + counter
-            newRewards.add(convertReward(it, salt, row, col, crateConfig))
-            col++
-            if (col >= 8) {
-                col = 2
-                row++
-            }
-            counter++
+        val newRewards = crateToConvert.rewards.mapIndexed { index, reward ->
+            val (row, col) = ConversionHelpers.previewSlot(index)
+            convertReward(reward, "${id}_${index + 1}", row, col, crateConfig)
         }
 
         crateConfig["rewards"] = newRewards.map { it.id }
 
         return ConvertedCrateConfig(id, crateConfig, newRewards)
     }
+
+    private fun keyConfig(name: String): Config = BuildableConfig()
+        .add(path = "item", obj = "tripwire_hook unbreaking:1 hide_enchants name:\"$name Key\"")
+        .add(path = "lore", obj = listOf("&fUse this key to open", "&fthe $name"))
+
+    private fun keyGuiConfig(name: String): Config = BuildableConfig()
+        .add(path = "enabled", obj = true)
+        .add(path = "item", obj = "tripwire_hook unbreaking:1 hide_enchants name:\"$name\"")
+        .add(path = "lore", obj = listOf(name, "&fYou have %keys% keys", "&fGet more at &astore.example.net"))
+        .add(path = "row", obj = 2)
+        .add(path = "column", obj = KEYGUI_COLUMN)
+        .add(path = "right-click-previews", obj = true)
+        .add(path = "left-click-opens", obj = true)
+        .add(path = "shift-left-click-messsage", obj = listOf("Buy a $name key here! &astore.example.net"))
+
+    private fun openConfig(name: String): Config = BuildableConfig()
+        .add(path = "messages", obj = listOf("Good luck!"))
+        .add(path = "broadcasts", obj = listOf("%player%&f is opening the $name!"))
+        .add(path = "commands", obj = emptyList<String>())
+        .add(path = "sounds", obj = listOf(sound("entity_villager_yes")))
+
+    private fun finishConfig(name: String): Config = BuildableConfig()
+        .add(path = "messages", obj = listOf("You won %reward%&f!"))
+        .add(path = "broadcasts", obj = listOf("%player%&f won %reward%&f from the $name!"))
+        .add(path = "commands", obj = emptyList<String>())
+        .add(
+            path = "fireworks",
+            obj = listOf(
+                BuildableConfig()
+                    .add(path = "power", obj = 2)
+                    .add(path = "type", obj = "ball_large")
+                    .add(path = "colors", obj = listOf("ffffff"))
+                    .add(path = "fade-colors", obj = listOf("ffffff"))
+                    .add(path = "trail", obj = true)
+                    .add(path = "flicker", obj = true)
+            )
+        )
+        .add(path = "sounds", obj = listOf(sound("entity_generic_explode")))
+
+    private fun sound(sound: String): Config = BuildableConfig()
+        .add(path = "sound", obj = sound)
+        .add(path = "volume", obj = SOUND_VOLUME)
+        .add(path = "pitch", obj = 1)
 
     @Suppress("DEPRECATION")
     private fun convertReward(
@@ -187,20 +152,16 @@ class CrateReloadedConverter(private val context: ConversionContext) : Converter
     ): ConvertedRewardConfig {
         val resultConfig = ConversionHelpers.createEmptyReward()
 
-        resultConfig["commands"] = reward.commands.map {
-        it.replace("/", "")
-            .replace("{player}", "%player%")
-    }
+        resultConfig["commands"] = reward.commands.map { command ->
+            command.replace(oldValue = "/", newValue = "")
+                .replace(oldValue = "{player}", newValue = "%player%")
+        }
 
         resultConfig["items"] = reward.items.map { it.toLookupString() }
 
-        val messages = mutableListOf<String>()
+        val messages = reward.messages.values.flatMap { it.toList() }
 
-        reward.messages.values.forEach {
-            messages.addAll(it)
-        }
-
-        resultConfig["messages"] = messages.map { it.replace("{player}", "%player%") }
+        resultConfig["messages"] = messages.map { it.replace(oldValue = "{player}", newValue = "%player%") }
         resultConfig["weight.display"] = reward.chance
         resultConfig["weight.actual"] = reward.chance
         resultConfig["display.name"] = reward.displayItem.itemMeta?.displayName

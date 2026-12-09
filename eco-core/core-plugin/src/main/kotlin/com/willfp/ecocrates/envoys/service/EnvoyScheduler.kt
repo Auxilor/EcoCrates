@@ -16,36 +16,29 @@ class EnvoyScheduler(
     private val sessions: EnvoySessions,
     private val categories: () -> Collection<EnvoyCategory>
 ) {
+    /**
+     * One start per check, at most.
+     */
     fun check() {
-        if (sessions.isActive()) {
-            return
+        val now = LocalTime.now()
+        val due = if (sessions.isActive()) {
+            null
+        } else {
+            categories().firstOrNull { category ->
+                category.schedule.isEnabled && category.schedule.isDueAt(
+                    now,
+                    sessions.lastStartTime(category.id),
+                    sessions.lastStartTicks(category.id)
+                )
+            }
         }
 
-        val now = LocalTime.now()
-
-        for (category in categories()) {
-            if (!category.schedule.isEnabled) {
-                continue
-            }
-
-            val due = category.schedule.isDueAt(
-                now,
-                sessions.lastStartTime(category.id),
-                sessions.lastStartTicks(category.id)
-            )
-
-            if (!due) {
-                continue
-            }
-
+        due?.let { category ->
             sessions.start(category) { started ->
                 if (started) {
                     plugin.logger.info("Started scheduled envoy '${category.id}'.")
                 }
             }
-
-            // One start per check, at most.
-            return
         }
     }
 }

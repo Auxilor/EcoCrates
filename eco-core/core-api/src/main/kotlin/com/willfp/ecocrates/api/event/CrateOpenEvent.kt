@@ -24,9 +24,7 @@ class CrateOpenEvent @JvmOverloads constructor(
         cancelled = cancel
     }
 
-    override fun getHandlers(): HandlerList {
-        return Companion.handlers
-    }
+    override fun getHandlers(): HandlerList = Companion.handlers
 
     companion object {
         private val handlers = HandlerList()

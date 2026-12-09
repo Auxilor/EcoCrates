@@ -2,6 +2,8 @@ package com.willfp.ecocrates.pouches.integration
 
 import com.willfp.ecocrates.pouches.service.Pouch
 import com.willfp.ecocrates.pouches.service.PouchItemTag
+import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
@@ -17,32 +19,22 @@ class PouchListener(
 ) : Listener {
     @EventHandler
     fun handleUse(event: PlayerInteractEvent) {
-        if (event.hand != EquipmentSlot.HAND) {
-            return
-        }
-
-        if (event.action != Action.RIGHT_CLICK_AIR && event.action != Action.RIGHT_CLICK_BLOCK) {
-            return
-        }
-
+        val isRightClick = event.action == Action.RIGHT_CLICK_AIR || event.action == Action.RIGHT_CLICK_BLOCK
         val player = event.player
         val held = player.inventory.itemInMainHand
-        val pouchId = itemTag.read(held) ?: return
+        val pouchId = itemTag.read(held)?.takeIf { event.hand == EquipmentSlot.HAND && isRightClick }
 
-        event.isCancelled = true
-
-        val pouch = findPouch(pouchId)
-
-        if (pouch == null) {
-            player.sendMessage(plugin.langYml.getMessage("invalid-pouch"))
-            return
+        if (pouchId != null) {
+            event.isCancelled = true
+            use(player, held, findPouch(pouchId))
         }
+    }
 
-        if (player.isSneaking && pouch.previewOnShift) {
-            pouch.previewForPlayer(player)
-            return
+    private fun use(player: Player, held: ItemStack, pouch: Pouch?) {
+        when {
+            pouch == null -> player.sendMessage(plugin.langYml.getMessage("invalid-pouch"))
+            player.isSneaking && pouch.previewOnShift -> pouch.previewForPlayer(player)
+            else -> pouch.open(player, held)
         }
-
-        pouch.open(player, held)
     }
 }

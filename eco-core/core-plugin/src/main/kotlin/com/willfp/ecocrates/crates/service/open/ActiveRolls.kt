@@ -45,7 +45,9 @@ class ActiveRolls(
                 try {
                     roll.finalize(queueForLater)
                 } catch (e: Exception) {
-                    plugin.logger.warning("Error while force-finishing a crate roll: ${e.javaClass.simpleName}: ${e.message}")
+                    plugin.logger.warning(
+                        "Error while force-finishing a crate roll: ${e.javaClass.simpleName}: ${e.message.orEmpty()}"
+                    )
                 }
             }
         }

@@ -2,6 +2,8 @@ package com.willfp.ecocrates.rewards.model
 
 import com.willfp.ecocrates.rewards.service.SourceTypes
 
+private const val PART_COUNT = 3
+
 /**
  * One queued offline reward, stored as `type:sourceId:rewardId`. Entries
  * written before typed sources existed are `crateId:rewardId` and are read
@@ -23,8 +25,8 @@ data class PendingRewardEntry(
             }
 
             return when (parts.size) {
-                2 -> PendingRewardEntry(SourceTypes.CRATE, parts[0], parts[1])
-                3 -> PendingRewardEntry(parts[0], parts[1], parts[2])
+                2 -> PendingRewardEntry(sourceType = SourceTypes.CRATE, sourceId = parts[0], rewardId = parts[1])
+                PART_COUNT -> PendingRewardEntry(sourceType = parts[0], sourceId = parts[1], rewardId = parts[2])
                 else -> null
             }
         }

@@ -20,6 +20,10 @@ import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
 
+private const val WIN_PITCH = 1.4f
+private const val BASE_SET_PITCH = 0.8
+private const val SET_PITCH_RANGE = 0.6
+
 /**
  * A scratchcard: the player scratches cards off until they turn up to-match copies
  * of the same reward, and that reward is what they win.
@@ -35,6 +39,18 @@ import wiki.ecohub.modules.menus.slot.mask.MaskItems
  * before min-scratches moves the winner under a card that hasn't been scratched
  * yet. The player can't see unscratched cards, so it stays hidden, and past the
  * floor the card behaves exactly as it was dealt.
+ *
+ * In `scratch`: Show what was under the rest, so the near misses are visible.
+ *
+ * In `scratch`: Part of the set: the pitch climbs with every one found.
+ *
+ * `isTooEarlyToWin`: Whether scratching the card would complete a set sooner than the floor allows.
+ *
+ * `moveWinnerElsewhere`: Swap the winning card out of the slot and into a card the player hasn't
+ * scratched, so the pair lands later. Silent - unscratched cards give nothing away.
+ *
+ * In `moveWinnerElsewhere`: Straight swap, so the cards are only ever rearranged - every reward keeps
+ * the number of copies it was dealt, and no loser can grow into a set.
  */
 class RollMatch private constructor(
     options: RollOptions
@@ -77,14 +93,12 @@ class RollMatch private constructor(
         val capacity = ChoiceRolls.matchLoserCapacity(toMatch = toMatch, rewards = rewards.size)
         val copies = fillerRewards.associateWithTo(mutableMapOf()) { 0 }
         val dealt = mutableListOf<Reward>()
+        var next = copies.filterValues { it < maxCopiesPerFiller }.keys.randomOrNull()
 
-        while (dealt.size < capacity) {
-            val eligible = copies.filterValues { it < maxCopiesPerFiller }.keys
-
-            val next = eligible.randomOrNull() ?: break
-
+        while (dealt.size < capacity && next != null) {
             copies[next] = copies.getValue(next) + 1
             dealt.add(next)
+            next = copies.filterValues { it < maxCopiesPerFiller }.keys.randomOrNull()
         }
 
         dealt
@@ -100,12 +114,15 @@ class RollMatch private constructor(
     // The set can't complete before this many scratches. Never more than the card
     // can hold, or the winner would have nowhere left to move to.
     private val minScratches = plugin.configYml.getInt("rolls.match.min-scratches")
-        .coerceIn(toMatch, cardCount)
+        .coerceIn(minimumValue = toMatch, maximumValue = cardCount)
 
     private val cardItem = plugin.configYml.getSubsection("rolls.match.card").getConfigItem()
 
     // Cards are centred in the menu, in rows of at most maxCardsPerRow.
-    private val cardRows = ((cardCount + maxCardsPerRow - 1) / maxCardsPerRow).coerceIn(1, maxCardRows)
+    private val cardRows = ((cardCount + maxCardsPerRow - 1) / maxCardsPerRow).coerceIn(
+        minimumValue = 1,
+        maximumValue = maxCardRows
+    )
 
     private val slotsInUse = run {
         val perRow = List(cardRows) { row ->
@@ -113,11 +130,11 @@ class RollMatch private constructor(
         }
 
         perRow.flatMapIndexed { row, count ->
-            List(count) { position -> (row + 2) to (((9 - count) / 2) + 1 + position) }
+            List(count) { position -> row + 2 to (9 - count) / 2 + 1 + position }
         }
     }
 
-    private val isScratched = BooleanArray(cardCount)
+    private val scratched = BooleanArray(cardCount)
 
     // The slots holding the winners, to-match per reward; the rest are dealt a filler each.
     private val winningSlots = (0 until cardCount).shuffled().take(rewards.size * toMatch).toMutableSet()
@@ -147,7 +164,7 @@ class RollMatch private constructor(
 
         setTitle(
             plugin.configYml.getFormattedString("rolls.match.title")
-                .replace("%crate%", source.name)
+                .replace(oldValue = "%crate%", newValue = source.name)
         )
 
         for ((index, position) in slotsInUse.withIndex()) {
@@ -158,7 +175,7 @@ class RollMatch private constructor(
                 column,
                 slot(ItemStack(Material.AIR)) {
                     setUpdater { _, _, _ ->
-                        if (isScratched[index]) {
+                        if (scratched[index]) {
                             card[index].getDisplay(player, source)
                         } else {
                             cardItem
@@ -178,7 +195,7 @@ class RollMatch private constructor(
     }
 
     private fun scratch(index: Int) {
-        if (hasMatched() || isScratched[index]) {
+        if (hasMatched() || scratched[index]) {
             return
         }
 
@@ -186,16 +203,15 @@ class RollMatch private constructor(
             moveWinnerElsewhere(index)
         }
 
-        isScratched[index] = true
+        scratched[index] = true
         scratchCount++
         ticksSinceScratch = 0
 
         when {
             hasMatched() -> {
-                // Show what was under the rest, so the near misses are visible.
-                isScratched.fill(true)
+                scratched.fill(true)
 
-                player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f)
+                player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, WIN_PITCH)
             }
 
             index !in winningSlots -> {
@@ -207,12 +223,11 @@ class RollMatch private constructor(
             }
 
             else -> {
-                // Part of the set: the pitch climbs with every one found.
                 player.playSound(
                     player.location,
                     Sound.BLOCK_NOTE_BLOCK_BELL,
                     1.0f,
-                    (0.8 + 0.6 * setProgressAt(index) / toMatch).toFloat()
+                    (BASE_SET_PITCH + SET_PITCH_RANGE * setProgressAt(index) / toMatch).toFloat()
                 )
             }
         }
@@ -224,40 +239,27 @@ class RollMatch private constructor(
         ChoiceRolls.setProgress(found = scratchedCopiesOf(card[index]), toMatch = toMatch)
 
     private fun scratchedCopiesOf(winner: Reward): Int =
-        winningSlots.count { isScratched[it] && card[it] == winner }
+        winningSlots.count { scratched[it] && card[it] == winner }
 
-    /**
-     * Whether scratching [index] would complete a set sooner than the floor allows.
-     */
-    private fun isTooEarlyToWin(index: Int): Boolean {
-        if (scratchCount + 1 >= minScratches) {
-            return false
-        }
-
-        return index in winningSlots &&
+    private fun isTooEarlyToWin(index: Int): Boolean =
+        scratchCount + 1 < minScratches &&
+            index in winningSlots &&
             ChoiceRolls.setProgress(found = scratchedCopiesOf(card[index]) + 1, toMatch = toMatch) == toMatch
-    }
 
-    /**
-     * Swap the winning card out of [index] and into a card the player hasn't scratched,
-     * so the pair lands later. Silent - unscratched cards give nothing away.
-     */
     private fun moveWinnerElsewhere(index: Int) {
-        val destination = isScratched.indices
-            .filter { it != index && !isScratched[it] && it !in winningSlots }
-            .randomOrNull() ?: return
+        val destination = scratched.indices
+            .filter { it != index && !scratched[it] && it !in winningSlots }
+            .randomOrNull()
 
-        // Straight swap, so the cards are only ever rearranged - every reward keeps
-        // the number of copies it was dealt, and no loser can grow into a set.
-        card[index] = card[destination].also { card[destination] = card[index] }
+        if (destination != null) {
+            card[index] = card[destination].also { card[destination] = card[index] }
 
-        winningSlots.remove(index)
-        winningSlots.add(destination)
+            winningSlots.remove(index)
+            winningSlots.add(destination)
+        }
     }
 
-    private fun hasMatched(): Boolean {
-        return winningSlots.all { isScratched[it] }
-    }
+    private fun hasMatched(): Boolean = winningSlots.all { scratched[it] }
 
     override fun roll() {
         gui.open(player)
@@ -272,16 +274,14 @@ class RollMatch private constructor(
         ticksSinceScratch++
 
         if (ticksSinceScratch >= autoScratchTime) {
-            isScratched.indices
-                .filter { !isScratched[it] }
+            scratched.indices
+                .filter { !scratched[it] }
                 .randomOrNull()
                 ?.let { scratch(it) }
         }
     }
 
-    override fun shouldContinueTicking(tick: Int): Boolean {
-        return !hasMatched() || timeSpentRevealing <= revealTime
-    }
+    override fun shouldContinueTicking(tick: Int): Boolean = !hasMatched() || timeSpentRevealing <= revealTime
 
     override fun onFinish() {
         player.closeInventory()

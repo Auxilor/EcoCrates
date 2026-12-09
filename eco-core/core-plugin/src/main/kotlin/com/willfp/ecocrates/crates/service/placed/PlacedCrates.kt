@@ -1,7 +1,8 @@
 package com.willfp.ecocrates.crates.service.placed
 
+import com.willfp.ecocrates.core.location.locationFromShortString
+import com.willfp.ecocrates.core.location.toShortString
 import com.willfp.ecocrates.crates.service.Crate
-import org.bukkit.Bukkit
 import org.bukkit.Location
 import wiki.ecohub.config.ConfigType
 import wiki.ecohub.config.file.StaticBaseConfig
@@ -14,28 +15,6 @@ private class PlacedCratesYml(plugin: EcoPlugin) : StaticBaseConfig(
     ConfigType.YAML
 )
 
-private fun Location.toShortString(): String {
-    return "${world!!.name.lowercase()}@$blockX,$blockY,$blockZ"
-}
-
-private fun locationFromShortString(string: String): Location? {
-    val split = string.split("@")
-    if (split.size != 2) {
-        return null
-    }
-    val coords = split[1].split(",")
-    if (coords.size != 3) {
-        return null
-    }
-
-    val world = Bukkit.getWorlds().firstOrNull { it.name.equals(split[0], true) } ?: return null
-    val x = coords[0].toIntOrNull() ?: return null
-    val y = coords[1].toIntOrNull() ?: return null
-    val z = coords[2].toIntOrNull() ?: return null
-
-    return Location(world, x.toDouble(), y.toDouble(), z.toDouble())
-}
-
 class PlacedCrates(
     private val plugin: EcoPlugin,
     private val findCrate: (String) -> Crate?,
@@ -45,13 +24,9 @@ class PlacedCrates(
 
     private val loaded = ConcurrentHashMap<Location, PlacedCrate>()
 
-    fun getCrateAt(location: Location): Crate? {
-        return loaded[location]?.crate
-    }
+    fun getCrateAt(location: Location): Crate? = loaded[location]?.crate
 
-    fun getPlacedCrateAt(location: Location): PlacedCrate? {
-        return loaded[location]
-    }
+    fun getPlacedCrateAt(location: Location): PlacedCrate? = loaded[location]
 
     fun setAsCrate(location: Location, crate: Crate) {
         loaded[location] = PlacedCrate(crate, location, environment)
@@ -79,10 +54,12 @@ class PlacedCrates(
         removeAll()
 
         for (shortString in placedCratesYml.getSubsection("crates").getKeys(false)) {
-            val location = locationFromShortString(shortString) ?: continue
-            val id = placedCratesYml.getString("crates.$shortString")
-            val crate = findCrate(id) ?: continue
-            loaded[location] = PlacedCrate(crate, location, environment)
+            val location = locationFromShortString(shortString)
+            val crate = location?.let { findCrate(placedCratesYml.getString("crates.$shortString")) }
+
+            if (location != null && crate != null) {
+                loaded[location] = PlacedCrate(crate, location, environment)
+            }
         }
     }
 
@@ -97,7 +74,5 @@ class PlacedCrates(
         loaded.clear()
     }
 
-    fun values(): List<PlacedCrate> {
-        return loaded.values.toList()
-    }
+    fun values(): List<PlacedCrate> = loaded.values.toList()
 }

@@ -56,7 +56,6 @@ class PlacedCrateListener(
             OpenMethod.MONEY
         }
 
-        // Fix breaking
         val isCreativeBreak = player.gameMode == GameMode.CREATIVE
             && player.isSneaking
             && event.action == Action.LEFT_CLICK_BLOCK

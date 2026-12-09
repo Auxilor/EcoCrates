@@ -18,6 +18,10 @@ import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
 
+private const val SPIN_VOLUME = 0.9f
+private const val WIN_VOLUME = 0.8f
+private const val WIN_PITCH = 1.4f
+
 /**
  * Spins five reels that stop in turn, left to right. With several rewards there is
  * one payline per reward: the middle reel row first, then the rows above and below it.
@@ -127,7 +131,7 @@ class RollSlotMachine private constructor(
 
                 offsets[index]++
 
-                val reelStopTick = spinTicks + (index * reelStopDelay)
+                val reelStopTick = spinTicks + index * reelStopDelay
                 if (ticksElapsed >= reelStopTick) {
                     reelStopped[index] = true
                 }
@@ -136,12 +140,12 @@ class RollSlotMachine private constructor(
             gui.refresh(player)
 
             val stoppedCount = reelStopped.count { it }
-            val pitch = (startPitch + (pitchStep * stoppedCount)).toFloat()
-            player.playSound(player.location, Sound.BLOCK_STONE_BUTTON_CLICK_ON, 0.9f, pitch)
+            val pitch = (startPitch + pitchStep * stoppedCount).toFloat()
+            player.playSound(player.location, Sound.BLOCK_STONE_BUTTON_CLICK_ON, SPIN_VOLUME, pitch)
 
             if (reelStopped.all { it }) {
                 allStoppedTick = ticksElapsed
-                player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f)
+                player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, WIN_VOLUME, WIN_PITCH)
             }
         }
     }

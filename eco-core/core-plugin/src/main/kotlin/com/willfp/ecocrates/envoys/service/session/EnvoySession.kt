@@ -12,6 +12,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 /**
  * One running envoy event. Owns every crate it spawned; when it ends, all
  * of them are removed from the world.
+ *
+ * `collections`: How many crates each player has collected this session.
  */
 class EnvoySession(
     val category: EnvoyCategory,
@@ -22,7 +24,6 @@ class EnvoySession(
 
     private val spawnList = CopyOnWriteArrayList<SpawnedEnvoy>()
 
-    /** How many crates each player has collected this session. */
     private val collections = ConcurrentHashMap<UUID, Int>()
 
     val spawns: List<SpawnedEnvoy>
@@ -70,11 +71,12 @@ class EnvoySession(
 
     /** The still-standing spawn at a block location, if any. */
     fun spawnAt(location: Location): SpawnedEnvoy? =
-        spawnList.firstOrNull {
-            it.blockLocation.world == location.world
-                && it.blockLocation.blockX == location.blockX
-                && it.blockLocation.blockY == location.blockY
-                && it.blockLocation.blockZ == location.blockZ
+        spawnList.firstOrNull { spawn ->
+            val block = spawn.blockLocation
+            block.world == location.world &&
+                block.blockX == location.blockX &&
+                block.blockY == location.blockY &&
+                block.blockZ == location.blockZ
         }
 
     fun despawnAll() {

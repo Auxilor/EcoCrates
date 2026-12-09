@@ -6,11 +6,16 @@ import org.bukkit.Location
 import org.bukkit.entity.Firework
 import wiki.ecohub.config.Config
 
+private const val HEX_COLOR_LENGTH = 6
+private const val HEX_RADIX = 16
+
 /**
  * A rarity's configured firework burst, fired at a crate's spawn location.
  *
- * @param amount How many fireworks to spawn, each with one [type] effect.
- * @param colors Colours applied to every spawned firework; defaults to white if empty.
+ * @property enabled Whether the burst fires at all.
+ * @property amount How many fireworks to spawn, each with one [type] effect.
+ * @property type The firework effect shape.
+ * @property colors Colours applied to every spawned firework; defaults to white if empty.
  */
 class EnvoyFireworks(
     val enabled: Boolean,
@@ -41,6 +46,11 @@ class EnvoyFireworks(
         }
     }
 
+    /**
+     * `parseType`: Config uses friendly lowercase names (ball, large_ball, burst, star,
+     * creeper). Bukkit's own enum spells the big one BALL_LARGE, so that
+     * one is aliased rather than made the config's problem.
+     */
     companion object {
         private val namedColors = mapOf(
             "white" to Color.WHITE,
@@ -67,24 +77,12 @@ class EnvoyFireworks(
          * Unknown values are dropped rather than failing the whole config.
          */
         internal fun parseColorOrNull(raw: String): Color? {
-            namedColors[raw.trim().lowercase()]?.let { return it }
-
             val hex = raw.trim().removePrefix("#")
+            val rgb = hex.takeIf { it.length == HEX_COLOR_LENGTH }?.toIntOrNull(HEX_RADIX)
 
-            if (hex.length != 6) {
-                return null
-            }
-
-            val rgb = hex.toIntOrNull(16) ?: return null
-
-            return Color.fromRGB(rgb)
+            return namedColors[raw.trim().lowercase()] ?: rgb?.let { Color.fromRGB(it) }
         }
 
-        /**
-         * Config uses friendly lowercase names (ball, large_ball, burst, star,
-         * creeper). Bukkit's own enum spells the big one BALL_LARGE, so that
-         * one is aliased rather than made the config's problem.
-         */
         private fun parseType(raw: String): FireworkEffect.Type {
             val normalised = when (raw.trim().lowercase()) {
                 "large_ball", "ball_large" -> "BALL_LARGE"

@@ -6,25 +6,25 @@ import kotlin.test.assertNull
 
 class PendingRewardEntryTest {
     @Test
-    fun `legacy two-part entry is a crate`() {
+    fun `two-part entry is a crate`() {
         assertEquals(
-            PendingRewardEntry("crate", "demo", "diamond_sword"),
-            PendingRewardEntry.parse("demo:diamond_sword")
+            expected = PendingRewardEntry(sourceType = "crate", sourceId = "demo", rewardId = "diamond_sword"),
+            actual = PendingRewardEntry.parse("demo:diamond_sword")
         )
     }
 
     @Test
-    fun `typed three-part entry keeps its type`() {
+    fun `three-part entry keeps type`() {
         assertEquals(
-            PendingRewardEntry("pouch", "mining", "1000_coins"),
-            PendingRewardEntry.parse("pouch:mining:1000_coins")
+            expected = PendingRewardEntry(sourceType = "pouch", sourceId = "mining", rewardId = "1000_coins"),
+            actual = PendingRewardEntry.parse("pouch:mining:1000_coins")
         )
     }
 
     @Test
     fun `serialize round trips`() {
-        val entry = PendingRewardEntry("pouch", "mining", "bedrock")
-        assertEquals(entry, PendingRewardEntry.parse(entry.serialize()))
+        val entry = PendingRewardEntry(sourceType = "pouch", sourceId = "mining", rewardId = "bedrock")
+        assertEquals(expected = entry, actual = PendingRewardEntry.parse(entry.serialize()))
     }
 
     @Test

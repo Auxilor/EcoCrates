@@ -18,8 +18,8 @@ class EffectRewardWeightMultiplier(
 
     override val arguments = arguments {
         require(
-            "multiplier",
-            "You must specify the multiplier!",
+            name = "multiplier",
+            message = "You must specify the multiplier!",
             description = "The reward weight multiplier. Supports expressions.",
             type = ArgType.EXPRESSION
         )

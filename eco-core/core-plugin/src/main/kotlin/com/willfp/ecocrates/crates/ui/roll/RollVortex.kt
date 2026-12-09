@@ -18,6 +18,14 @@ import wiki.ecohub.math.lerp
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.PI
 
+private const val SOUND_INTERVAL = 4
+private const val SOUND_VOLUME = 0.8f
+private const val MIN_PITCH = 0.6
+private const val MAX_PITCH = 2.0
+private const val EJECT_LIFT = 0.3
+private const val EJECT_VOLUME = 0.7f
+private const val EJECT_PITCH = 0.6f
+
 /**
  * Items spiral inwards and upwards around the crate, and the funnel throws out a
  * loser on every pass until only the winners are left at the top.
@@ -60,8 +68,8 @@ class RollVortex private constructor(
 
     private val center = location.toVector()
 
-    private val orbiting = mutableListOf<Item>()
-    private val ejected = mutableListOf<Item>()
+    private val orbiting = CopyOnWriteArrayList<Item>()
+    private val ejected = CopyOnWriteArrayList<Item>()
     private val winners = CopyOnWriteArrayList<Item>()
 
     private var timeSpentHolding = 0
@@ -99,12 +107,12 @@ class RollVortex private constructor(
         }
 
         val progress = (tick.toDouble() / duration).coerceAtMost(1.0)
-        val radius = lerp(startRadius, endRadius, progress)
-        val height = lerp(startHeight, endHeight, progress)
+        val radius = lerp(a = startRadius, b = endRadius, t = progress)
+        val height = lerp(a = startHeight, b = endHeight, t = progress)
         val angle = 2 * PI / orbiting.size
 
         for ((index, item) in orbiting.withIndex()) {
-            val theta = (angle * index) + (spinsPerSecond * 2 * PI * tick / 20)
+            val theta = angle * index + spinsPerSecond * 2 * PI * tick / 20
 
             val target = center.clone().add(
                 Vector(
@@ -126,12 +134,12 @@ class RollVortex private constructor(
             timeSpentHolding++
         }
 
-        if (tick % 4 == 0) {
+        if (tick % SOUND_INTERVAL == 0) {
             player.playSound(
                 player.location,
                 Sound.BLOCK_NOTE_BLOCK_PLING,
-                0.8f,
-                lerp(0.6, 2.0, progress).toFloat()
+                SOUND_VOLUME,
+                lerp(a = MIN_PITCH, b = MAX_PITCH, t = progress).toFloat()
             )
         }
     }
@@ -145,14 +153,12 @@ class RollVortex private constructor(
             .subtract(center)
             .normalize()
             .multiply(ejectVelocity)
-            .setY(0.3)
+            .setY(EJECT_LIFT)
 
-        player.playSound(player.location, Sound.ENTITY_ITEM_PICKUP, 0.7f, 0.6f)
+        player.playSound(player.location, Sound.ENTITY_ITEM_PICKUP, EJECT_VOLUME, EJECT_PITCH)
     }
 
-    override fun shouldContinueTicking(tick: Int): Boolean {
-        return timeSpentHolding <= rewardHoldTime && tick < timeout
-    }
+    override fun shouldContinueTicking(tick: Int): Boolean = timeSpentHolding <= rewardHoldTime && tick < timeout
 
     override fun onFinish() {
         orbiting.forEach { it.remove() }

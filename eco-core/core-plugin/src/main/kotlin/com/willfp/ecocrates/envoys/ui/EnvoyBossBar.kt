@@ -30,16 +30,22 @@ class EnvoyBossBar(
         val template = nameTemplate ?: return category.name
 
         return template
-            .replace("%envoy_category%", category.name)
-            .replace("%envoy_remaining_crates%", session.spawns.size.toString())
-            .replace("%envoy_total_crates%", session.totalSpawned.toString())
-            .replace("%envoy_remaining_time%", formatClock(session.ticksRemaining / TICKS_PER_SECOND, hours = false))
-            .replace("%envoy_remaining_seconds%", (session.ticksRemaining / 20).coerceAtLeast(0).toString())
+            .replace(oldValue = "%envoy_category%", newValue = category.name)
+            .replace(oldValue = "%envoy_remaining_crates%", newValue = session.spawns.size.toString())
+            .replace(oldValue = "%envoy_total_crates%", newValue = session.totalSpawned.toString())
+            .replace(
+                oldValue = "%envoy_remaining_time%",
+                newValue = formatClock(session.ticksRemaining / TICKS_PER_SECOND, hours = false)
+            )
+            .replace(
+                oldValue = "%envoy_remaining_seconds%",
+                newValue = (session.ticksRemaining / 20).coerceAtLeast(0).toString()
+            )
     }
 
     /** Progress from 1.0 (just started) down to 0.0 (about to end). */
     fun getProgress(category: EnvoyCategory, session: EnvoySession): Double {
         val duration = category.duration.coerceAtLeast(1)
-        return (session.ticksRemaining.toDouble() / duration).coerceIn(0.0, 1.0)
+        return (session.ticksRemaining.toDouble() / duration).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
     }
 }

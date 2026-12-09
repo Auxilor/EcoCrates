@@ -10,9 +10,7 @@ class RewardWeightEvent(
     val reward: Reward,
     var weight: Double
 ) : PlayerEvent(player) {
-    override fun getHandlers(): HandlerList {
-        return Companion.handlers
-    }
+    override fun getHandlers(): HandlerList = Companion.handlers
 
     companion object {
         private val handlers = HandlerList()

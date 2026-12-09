@@ -20,6 +20,8 @@ import wiki.ecohub.modules.menus.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
 
+private const val WIN_PITCH = 1.4f
+
 /**
  * Shows a row of candidates and knocks them out one by one until only the winners remain.
  * With several rewards, each remaining candidate shows its own reward.
@@ -56,9 +58,9 @@ class RollElimination private constructor(
         .iterator()
         .let { fillers -> order.map { if (it == RingItems.FILLER) fillers.next() else rewards[it] } }
 
-    private val slotColumns = List(candidateCount) { ((9 - candidateCount) / 2) + 1 + it }
+    private val slotColumns = List(candidateCount) { (9 - candidateCount) / 2 + 1 + it }
 
-    private val isEliminated = BooleanArray(candidateCount)
+    private val eliminated = BooleanArray(candidateCount)
 
     private var ticksSinceElimination = 0
     private var timeSpentRevealing = 0
@@ -83,7 +85,7 @@ class RollElimination private constructor(
                 column,
                 slot(ItemStack(Material.AIR)) {
                     setUpdater { _, _, _ ->
-                        if (isEliminated[index]) {
+                        if (eliminated[index]) {
                             eliminatedItem
                         } else {
                             candidates[index].getDisplay(player, source)
@@ -105,33 +107,30 @@ class RollElimination private constructor(
     override fun tick(tick: Int) {
         if (areOnlyWinnersLeft()) {
             timeSpentRevealing++
-            return
-        }
-
-        ticksSinceElimination++
-
-        if (ticksSinceElimination < interval) {
-            return
-        }
-
-        ticksSinceElimination = 0
-
-        val victim = candidates.indices
-            .filter { order[it] == RingItems.FILLER && !isEliminated[it] }
-            .randomOrNull()
-            ?: return
-
-        isEliminated[victim] = true
-        gui.refresh(player)
-
-        if (areOnlyWinnersLeft()) {
-            player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f)
-        } else {
-            player.playSound(player.location, Sound.BLOCK_GLASS_BREAK, 1.0f, 1.0f)
+        } else if (++ticksSinceElimination >= interval) {
+            ticksSinceElimination = 0
+            eliminateOne()
         }
     }
 
-    private fun areOnlyWinnersLeft(): Boolean = isEliminated.count { !it } <= rewards.size
+    private fun eliminateOne() {
+        val victim = candidates.indices
+            .filter { order[it] == RingItems.FILLER && !eliminated[it] }
+            .randomOrNull()
+
+        if (victim != null) {
+            eliminated[victim] = true
+            gui.refresh(player)
+
+            if (areOnlyWinnersLeft()) {
+                player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, WIN_PITCH)
+            } else {
+                player.playSound(player.location, Sound.BLOCK_GLASS_BREAK, 1.0f, 1.0f)
+            }
+        }
+    }
+
+    private fun areOnlyWinnersLeft(): Boolean = eliminated.count { !it } <= rewards.size
 
     override fun shouldContinueTicking(tick: Int): Boolean = !areOnlyWinnersLeft() || timeSpentRevealing <= revealTime
 

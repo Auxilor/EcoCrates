@@ -16,6 +16,8 @@ import wiki.ecohub.game.item.toLookupString
 import java.io.File
 import com.willfp.ecocrates.crates.service.Crate as EcoCrate
 
+private const val WRAPPED_PREVIEW_ROWS = 3
+
 class SpecializedCratesConverter(private val context: ConversionContext) : Converter {
     private val plugin = context.plugin
 
@@ -33,7 +35,9 @@ class SpecializedCratesConverter(private val context: ConversionContext) : Conve
         plugin.reload()
 
         val pCrates = PlacedCrate.getPlacedCrates()
-            .mapNotNull { PCrate(it.key, context.findCrate(it.value.crate.name.lowercase()) ?: return@mapNotNull null) }
+            .mapNotNull { (location, placed) ->
+                context.findCrate(placed.crate.name.lowercase())?.let { PCrate(location, it) }
+            }
 
         val toDelete = ArrayList(PlacedCrate.getPlacedCrates().values)
 
@@ -53,8 +57,9 @@ class SpecializedCratesConverter(private val context: ConversionContext) : Conve
 
         result["name"] = crate.name
         result["preview.title"] = crate.settings.crateInventoryName
-        result["key.item"] = crate.settings.keyItemHandler.item.stack.toLookupString()
-        result["key.lore"] = crate.settings.keyItemHandler.item.lore
+        val keyItem = crate.settings.keyItemHandler.item
+        result["key.item"] = keyItem.stack.toLookupString()
+        result["key.lore"] = keyItem.lore
         result["keygui.item"] = "tripwire_hook unbreaking:1 hide_enchants name:\"${crate.name}\""
         result["keygui.lore"] = mutableListOf(
             "<g:#56ab2f>${crate.name}</g:#a8e063>",
@@ -73,26 +78,13 @@ class SpecializedCratesConverter(private val context: ConversionContext) : Conve
         result["open.broadcasts"] = mutableListOf("%player%&f is opening the ${crate.name}!")
         result["finish.broadcasts"] = mutableListOf("%player%&f won %reward%&f from the ${crate.name}!")
 
-        val newRewards = mutableListOf<ConvertedRewardConfig>()
+        val crateRewards = crate.settings.reward?.crateRewards.orEmpty()
+        val newRewards = crateRewards.mapIndexed { index, reward ->
+            val (row, col) = ConversionHelpers.previewSlot(index, rows = WRAPPED_PREVIEW_ROWS)
+            convertReward(reward, "${id}_${index + 1}", row, col, result)
+        }
 
         if (crate.settings.reward != null) {
-            var row = 2
-            var col = 2
-            var counter = 1
-            crate.settings.reward.crateRewards.forEach {
-                val salt = id + "_" + counter
-                newRewards.add(convertReward(it, salt, row, col, result))
-                col++
-                if (col >= 8) {
-                    col = 2
-                    row++
-                }
-                if (row >= 5) {
-                    row = 2
-                }
-                counter++
-            }
-
             result["rewards"] = newRewards.map { it.id }
         }
 
@@ -108,12 +100,7 @@ class SpecializedCratesConverter(private val context: ConversionContext) : Conve
     ): ConvertedRewardConfig {
         val result = ConversionHelpers.createEmptyReward()
 
-        result["commands"] = reward.commands
-            .map {
-                it.replace(
-                    "{name}", "%player%"
-                )
-            }
+        result["commands"] = reward.commands.map { it.replace(oldValue = "{name}", newValue = "%player%") }
         if (reward.isGiveDisplayItem) {
             val item = reward.displayBuilder.stack
             val meta = item.itemMeta!!

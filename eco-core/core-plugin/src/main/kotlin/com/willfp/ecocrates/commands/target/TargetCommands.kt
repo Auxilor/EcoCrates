@@ -36,7 +36,10 @@ class TargetCommands(private val services: CommandServices) {
             TargetParseError.MISSING_ID -> lang("must-specify-id")
             TargetParseError.MISSING_VARIANT, TargetParseError.INVALID_VARIANT ->
                 lang("invalid-variant")
-                    .replace(oldValue = "%variants%", newValue = failure.type?.variants?.joinToString(", ").orEmpty())
+                    .replace(
+                        oldValue = "%variants%",
+                        newValue = failure.type?.run { variants.joinToString(", ") }.orEmpty()
+                    )
             TargetParseError.INVALID_AMOUNT -> lang("invalid-amount")
         }
     }
@@ -60,7 +63,7 @@ class TargetCommands(private val services: CommandServices) {
             )
         }
 
-        target.validationError(normalised.id, normalised.variant)?.let { error ->
+        target.validationError(id = normalised.id, variant = normalised.variant)?.let { error ->
             context.reject { it.sendMessage(error) }
         }
 
@@ -92,6 +95,12 @@ class TargetCommands(private val services: CommandServices) {
     fun idsFor(type: TargetType): List<String> =
         services.giveTargets.forType(type)?.ids() ?: services.crates.all().map { it.id }
 
+    private fun variantOptions(type: TargetType, amountOptions: List<String>): List<String> = when {
+        type.variants.isEmpty() -> amountOptions
+        type.variantRequired -> type.variants
+        else -> type.variants + amountOptions
+    }
+
     /** Completes `<type> <id> [variant] [amount]`. [args] excludes any player argument. */
     fun tabComplete(args: List<String>, allowed: Set<TargetType>, includeAmounts: Boolean): List<String> {
         if (args.isEmpty()) {
@@ -103,13 +112,8 @@ class TargetCommands(private val services: CommandServices) {
 
         val options = when (args.size) {
             1 -> allowed.map { it.token }
-            2 -> type?.let { idsFor(it) } ?: emptyList()
-            3 -> when {
-                type == null -> emptyList()
-                type.variants.isEmpty() -> amountOptions
-                type.variantRequired -> type.variants
-                else -> type.variants + amountOptions
-            }
+            2 -> type?.let { idsFor(it) }.orEmpty()
+            3 -> type?.let { variantOptions(it, amountOptions) }.orEmpty()
             4 -> if (type != null && type.variants.isNotEmpty()) amountOptions else emptyList()
             else -> emptyList()
         }

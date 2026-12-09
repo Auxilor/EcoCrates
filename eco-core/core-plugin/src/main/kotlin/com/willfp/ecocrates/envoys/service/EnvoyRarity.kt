@@ -84,10 +84,10 @@ class EnvoyRarity(
                 .apply {
                     addPlaceholders(
                         listOf(
-                            NamedValue("envoy_category", categoryName),
-                            NamedValue("envoy_rarity", displayName),
-                            NamedValue("reward", reward.name),
-                            NamedValue("reward_id", reward.id)
+                            NamedValue(identifier = "envoy_category", value = categoryName),
+                            NamedValue(identifier = "envoy_rarity", value = displayName),
+                            NamedValue(identifier = "reward", value = reward.name),
+                            NamedValue(identifier = "reward_id", value = reward.id)
                         )
                     )
                 }

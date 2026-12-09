@@ -17,6 +17,13 @@ import wiki.ecohub.math.lerp
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.PI
 
+private const val SOUND_INTERVAL = 4
+private const val MIN_PITCH = 0.5
+private const val MAX_PITCH = 2.0
+private const val ARRIVED_DISTANCE = 0.25
+private const val SPIN_TOLERANCE = 0.2
+private const val TICKS_PER_SECOND = 20
+
 /**
  * Items rise into a spinning ring around the crate, then every loser is removed and
  * the winners glide into a line across the centre.
@@ -59,7 +66,7 @@ class RollEncircle private constructor(
     private var timeSpentSpinning = 0
     private var timeSpentRevealing = 0
 
-    private val display = mutableListOf<Item>()
+    private val display = CopyOnWriteArrayList<Item>()
     private val winners = CopyOnWriteArrayList<Item>()
     private val winnerTargets = RingItems.winnerTargets(
         center = circleCenter,
@@ -93,78 +100,68 @@ class RollEncircle private constructor(
 
     override fun tick(tick: Int) {
         display.removeIf { !it.isValid }
+
         if (display.isEmpty() || state == EncircleState.REVEAL && winners.any { !it.isValid }) {
             state = EncircleState.DONE
-            return
-        }
-
-        when (state) {
-            EncircleState.RISE -> {
-                for ((index, item) in display.withIndex()) {
-                    val endPosition = circleCenter.clone().add(
-                        Vector(
-                            NumberUtils.fastSin(angle * index) * radius,
-                            0.0,
-                            NumberUtils.fastCos(angle * index) * radius
-                        )
-                    )
-
-                    val velocity = endPosition.clone()
-                        .subtract(item.location.toVector())
-                        .normalize()
-                        .multiply(riseVelocity)
-
-                    item.velocity = velocity
-
-                    if (item.location.toVector().distance(endPosition) < 0.25) {
-                        state = EncircleState.SPIN
-                    }
-                }
+        } else if (state != EncircleState.DONE) {
+            when (state) {
+                EncircleState.RISE -> tickRise()
+                EncircleState.SPIN -> tickSpin()
+                EncircleState.REVEAL -> tickReveal()
+                EncircleState.DONE -> Unit
             }
 
-            EncircleState.SPIN -> {
-                for ((index, item) in display.withIndex()) {
-                    val endPosition = circleCenter.clone().add(
-                        Vector(
-                            NumberUtils.fastSin((angle * index) + (spinsPerSecond * 2 * PI * timeSpentSpinning / 20)) * radius,
-                            0.0,
-                            NumberUtils.fastCos((angle * index) + (spinsPerSecond * 2 * PI * timeSpentSpinning / 20)) * radius
-                        )
-                    )
-
-                    if (endPosition.distance(item.location.toVector()) > 0.2) {
-                        val velocity = endPosition.clone()
-                            .subtract(item.location.toVector())
-                            .normalize()
-                            .multiply(spinVelocity)
-
-                        item.velocity = velocity
-                    }
-                }
-
-                timeSpentSpinning++
-
-                if (timeSpentSpinning > spinTime) {
-                    state = EncircleState.REVEAL
-                }
-            }
-
-            EncircleState.REVEAL -> {
-                tickReveal()
-            }
-
-            EncircleState.DONE -> {
-                return
+            if (tick % SOUND_INTERVAL == 0) {
+                player.playSound(
+                    player.location,
+                    Sound.BLOCK_NOTE_BLOCK_PLING,
+                    1f,
+                    lerp(a = MIN_PITCH, b = MAX_PITCH, t = tick.toDouble() / (spinTime + revealTime)).toFloat()
+                )
             }
         }
+    }
 
-        if (tick % 4 == 0) {
-            player.playSound(
-                player.location,
-                Sound.BLOCK_NOTE_BLOCK_PLING,
-                1f,
-                lerp(0.5, 2.0, tick.toDouble() / (spinTime + revealTime)).toFloat()
+    private fun tickRise() {
+        for ((index, item) in display.withIndex()) {
+            val endPosition = circleCenter.clone().add(
+                Vector(
+                    NumberUtils.fastSin(angle * index) * radius,
+                    0.0,
+                    NumberUtils.fastCos(angle * index) * radius
+                )
             )
+
+            item.velocity = endPosition.clone()
+                .subtract(item.location.toVector())
+                .normalize()
+                .multiply(riseVelocity)
+
+            if (item.location.toVector().distance(endPosition) < ARRIVED_DISTANCE) {
+                state = EncircleState.SPIN
+            }
+        }
+    }
+
+    private fun tickSpin() {
+        for ((index, item) in display.withIndex()) {
+            val theta = angle * index + spinsPerSecond * 2 * PI * timeSpentSpinning / TICKS_PER_SECOND
+            val endPosition = circleCenter.clone().add(
+                Vector(NumberUtils.fastSin(theta) * radius, 0.0, NumberUtils.fastCos(theta) * radius)
+            )
+
+            if (endPosition.distance(item.location.toVector()) > SPIN_TOLERANCE) {
+                item.velocity = endPosition.clone()
+                    .subtract(item.location.toVector())
+                    .normalize()
+                    .multiply(spinVelocity)
+            }
+        }
+
+        timeSpentSpinning++
+
+        if (timeSpentSpinning > spinTime) {
+            state = EncircleState.REVEAL
         }
     }
 
@@ -179,7 +176,7 @@ class RollEncircle private constructor(
         }
 
         for ((winner, target) in winners.zip(winnerTargets)) {
-            if (target.distance(winner.location.toVector()) > 0.2) {
+            if (target.distance(winner.location.toVector()) > SPIN_TOLERANCE) {
                 winner.velocity = target.clone()
                     .subtract(winner.location.toVector())
                     .normalize()
@@ -194,9 +191,7 @@ class RollEncircle private constructor(
         }
     }
 
-    override fun shouldContinueTicking(tick: Int): Boolean {
-        return state != EncircleState.DONE
-    }
+    override fun shouldContinueTicking(tick: Int): Boolean = state != EncircleState.DONE
 
     override fun onFinish() {
         display.forEach { it.remove() }

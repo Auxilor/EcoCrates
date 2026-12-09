@@ -4,6 +4,7 @@ import com.willfp.ecocrates.envoys.service.EnvoyCategory
 import com.willfp.ecocrates.envoys.service.EnvoyRarity
 import org.bukkit.Location
 import org.bukkit.Material
+import org.bukkit.World
 import org.bukkit.entity.BlockDisplay
 import org.bukkit.entity.Item
 import org.bukkit.util.Vector
@@ -19,6 +20,8 @@ import java.util.UUID
  *
  * Unlike a placed crate, an envoy owns the block it stands on - it places it
  * on spawn and clears it back to air on despawn.
+ *
+ * `tickFall`: Moves a falling crate down one step. Returns true while it is still in the air.
  */
 class SpawnedEnvoy(
     val category: EnvoyCategory,
@@ -73,10 +76,11 @@ class SpawnedEnvoy(
         blockLocation.block.type = Material.AIR
 
         fallOffset = fall.height
-        fallingDisplay = world.spawn(blockLocation.clone().add(0.0, fallOffset, 0.0), BlockDisplay::class.java) {
-            it.block = blockData
-            it.isPersistent = false
-            it.teleportDuration = 1
+        val start = blockLocation.clone().add(0.0, fallOffset, 0.0)
+        fallingDisplay = world.spawn(start, BlockDisplay::class.java) { display ->
+            display.block = blockData
+            display.isPersistent = false
+            display.teleportDuration = 1
         }
     }
 
@@ -102,47 +106,45 @@ class SpawnedEnvoy(
         tickItemDisplay(tick)
     }
 
-    /**
-     * Moves a falling crate down one step. Returns true while it is still in the air.
-     */
     private fun tickFall(): Boolean {
-        val display = fallingDisplay ?: return false
-        val fall = category.fall ?: return false
+        val display = fallingDisplay
+        val fall = category.fall
 
-        fallOffset -= fall.speed
+        if (display != null && fall != null) {
+            fallOffset -= fall.speed
 
-        if (fallOffset > 0) {
-            display.teleportRegionAware(blockLocation.clone().add(0.0, fallOffset, 0.0))
-            return true
+            if (fallOffset > 0) {
+                display.teleportRegionAware(blockLocation.clone().add(0.0, fallOffset, 0.0))
+            } else {
+                display.remove()
+                fallingDisplay = null
+                land(true)
+            }
         }
 
-        display.remove()
-        fallingDisplay = null
-        land(true)
-        return false
+        return display != null && fall != null && fallOffset > 0
     }
 
     /**
      * Runs on the region owning the block, which also serialises it with [tick].
+     *
+     * The spawn locator guarantees the block was air before we placed it,
+     * so clearing it back to air always restores the world.
      */
     fun despawn() {
         blockLocation.runOwned(plugin) {
-            if (despawned) {
-                return@runOwned
+            if (!despawned) {
+                despawned = true
+
+                hologram?.remove()
+                hologram = null
+                item?.remove()
+                item = null
+                fallingDisplay?.remove()
+                fallingDisplay = null
+
+                blockLocation.block.type = Material.AIR
             }
-
-            despawned = true
-
-            hologram?.remove()
-            hologram = null
-            item?.remove()
-            item = null
-            fallingDisplay?.remove()
-            fallingDisplay = null
-
-            // The spawn locator guarantees the block was air before we placed it,
-            // so clearing it back to air always restores the world.
-            blockLocation.block.type = Material.AIR
         }
     }
 
@@ -158,15 +160,15 @@ class SpawnedEnvoy(
     }
 
     private fun tickItemDisplay(tick: Int) {
-        if (!rarity.itemDisplayEnabled || rarity.rewards.isEmpty()) {
-            return
-        }
+        val isDue = rarity.itemDisplayEnabled && rarity.rewards.isNotEmpty() && tick % rarity.itemDisplayDelay == 0
+        val world = centeredLocation.world
 
-        if (tick % rarity.itemDisplayDelay != 0) {
-            return
+        if (isDue && world != null) {
+            showRandomReward(world)
         }
+    }
 
-        val world = centeredLocation.world ?: return
+    private fun showRandomReward(world: World) {
         val reward = rarity.rewards.random()
         val displayLocation = centeredLocation.clone().add(0.0, rarity.itemDisplayHeight, 0.0)
 
@@ -184,7 +186,7 @@ class SpawnedEnvoy(
 
         item?.apply {
             itemStack = reward.getDisplay()
-            customName = rarity.itemDisplayName.replace("%reward%", reward.displayName)
+            customName = rarity.itemDisplayName.replace(oldValue = "%reward%", newValue = reward.displayName)
             isCustomNameVisible = true
             teleportRegionAware(displayLocation)
         }

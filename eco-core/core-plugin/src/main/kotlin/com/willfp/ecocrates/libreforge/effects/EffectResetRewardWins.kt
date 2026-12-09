@@ -14,7 +14,8 @@ import wiki.ecohub.rules.trigger.TriggerParameter
 class EffectResetRewardWins(
     private val findReward: (String) -> Reward?
 ) : Effect<NoCompileData>("reward_reset_wins") {
-    override val description = "Resets the player's win count for the specified reward, allowing it to be won again if it has a win limit."
+    override val description =
+        "Resets the player's win count for the specified reward, allowing it to be won again if it has a win limit."
 
     override val categories = setOf("inventory")
 
@@ -24,20 +25,21 @@ class EffectResetRewardWins(
 
     override val arguments = arguments {
         require(
-            "reward",
-            "You must specify the reward!",
+            name = "reward",
+            message = "You must specify the reward!",
             description = "The ID of the reward to reset the win count for.",
             type = ArgType.STRING
         )
     }
 
     override fun onTrigger(config: Config, data: TriggerData, compileData: NoCompileData): Boolean {
-        val player = data.player ?: return false
+        val player = data.player
+        val reward = player?.let { findReward(config.getFormattedString("reward", data)) }
 
-        val reward = findReward(config.getFormattedString("reward", data)) ?: return false
+        if (player != null && reward != null) {
+            reward.resetWins(player)
+        }
 
-        reward.resetWins(player)
-
-        return true
+        return player != null && reward != null
     }
 }

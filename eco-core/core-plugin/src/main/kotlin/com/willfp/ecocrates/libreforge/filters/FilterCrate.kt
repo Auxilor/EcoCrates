@@ -18,9 +18,11 @@ object FilterCrate : Filter<NoCompileData, Collection<String>>("crate") {
         "Passes automatically if the triggering event is not crate related."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getFormattedStrings(key)
-    }
+    override fun getValue(
+        config: Config,
+        data: TriggerData?,
+        key: String
+    ): Collection<String> = config.getFormattedStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val event = data.event as? CrateEvent ?: return true

@@ -20,6 +20,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 private const val STOP_DISTANCE_IN_FRONT_OF_PLAYER = 1.5
 private const val FLIGHT_SPEED = 0.5
+private const val FLASH_INTERVAL = 5
+private const val SOUND_INTERVAL = 4
+private const val FLASH_PITCH = 0.5f
 
 class RollFlash private constructor(
     options: RollOptions
@@ -123,14 +126,16 @@ class RollFlash private constructor(
     }
 
     override fun tick(tick: Int) {
-        flashItems.filter { it.item.isValid && (tick % 5 == 0 || it.lockTick == tick) }.forEach { it.tick(tick) }
+        flashItems
+            .filter { it.item.isValid && (tick % FLASH_INTERVAL == 0 || it.lockTick == tick) }
+            .forEach { it.tick(tick) }
 
-        if (tick % 4 == 0) {
+        if (tick % SOUND_INTERVAL == 0) {
             player.playSound(
                 player.location,
                 Sound.BLOCK_NOTE_BLOCK_PLING,
                 1f,
-                0.5f
+                FLASH_PITCH
             )
         }
     }

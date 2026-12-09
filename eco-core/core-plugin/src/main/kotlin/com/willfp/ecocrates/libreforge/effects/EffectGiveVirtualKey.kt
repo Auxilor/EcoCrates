@@ -25,14 +25,14 @@ class EffectGiveVirtualKey(
 
     override val arguments = arguments {
         require(
-            "crate",
-            "You must specify the crate!",
+            name = "crate",
+            message = "You must specify the crate!",
             description = "The ID of the crate to give virtual keys for.",
             type = ArgType.STRING
         )
         require(
-            "amount",
-            "You must specify the amount!",
+            name = "amount",
+            message = "You must specify the amount!",
             description = "The number of virtual keys to give.",
             type = ArgType.EXPRESSION,
             example = "%level% * 10"
@@ -40,14 +40,13 @@ class EffectGiveVirtualKey(
     }
 
     override fun onTrigger(config: Config, data: TriggerData, compileData: NoCompileData): Boolean {
-        val player = data.player ?: return false
+        val player = data.player
+        val crate = player?.let { findCrate(config.getFormattedString("crate", data)) }
 
-        val crate = findCrate(config.getFormattedString("crate", data)) ?: return false
+        if (player != null && crate != null) {
+            crate.adjustVirtualKeys(player, config.getIntFromExpression("amount", data))
+        }
 
-        val amount = config.getIntFromExpression("amount", data)
-
-        crate.adjustVirtualKeys(player, amount)
-
-        return true
+        return player != null && crate != null
     }
 }

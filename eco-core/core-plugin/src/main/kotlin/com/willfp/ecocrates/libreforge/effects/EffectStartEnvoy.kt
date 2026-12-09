@@ -21,8 +21,8 @@ class EffectStartEnvoy(
 
     override val arguments = arguments {
         require(
-            "category",
-            "You must specify the envoy category!",
+            name = "category",
+            message = "You must specify the envoy category!",
             description = "The ID of the envoy to start.",
             type = ArgType.STRING,
             example = "demo_envoy"

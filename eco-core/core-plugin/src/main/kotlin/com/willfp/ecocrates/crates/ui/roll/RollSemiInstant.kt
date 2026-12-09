@@ -61,13 +61,9 @@ class RollSemiInstant private constructor(
         items.forEach { it.velocity = randomVelocity() }
     }
 
-    override fun tick(tick: Int) {
-        // No tick.
-    }
+    override fun tick(tick: Int) = Unit
 
-    override fun shouldContinueTicking(tick: Int): Boolean {
-        return false
-    }
+    override fun shouldContinueTicking(tick: Int): Boolean = false
 
     override fun onFinish() {
         items.forEach { item ->

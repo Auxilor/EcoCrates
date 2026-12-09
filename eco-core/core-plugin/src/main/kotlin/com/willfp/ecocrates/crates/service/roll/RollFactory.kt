@@ -14,7 +14,5 @@ abstract class RollFactory<T : Roll>(
 
     abstract fun create(options: RollOptions): T
 
-    override fun getID(): String {
-        return id
-    }
+    override fun getID(): String = id
 }

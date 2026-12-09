@@ -25,8 +25,8 @@ class RadiusBox(
 
     /** Picks a uniformly random position within this box. */
     fun roll(random: Random = Random.Default) = BlockPos(
-        center.x + random.nextInt(-xRadius, xRadius + 1),
-        center.y + random.nextInt(-yRadius, yRadius + 1),
-        center.z + random.nextInt(-zRadius, zRadius + 1)
+        x = center.x + random.nextInt(from = -xRadius, until = xRadius + 1),
+        y = center.y + random.nextInt(from = -yRadius, until = yRadius + 1),
+        z = center.z + random.nextInt(from = -zRadius, until = zRadius + 1)
     )
 }

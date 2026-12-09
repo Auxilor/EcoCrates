@@ -12,7 +12,12 @@ import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.runOwned
 import wiki.ecohub.ui.display.Waypoints
 
-/** Draws/updates the waypoints an active [ActiveCompass] shows on a player's locator bar. */
+/**
+ * Draws/updates the waypoints an active [ActiveCompass] shows on a player's locator bar.
+ *
+ * In `refreshFor`: Remove markers for crates that were collected, went out of range,
+ * or got pushed out of the nearest-N window.
+ */
 class CompassRenderer(
     private val plugin: EcoPlugin,
     private val sessions: EnvoySessions,
@@ -22,58 +27,47 @@ class CompassRenderer(
     /**
      * Brings every active compass's locator bar in line with what the player
      * should currently see, sending only the differences.
+     *
+     * The session changed under them; stop tracking rather than
+     * point at crates from an envoy their compass isn't for.
      */
     fun refresh() {
         val session = sessions.active ?: return
 
         for (player in Bukkit.getOnlinePlayers()) {
-            val compass = compasses.get(player) ?: continue
+            val compass = compasses.get(player)
 
-            if (compass.categoryId != session.category.id) {
-                // The session changed under them; stop tracking rather than
-                // point at crates from an envoy their compass isn't for.
+            if (compass != null && compass.categoryId != session.category.id) {
                 compasses.deactivate(player)
-                continue
+            } else if (compass != null) {
+                player.runOwned(plugin) { refreshFor(player, compass) }
             }
-
-            player.runOwned(plugin) { refreshFor(player, compass) }
         }
     }
 
     private fun refreshFor(player: Player, compass: ActiveCompass) {
-        if (compasses.get(player) !== compass) {
-            return
-        }
+        val session = sessions.active?.takeIf { compasses.get(player) === compass }
+        val settings = session?.let { findCategory(compass.categoryId)?.compass }
 
-        val session = sessions.active ?: return
-        val category = findCategory(compass.categoryId) ?: return
-        val settings = category.compass ?: return
+        if (session != null && settings != null) {
+            val target = session.spawns
+                .asSequence()
+                .filter { isVisibleFor(it, player, settings) }
+                .sortedBy { it.centeredLocation.distanceSquared(player.location) }
+                .take(settings.maxTracked)
+                .toList()
 
-        val target = session.spawns
-            .filter { isVisibleFor(it, player, settings) }
-            .sortedBy { it.centeredLocation.distanceSquared(player.location) }
-            .take(settings.maxTracked)
+            val targetIds = target.map { it.waypointId }.toSet()
 
-        val targetIds = target.map { it.waypointId }.toSet()
-
-        // Remove markers for crates that were collected, went out of range,
-        // or got pushed out of the nearest-N window.
-        for (waypointId in compass.shownWaypoints.toList()) {
-            if (waypointId in targetIds) {
-                continue
+            for (waypointId in compass.shownWaypoints.filter { it !in targetIds }) {
+                Waypoints.hide(player, waypointId)
+                compass.shownWaypoints.remove(waypointId)
             }
 
-            Waypoints.hide(player, waypointId)
-            compass.shownWaypoints.remove(waypointId)
-        }
-
-        for (spawn in target) {
-            if (spawn.waypointId in compass.shownWaypoints) {
-                continue
+            for (spawn in target.filter { it.waypointId !in compass.shownWaypoints }) {
+                show(player, spawn)
+                compass.shownWaypoints.add(spawn.waypointId)
             }
-
-            show(player, spawn)
-            compass.shownWaypoints.add(spawn.waypointId)
         }
     }
 

@@ -1,10 +1,10 @@
 package com.willfp.ecocrates.envoys.service
 
+import com.willfp.ecocrates.core.item.InventoryTake
 import com.willfp.ecocrates.api.envoy.EnvoyItemType
 import com.willfp.ecocrates.core.persistence.addPending
 import com.willfp.ecocrates.core.persistence.takePending
 import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
-import org.bukkit.Material
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -56,41 +56,8 @@ class EnvoyItems(
     }
 
     /** Returns false if the player didn't have enough to take. */
-    fun take(player: Player, category: EnvoyCategory, type: EnvoyItemType, amount: Int): Boolean {
-        val toTake = amount.coerceAtLeast(1)
-
-        val held = player.inventory.contents
-            .filterNotNull()
-            .filter { matches(category, type, it) }
-            .sumOf { it.amount }
-
-        if (held < toTake) {
-            return false
-        }
-
-        var remaining = toTake
-
-        for (item in player.inventory.contents) {
-            if (remaining <= 0) {
-                break
-            }
-
-            if (item == null || !matches(category, type, item)) {
-                continue
-            }
-
-            val removed = minOf(remaining, item.amount)
-            item.amount -= removed
-
-            if (item.amount == 0) {
-                item.type = Material.AIR
-            }
-
-            remaining -= removed
-        }
-
-        return true
-    }
+    fun take(player: Player, category: EnvoyCategory, type: EnvoyItemType, amount: Int): Boolean =
+        InventoryTake.takeAllOrNothing(player, amount) { matches(category, type, it) }
 
     /** Queues items for an offline player, cashed in by [grantPending] on join. */
     fun adjustToGet(
@@ -105,24 +72,29 @@ class EnvoyItems(
 
     /** Hands over everything queued for a player, and clears the queue. */
     fun grantPending(player: Player) {
-        for (category in categories()) {
-            for (type in EnvoyItemType.entries) {
-                val key = toGetKey(category, type) ?: continue
-                val pending = player.profile.takePending(key)
+        val keys = categories().flatMap { category ->
+            EnvoyItemType.entries.mapNotNull { type -> toGetKey(category, type)?.let { Triple(category, type, it) } }
+        }
 
-                if (pending <= 0) {
-                    continue
-                }
+        for ((category, type, key) in keys) {
+            val pending = player.profile.takePending(key)
 
+            if (pending > 0) {
                 give(player, category, type, pending)
-
-                player.sendMessage(
-                    plugin.langYml.getMessage("offline-envoy-items-received")
-                        .replace("%amount%", pending.toString())
-                        .replace("%item%", itemFor(category, type)?.itemMeta?.displayName ?: type.token)
-                        .withEnvoyPlaceholders(category)
-                )
+                notifyReceived(player, category, type, pending)
             }
         }
+    }
+
+    private fun notifyReceived(player: Player, category: EnvoyCategory, type: EnvoyItemType, pending: Int) {
+        player.sendMessage(
+            plugin.langYml.getMessage("offline-envoy-items-received")
+                .replace(oldValue = "%amount%", newValue = pending.toString())
+                .replace(
+                    oldValue = "%item%",
+                    newValue = itemFor(category, type)?.itemMeta?.displayName ?: type.token
+                )
+                .withEnvoyPlaceholders(category)
+        )
     }
 }

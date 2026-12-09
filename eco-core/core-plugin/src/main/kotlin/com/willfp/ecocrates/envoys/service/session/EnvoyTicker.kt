@@ -4,6 +4,8 @@ import com.willfp.ecocrates.core.lifecycle.Tickable
 import com.willfp.ecocrates.envoys.service.EnvoyScheduler
 import com.willfp.ecocrates.envoys.service.compass.EnvoyCompasses
 
+private const val TICKS_PER_SECOND = 20
+
 /**
  * The single repeating task behind envoys: it advances the active session
  * (visuals + countdown) and, once a second, checks whether any category is
@@ -22,14 +24,16 @@ class EnvoyTicker(
 
     override val tickInterval: Long = 1
 
+    /**
+     * Schedules only have minute resolution, so checking once a
+     * second is plenty and keeps the per-tick cost near zero.
+     */
     override fun tick() {
         sessions.tick(tick)
         compasses.tickCountdown()
         displays.forEach { it(tick) }
 
-        // Schedules only have minute resolution, so checking once a
-        // second is plenty and keeps the per-tick cost near zero.
-        if (tick % 20 == 0) {
+        if (tick % TICKS_PER_SECOND == 0) {
             scheduler.check()
         }
 

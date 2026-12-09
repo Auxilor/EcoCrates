@@ -46,7 +46,7 @@ class EnvoyPlaceholders(
             sessions.active?.let { formatClock(it.ticksRemaining / TICKS_PER_SECOND) } ?: none()
         },
         PlayerlessPlaceholder(plugin, "envoy_active_remaining_seconds") {
-            ((sessions.active?.ticksRemaining ?: 0) / 20).coerceAtLeast(0).toString()
+            ((sessions.active?.ticksRemaining ?: 0) / TICKS_PER_SECOND).coerceAtLeast(0).toString()
         },
         PlayerlessPlaceholder(plugin, "envoy_active_top_collector") {
             sessions.active?.topCollector?.let { PlayerUtils.getSavedDisplayName(it) } ?: none()
@@ -69,7 +69,7 @@ class EnvoyPlaceholders(
                 sessions.ticksUntilStart(category)?.let { formatClock(it / TICKS_PER_SECOND) } ?: none()
             },
             PlayerlessPlaceholder(plugin, "envoy_${category.id}_seconds_to_start") {
-                ((sessions.ticksUntilStart(category) ?: 0) / 20).coerceAtLeast(0).toString()
+                ((sessions.ticksUntilStart(category) ?: 0) / TICKS_PER_SECOND).coerceAtLeast(0).toString()
             },
             PlayerlessPlaceholder(plugin, "envoy_${category.id}_name") {
                 category.name
