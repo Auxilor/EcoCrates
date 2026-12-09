@@ -15,7 +15,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.Listener
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 
 /** The pouch slice's objects, built once by the composition root and handed out from here. */
 class PouchComponents(

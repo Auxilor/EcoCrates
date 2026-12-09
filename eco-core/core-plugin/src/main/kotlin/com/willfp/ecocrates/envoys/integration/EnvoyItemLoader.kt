@@ -9,7 +9,7 @@ import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.crafting.CraftingRecipe
 
 /**

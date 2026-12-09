@@ -7,7 +7,7 @@ import com.willfp.ecocrates.rewards.model.MultiRewardSettings
 import com.willfp.ecocrates.rewards.service.BonusChances
 import com.willfp.ecocrates.rewards.service.Reward
 import org.bukkit.permissions.Permission
-import wiki.ecohub.modules.particles.ParticleData
+import wiki.ecohub.modules.particles.animation.ParticleData
 import wiki.ecohub.rules.chain.Chain
 import wiki.ecohub.rules.condition.ConditionList
 

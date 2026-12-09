@@ -15,7 +15,7 @@ import com.willfp.ecocrates.keys.ui.KeyDisplay
 import com.willfp.ecocrates.keys.ui.KeyMenu
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.ui.display.DisplayModule
 
 /** The key slice's objects, built once by the composition root and handed out from here. */

@@ -7,11 +7,11 @@ import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.price.ConfiguredPrice
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
-import wiki.ecohub.modules.menus.getGUIRows
-import wiki.ecohub.modules.menus.getSlotLocations
-import wiki.ecohub.modules.menus.menu
-import wiki.ecohub.modules.menus.setMask
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.getGUIRows
+import wiki.ecohub.modules.menus.helper.getSlotLocations
+import wiki.ecohub.modules.menus.helper.menu
+import wiki.ecohub.modules.menus.helper.setMask
+import wiki.ecohub.modules.menus.helper.slot
 
 /**
  * The menu offered after a roll to accept the reward of one pick or pay to roll that pick again.

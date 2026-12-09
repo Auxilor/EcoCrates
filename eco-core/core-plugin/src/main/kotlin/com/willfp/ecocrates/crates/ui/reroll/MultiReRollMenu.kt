@@ -6,14 +6,14 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.price.ConfiguredPrice
 import wiki.ecohub.game.item.builder.ItemStackBuilder
-import wiki.ecohub.modules.menus.SlotLocation
-import wiki.ecohub.modules.menus.getConfigItem
-import wiki.ecohub.modules.menus.getGUIRows
-import wiki.ecohub.modules.menus.getSlotLocations
-import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.helper.SlotLocation
+import wiki.ecohub.modules.menus.helper.getConfigItem
+import wiki.ecohub.modules.menus.helper.getGUIRows
+import wiki.ecohub.modules.menus.helper.getSlotLocations
+import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.menu.MenuBuilder
-import wiki.ecohub.modules.menus.setMask
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.setMask
+import wiki.ecohub.modules.menus.helper.slot
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**

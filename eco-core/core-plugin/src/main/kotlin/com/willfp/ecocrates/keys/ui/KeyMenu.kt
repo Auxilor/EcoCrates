@@ -7,16 +7,16 @@ import com.willfp.ecocrates.keys.service.SharedKey
 import org.bukkit.entity.Player
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.sound.PlayableSound
-import wiki.ecohub.modules.menus.addCustomSlots
-import wiki.ecohub.modules.menus.addPage
-import wiki.ecohub.modules.menus.addPageChanger
-import wiki.ecohub.modules.menus.getGUIRows
-import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.helper.addCustomSlots
+import wiki.ecohub.modules.menus.helper.addPage
+import wiki.ecohub.modules.menus.helper.addPageChanger
+import wiki.ecohub.modules.menus.helper.getGUIRows
+import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.page.PageBuilder
 import wiki.ecohub.modules.menus.page.PageChanger
-import wiki.ecohub.modules.menus.setMask
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.setMask
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.ui.text.formatEco
 
 /** `/crates keys`: every key with a `keygui` slot, paged, built from config.yml `keygui`. */

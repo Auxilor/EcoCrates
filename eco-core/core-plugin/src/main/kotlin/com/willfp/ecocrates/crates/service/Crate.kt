@@ -19,7 +19,7 @@ import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import org.bukkit.permissions.Permission
 import wiki.ecohub.core.registry.KRegistrable
-import wiki.ecohub.modules.leaderboards.Leaderboard
+import wiki.ecohub.modules.leaderboards.leaderboard.Leaderboard
 import wiki.ecohub.modules.menus.menu.Menu
 import java.util.Objects
 import com.willfp.ecocrates.api.crate.Crate as CrateApi

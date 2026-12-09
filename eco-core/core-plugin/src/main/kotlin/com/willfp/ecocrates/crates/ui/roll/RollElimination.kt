@@ -14,9 +14,9 @@ import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.Items
-import wiki.ecohub.modules.menus.getConfigItem
-import wiki.ecohub.modules.menus.menu
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.getConfigItem
+import wiki.ecohub.modules.menus.helper.menu
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
 

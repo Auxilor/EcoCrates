@@ -2,9 +2,9 @@ package com.willfp.ecocrates.crates.integration
 
 import com.willfp.ecocrates.crates.service.Crate
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.leaderboards.Leaderboards
-import wiki.ecohub.modules.leaderboards.registerCategoryTopPlaceholders
-import wiki.ecohub.modules.leaderboards.registerStandardPlaceholders
+import wiki.ecohub.modules.leaderboards.leaderboard.Leaderboards
+import wiki.ecohub.modules.leaderboards.placeholder.registerCategoryTopPlaceholders
+import wiki.ecohub.modules.leaderboards.placeholder.registerStandardPlaceholders
 import wiki.ecohub.ui.text.formatEco
 
 /** The per-crate opens leaderboards and their placeholders. */

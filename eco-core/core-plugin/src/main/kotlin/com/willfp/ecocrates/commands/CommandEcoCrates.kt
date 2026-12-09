@@ -3,8 +3,8 @@ package com.willfp.ecocrates.commands
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.command.command
 import wiki.ecohub.core.command.reloadSubcommand
-import wiki.ecohub.modules.leaderboards.TopListing
-import wiki.ecohub.modules.leaderboards.topSubcommand
+import wiki.ecohub.modules.leaderboards.command.TopListing
+import wiki.ecohub.modules.leaderboards.command.topSubcommand
 
 /** Root `/ecocrates` command; dispatches to all crate-related subcommands. */
 internal fun ecoCratesCommand(services: CommandServices): EcoCommand =

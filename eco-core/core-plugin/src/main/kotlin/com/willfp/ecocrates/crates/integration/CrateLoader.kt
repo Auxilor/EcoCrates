@@ -23,7 +23,7 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.particle.Particles
-import wiki.ecohub.modules.particles.ParticleData
+import wiki.ecohub.modules.particles.animation.ParticleData
 import wiki.ecohub.rules.chain.NormalExecutorFactory
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects

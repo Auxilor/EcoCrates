@@ -6,7 +6,7 @@ import com.willfp.ecocrates.keys.service.SharedKey
 import com.willfp.ecocrates.rewards.integration.MultiRewardSettingsReader
 import com.willfp.ecocrates.rewards.service.Reward
 import com.willfp.ecocrates.rewards.ui.PreviewMenus
-import wiki.ecohub.modules.particles.ParticleAnimations
+import wiki.ecohub.modules.particles.animation.ParticleAnimations
 
 /** What a crate config can refer to: keys, rewards, rolls and particle animations. */
 class CrateReferences(

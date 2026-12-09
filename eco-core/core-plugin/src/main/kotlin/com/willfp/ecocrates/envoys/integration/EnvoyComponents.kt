@@ -27,7 +27,7 @@ import com.willfp.ecocrates.rewards.service.Reward
 import com.willfp.ecocrates.rewards.service.RewardResolver
 import org.bukkit.event.Listener
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 
 /** The envoy slice's objects, built once by the composition root and handed out from here. */
 class EnvoyComponents(

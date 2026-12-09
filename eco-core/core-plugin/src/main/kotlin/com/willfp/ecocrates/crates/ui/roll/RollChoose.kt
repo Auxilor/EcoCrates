@@ -15,13 +15,13 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.sound.PlayableSound
-import wiki.ecohub.modules.menus.addPage
-import wiki.ecohub.modules.menus.addPageChanger
-import wiki.ecohub.modules.menus.menu
+import wiki.ecohub.modules.menus.helper.addPage
+import wiki.ecohub.modules.menus.helper.addPageChanger
+import wiki.ecohub.modules.menus.helper.menu
 import wiki.ecohub.modules.menus.page.MaskPages
 import wiki.ecohub.modules.menus.page.PageChanger
-import wiki.ecohub.modules.menus.setMask
-import wiki.ecohub.modules.menus.slot
+import wiki.ecohub.modules.menus.helper.setMask
+import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.Slot
 
 private const val WIN_PITCH = 1.4f
