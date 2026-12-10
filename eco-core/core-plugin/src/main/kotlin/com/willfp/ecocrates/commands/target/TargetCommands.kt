@@ -1,9 +1,9 @@
 package com.willfp.ecocrates.commands.target
 
-import com.willfp.ecocrates.crate.Crates
-import com.willfp.ecocrates.plugin
+import com.willfp.ecocrates.commands.CommandServices
 import org.bukkit.command.CommandSender
 import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandContext
 
 /** A parsed target whose legacy crate ID has been swapped for its key ID, and which has been validated. */
 data class ResolvedTarget(
@@ -12,68 +12,59 @@ data class ResolvedTarget(
 )
 
 /** Bukkit-side glue between commands and [TargetParser]: messages, validation, tab completion. */
-object TargetCommands {
+class TargetCommands(private val services: CommandServices) {
     private val amounts = listOf("1", "2", "3", "4", "5", "10")
 
-    /** @return The parsed target, or null after telling [sender] what was wrong. */
+    /** @return The parsed target. Stops the command after telling the sender what was wrong. */
     fun parse(
-        sender: CommandSender,
+        context: CommandContext<*>,
         args: List<String>,
         allowed: Set<TargetType>,
         legacy: LegacySyntax
-    ): ParsedTarget? =
+    ): ParsedTarget =
         when (val result = TargetParser.parse(args, allowed, legacy)) {
             is TargetParseResult.Success -> result.target
-            is TargetParseResult.Failure -> {
-                sender.sendMessage(errorMessage(result, allowed))
-                null
-            }
+            is TargetParseResult.Failure -> context.reject { it.sendMessage(errorMessage(result, allowed)) }
         }
 
     private fun errorMessage(failure: TargetParseResult.Failure, allowed: Set<TargetType>): String {
         val types = allowed.joinToString(", ") { it.token }
 
         return when (failure.error) {
-            TargetParseError.MISSING_TYPE -> plugin.langYml.getMessage("must-specify-type").replace("%types%", types)
-            TargetParseError.INVALID_TYPE -> plugin.langYml.getMessage("invalid-type").replace("%types%", types)
-            TargetParseError.MISSING_ID -> plugin.langYml.getMessage("must-specify-id")
+            TargetParseError.MISSING_TYPE -> lang("must-specify-type").replace(oldValue = "%types%", newValue = types)
+            TargetParseError.INVALID_TYPE -> lang("invalid-type").replace(oldValue = "%types%", newValue = types)
+            TargetParseError.MISSING_ID -> lang("must-specify-id")
             TargetParseError.MISSING_VARIANT, TargetParseError.INVALID_VARIANT ->
-                plugin.langYml.getMessage("invalid-variant")
-                    .replace("%variants%", failure.type?.variants?.joinToString(", ") ?: "")
-            TargetParseError.INVALID_AMOUNT -> plugin.langYml.getMessage("invalid-amount")
+                lang("invalid-variant")
+                    .replace(
+                        oldValue = "%variants%",
+                        newValue = failure.type?.run { variants.joinToString(", ") }.orEmpty()
+                    )
+            TargetParseError.INVALID_AMOUNT -> lang("invalid-amount")
         }
     }
 
-    /** @return The resolved target, or null after telling [sender] what was wrong. */
-    fun resolveGive(sender: CommandSender, parsed: ParsedTarget): ResolvedTarget? {
+    /** @return The resolved target. Stops the command after telling the sender what was wrong. */
+    fun resolveGive(context: CommandContext<*>, parsed: ParsedTarget): ResolvedTarget {
         val normalised = if (parsed.keyViaCrate) {
-            val crate = Crates.getByID(parsed.id)
-
-            if (crate == null) {
-                sender.sendMessage(plugin.langYml.getMessage("invalid-crate"))
-                return null
-            }
-
+            val crate = services.crates.find(parsed.id) ?: context.fail("invalid-crate")
             parsed.copy(id = crate.sharedKey.id, keyViaCrate = false)
         } else {
             parsed
         }
 
-        val target = GiveTargets.forType(normalised.type)
-
-        if (target == null) {
+        val target = services.giveTargets.forType(normalised.type) ?: context.reject { sender ->
             sender.sendMessage(
-                plugin.langYml.getMessage("invalid-type")
-                    .replace("%types%", GiveTargets.giveTypes.joinToString(", ") { it.token })
+                lang("invalid-type")
+                    .replace(
+                        oldValue = "%types%",
+                        newValue = GiveTargets.giveTypes.joinToString(", ") { type -> type.token }
+                    )
             )
-            return null
         }
 
-        val error = target.validationError(normalised.id, normalised.variant)
-
-        if (error != null) {
-            sender.sendMessage(error)
-            return null
+        target.validationError(id = normalised.id, variant = normalised.variant)?.let { error ->
+            context.reject { it.sendMessage(error) }
         }
 
         return ResolvedTarget(target, normalised)
@@ -91,13 +82,24 @@ object TargetCommands {
         }
 
         sender.sendMessage(
-            plugin.langYml.getMessage("deprecated-command-syntax")
-                .replace("%command%", TargetParser.format(subcommand, playerArg, target, includeAmount))
+            lang("deprecated-command-syntax")
+                .replace(
+                    oldValue = "%command%",
+                    newValue = TargetParser.format(subcommand, playerArg, target, includeAmount)
+                )
         )
     }
 
+    private fun lang(key: String): String = services.plugin.langYml.getMessage(key)
+
     fun idsFor(type: TargetType): List<String> =
-        GiveTargets.forType(type)?.ids() ?: Crates.values().map { it.id }
+        services.giveTargets.forType(type)?.ids() ?: services.crates.all().map { it.id }
+
+    private fun variantOptions(type: TargetType, amountOptions: List<String>): List<String> = when {
+        type.variants.isEmpty() -> amountOptions
+        type.variantRequired -> type.variants
+        else -> type.variants + amountOptions
+    }
 
     /** Completes `<type> <id> [variant] [amount]`. [args] excludes any player argument. */
     fun tabComplete(args: List<String>, allowed: Set<TargetType>, includeAmounts: Boolean): List<String> {
@@ -110,13 +112,8 @@ object TargetCommands {
 
         val options = when (args.size) {
             1 -> allowed.map { it.token }
-            2 -> type?.let { idsFor(it) } ?: emptyList()
-            3 -> when {
-                type == null -> emptyList()
-                type.variants.isEmpty() -> amountOptions
-                type.variantRequired -> type.variants
-                else -> type.variants + amountOptions
-            }
+            2 -> type?.let { idsFor(it) }.orEmpty()
+            3 -> type?.let { variantOptions(it, amountOptions) }.orEmpty()
             4 -> if (type != null && type.variants.isNotEmpty()) amountOptions else emptyList()
             else -> emptyList()
         }

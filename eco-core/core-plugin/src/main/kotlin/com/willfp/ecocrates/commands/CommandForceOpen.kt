@@ -1,81 +1,37 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.ecocrates.crate.Crates
-import com.willfp.ecocrates.crate.OpenMethod
-import com.willfp.ecocrates.plugin
-import com.willfp.ecocrates.runOwned
-import org.bukkit.Bukkit
+import com.willfp.ecocrates.crates.service.OpenMethod
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
+import wiki.ecohub.game.entity.runOwned
 
-object CommandForceOpen : Subcommand(
-    plugin,
-    "forceopen",
-    "ecocrates.command.forceopen",
-    false
+private const val OTHERS_PERMISSION = "ecocrates.command.forceopen.others"
+
+internal fun CommandBuilder<CommandSender>.forceOpenCommand(services: CommandServices) = subcommand(
+    name = "forceopen",
+    permission = "ecocrates.command.forceopen"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        var player = sender
-
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-crate"))
-            return
-        }
-
-        val crate = Crates.getByID(args[0])
-
-        if (crate == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-crate"))
-            return
-        }
-
-        if (args.size >= 2 && sender.hasPermission("ecocrates.command.forceopen.others")) {
-            val specificPlayer = Bukkit.getPlayer(args[1])
-
-            if (specificPlayer == null) {
-                sender.sendMessage(plugin.langYml.getMessage("invalid-player"))
-                return
-            }
-
-            player = specificPlayer
-        }
-        if (player is Player) {
-            val target = player
-            target.runOwned { crate.open(target, OpenMethod.OTHER) }
+    executes {
+        val crate = argument(
+            index = 0,
+            missingKey = "must-specify-crate",
+            invalidKey = "invalid-crate"
+        ) { services.crates.find(it) }
+        val target = if (args.size >= 2 && sender.hasPermission(OTHERS_PERMISSION)) {
+            player(1)
         } else {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-player"))
+            sender as? Player ?: fail("must-specify-player")
         }
+
+        target.runOwned(services.plugin) { crate.open(target, OpenMethod.OTHER) }
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.isEmpty()) {
-            return Crates.values().map { it.id }
+    completes {
+        when {
+            args.size == 1 -> services.crates.all().map { it.id }
+            args.size == 2 && sender.hasPermission(OTHERS_PERMISSION) -> playerNames()
+            else -> emptyList()
         }
-
-        if (args.size == 1) {
-            StringUtil.copyPartialMatches(
-                args[0],
-                Crates.values().map { it.id },
-                completions
-            )
-
-            return completions
-        }
-
-        if (args.size == 2 && sender.hasPermission("ecocrates.command.forceopen.others")) {
-            StringUtil.copyPartialMatches(
-                args[1],
-                Bukkit.getOnlinePlayers().map { it.name },
-                completions
-            )
-
-            return completions
-        }
-
-        return emptyList()
     }
 }

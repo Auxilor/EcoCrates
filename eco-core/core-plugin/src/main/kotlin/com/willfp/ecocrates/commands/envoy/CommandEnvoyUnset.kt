@@ -1,75 +1,41 @@
 package com.willfp.ecocrates.commands.envoy
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.ecocrates.envoy.Envoys
-import com.willfp.ecocrates.envoy.spawn.EnvoyPoints
-import com.willfp.ecocrates.envoy.withEnvoyPlaceholders
-import com.willfp.ecocrates.plugin
+import com.willfp.ecocrates.commands.CommandServices
+import com.willfp.ecocrates.envoys.ui.withEnvoyPlaceholders
 import org.bukkit.command.CommandSender
-import org.bukkit.util.StringUtil
+import wiki.ecohub.core.command.CommandBuilder
 
 /** `/ecocrates envoy unset <category> <number>` - removes a previously set envoy spawn point. */
-object CommandEnvoyUnset : Subcommand(
-    plugin,
-    "unset",
-    "ecocrates.command.envoy.set",
-    false
+internal fun CommandBuilder<CommandSender>.envoyUnsetCommand(services: CommandServices) = subcommand(
+    name = "unset",
+    permission = "ecocrates.command.envoy.set"
 ) {
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        if (args.isEmpty()) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-envoy"))
-            return
-        }
+    executes {
+        val category = argument(
+            index = 0,
+            missingKey = "must-specify-envoy",
+            invalidKey = "invalid-envoy"
+        ) { services.envoys.find(it) }
+        val number = args.getOrNull(1)?.toIntOrNull() ?: fail("must-specify-point")
 
-        val category = Envoys[args[0]]
-
-        if (category == null) {
-            sender.sendMessage(plugin.langYml.getMessage("invalid-envoy"))
-            return
-        }
-
-        val number = args.getOrNull(1)?.toIntOrNull()
-
-        if (number == null) {
-            sender.sendMessage(plugin.langYml.getMessage("must-specify-point"))
-            return
-        }
-
-        if (!EnvoyPoints.remove(category.id, number)) {
-            sender.sendMessage(plugin.langYml.getMessage("envoy-point-not-found"))
-            return
+        if (!services.envoyPoints.remove(category.id, number)) {
+            fail("envoy-point-not-found")
         }
 
         sender.sendMessage(
-            plugin.langYml.getMessage("envoy-point-unset")
-                .replace("%number%", number.toString())
+            services.plugin.langYml.getMessage("envoy-point-unset")
+                .replace(oldValue = "%number%", newValue = number.toString())
                 .withEnvoyPlaceholders(category)
         )
     }
 
-    override fun tabComplete(sender: CommandSender, args: List<String>): List<String> {
-        val completions = mutableListOf<String>()
-
-        if (args.size <= 1) {
-            StringUtil.copyPartialMatches(
-                args.getOrElse(0) { "" },
-                Envoys.values().map { it.id },
-                completions
-            )
-            return completions
+    completes {
+        when (args.size) {
+            1 -> services.envoys.all().map { it.id }
+            2 -> services.envoys.find(args[0])
+                ?.let { category -> services.envoyPoints.get(category.id).keys.map { it.toString() } }
+                .orEmpty()
+            else -> emptyList()
         }
-
-        if (args.size == 2) {
-            val category = Envoys[args[0]] ?: return emptyList()
-
-            StringUtil.copyPartialMatches(
-                args[1],
-                EnvoyPoints.get(category.id).keys.map { it.toString() },
-                completions
-            )
-            return completions
-        }
-
-        return emptyList()
     }
 }

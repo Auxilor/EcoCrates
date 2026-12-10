@@ -1,30 +1,25 @@
 package com.willfp.ecocrates.commands
 
-import com.willfp.eco.core.command.impl.Subcommand
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyEnd
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyLocate
-import com.willfp.ecocrates.commands.envoy.CommandEnvoySet
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyStart
-import com.willfp.ecocrates.commands.envoy.CommandEnvoyUnset
-import com.willfp.ecocrates.plugin
+import com.willfp.ecocrates.commands.envoy.envoyEndCommand
+import com.willfp.ecocrates.commands.envoy.envoyLocateCommand
+import com.willfp.ecocrates.commands.envoy.envoySetCommand
+import com.willfp.ecocrates.commands.envoy.envoyStartCommand
+import com.willfp.ecocrates.commands.envoy.envoyUnsetCommand
 import org.bukkit.command.CommandSender
+import wiki.ecohub.core.command.CommandBuilder
 
 /** `/ecocrates envoy` subcommand; groups the set/unset/locate/start/end envoy admin commands. */
-object CommandEnvoy : Subcommand(
-    plugin,
-    "envoy",
-    "ecocrates.command.envoy",
-    false
+internal fun CommandBuilder<CommandSender>.envoyCommand(services: CommandServices) = subcommand(
+    name = "envoy",
+    permission = "ecocrates.command.envoy"
 ) {
-    init {
-        this.addSubcommand(CommandEnvoySet)
-            .addSubcommand(CommandEnvoyUnset)
-            .addSubcommand(CommandEnvoyLocate)
-            .addSubcommand(CommandEnvoyStart)
-            .addSubcommand(CommandEnvoyEnd)
-    }
+    envoySubcommands(services)
+}
 
-    override fun onExecute(sender: CommandSender, args: List<String>) {
-        sender.sendMessage(plugin.langYml.getMessage("invalid-command"))
-    }
+internal fun CommandBuilder<CommandSender>.envoySubcommands(services: CommandServices) {
+    envoySetCommand(services)
+    envoyUnsetCommand(services)
+    envoyLocateCommand(services)
+    envoyStartCommand(services)
+    envoyEndCommand(services)
 }

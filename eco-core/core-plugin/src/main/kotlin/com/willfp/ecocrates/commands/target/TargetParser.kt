@@ -30,7 +30,7 @@ enum class LegacySyntax {
 }
 
 /**
- * @param keyViaCrate True for legacy key commands, where [id] is a crate ID
+ * A parsed command target. `keyViaCrate` is true for legacy key commands, where `id` is a crate ID
  * whose shared key must be looked up.
  */
 data class ParsedTarget(
@@ -62,87 +62,90 @@ sealed interface TargetParseResult {
  * Parses the `<type> <id> [variant] [amount]` part of a command, falling back
  * to the old untyped syntax when the first argument isn't a type token.
  * Doesn't check that IDs exist - that's up to the caller.
+ *
+ * `parseAmount`: 1 if the amount is absent, the parsed value if it's a valid amount (>= 1),
+ * or null if it's present but invalid.
  */
 object TargetParser {
+    private const val AMOUNT_AFTER_VARIANT_INDEX = 3
+
     private val legacyEnvoyVariants = TargetType.ENVOY.variants
 
+    /**
+     * Optional variant omitted: whatever follows the ID is the amount.
+     */
     fun parse(args: List<String>, allowed: Set<TargetType>, legacy: LegacySyntax): TargetParseResult {
-        val first = args.firstOrNull() ?: return TargetParseResult.Failure(TargetParseError.MISSING_TYPE)
+        val first = args.firstOrNull()
+        val type = first?.let { TargetType.fromToken(it) }
 
-        val type = TargetType.fromToken(first)
-
-        if (type == null) {
-            return when (legacy) {
-                LegacySyntax.GIVE -> parseLegacyGive(args)
-                LegacySyntax.PREVIEW -> TargetParseResult.Success(
-                    ParsedTarget(TargetType.CRATE, first, null, 1, isLegacy = true, keyViaCrate = false)
-                )
-                LegacySyntax.NONE -> TargetParseResult.Failure(TargetParseError.INVALID_TYPE)
-            }
+        return when {
+            first == null -> TargetParseResult.Failure(TargetParseError.MISSING_TYPE)
+            type == null -> parseLegacy(first, args, legacy)
+            type !in allowed -> TargetParseResult.Failure(TargetParseError.INVALID_TYPE, type)
+            else -> parseTyped(type, args)
         }
+    }
 
-        if (type !in allowed) {
-            return TargetParseResult.Failure(TargetParseError.INVALID_TYPE, type)
-        }
-
-        val id = args.getOrNull(1) ?: return TargetParseResult.Failure(TargetParseError.MISSING_ID, type)
-
-        if (type.variants.isEmpty()) {
-            val amount = parseAmount(args.getOrNull(2))
-                ?: return TargetParseResult.Failure(TargetParseError.INVALID_AMOUNT, type)
-            return TargetParseResult.Success(
-                ParsedTarget(type, id, null, amount, isLegacy = false, keyViaCrate = false)
+    private fun parseLegacy(first: String, args: List<String>, legacy: LegacySyntax): TargetParseResult =
+        when (legacy) {
+            LegacySyntax.GIVE -> parseLegacyGive(args)
+            LegacySyntax.PREVIEW -> TargetParseResult.Success(
+                ParsedTarget(TargetType.CRATE, first, null, 1, isLegacy = true, keyViaCrate = false)
             )
+            LegacySyntax.NONE -> TargetParseResult.Failure(TargetParseError.INVALID_TYPE)
         }
 
+    private fun parseTyped(type: TargetType, args: List<String>): TargetParseResult {
+        val id = args.getOrNull(1)
         val rawVariant = args.getOrNull(2)
         val variant = type.variants.firstOrNull { it.equals(rawVariant, ignoreCase = true) }
-
-        if (variant != null) {
-            val amount = parseAmount(args.getOrNull(3))
-                ?: return TargetParseResult.Failure(TargetParseError.INVALID_AMOUNT, type)
-            return TargetParseResult.Success(
-                ParsedTarget(type, id, variant, amount, isLegacy = false, keyViaCrate = false)
-            )
+        val rawAmountAfterVariant = args.getOrNull(AMOUNT_AFTER_VARIANT_INDEX)
+        val missingVariant = if (rawVariant == null) {
+            TargetParseError.MISSING_VARIANT
+        } else {
+            TargetParseError.INVALID_VARIANT
         }
 
-        if (type.variantRequired) {
-            val error = if (rawVariant == null) TargetParseError.MISSING_VARIANT else TargetParseError.INVALID_VARIANT
-            return TargetParseResult.Failure(error, type)
+        return when {
+            id == null -> TargetParseResult.Failure(TargetParseError.MISSING_ID, type)
+            type.variants.isEmpty() -> withAmount(rawVariant, type) { typed(type, id, null, it) }
+            variant != null -> withAmount(rawAmountAfterVariant, type) { typed(type, id, variant, it) }
+            type.variantRequired -> TargetParseResult.Failure(missingVariant, type)
+            else -> withAmount(rawVariant, type) { typed(type, id, type.defaultVariant, it) }
         }
-
-        // Optional variant omitted: whatever follows the ID is the amount.
-        val amount = parseAmount(rawVariant)
-            ?: return TargetParseResult.Failure(TargetParseError.INVALID_AMOUNT, type)
-        return TargetParseResult.Success(
-            ParsedTarget(type, id, type.defaultVariant, amount, isLegacy = false, keyViaCrate = false)
-        )
     }
+
+    private fun typed(type: TargetType, id: String, variant: String?, amount: Int) =
+        ParsedTarget(type, id, variant, amount, isLegacy = false, keyViaCrate = false)
 
     private fun parseLegacyGive(args: List<String>): TargetParseResult {
         val id = args[0]
         val rawVariant = args.getOrNull(1)
-
+        val rawAmount = args.getOrNull(2)
         val envoyVariant = legacyEnvoyVariants.firstOrNull { it.equals(rawVariant, ignoreCase = true) }
-
-        if (envoyVariant != null) {
-            val amount = parseAmount(args.getOrNull(2))
-                ?: return TargetParseResult.Failure(TargetParseError.INVALID_AMOUNT, TargetType.ENVOY)
-            return TargetParseResult.Success(
-                ParsedTarget(TargetType.ENVOY, id, envoyVariant, amount, isLegacy = true, keyViaCrate = false)
-            )
-        }
-
         val keyVariant = if (rawVariant.equals("physical", ignoreCase = true)) "physical" else "virtual"
-        val amount = parseAmount(args.getOrNull(2))
-            ?: return TargetParseResult.Failure(TargetParseError.INVALID_AMOUNT, TargetType.KEY)
 
-        return TargetParseResult.Success(
-            ParsedTarget(TargetType.KEY, id, keyVariant, amount, isLegacy = true, keyViaCrate = true)
-        )
+        return if (envoyVariant != null) {
+            withAmount(rawAmount, TargetType.ENVOY) { amount ->
+                ParsedTarget(TargetType.ENVOY, id, envoyVariant, amount, isLegacy = true, keyViaCrate = false)
+            }
+        } else {
+            withAmount(rawAmount, TargetType.KEY) { amount ->
+                ParsedTarget(TargetType.KEY, id, keyVariant, amount, isLegacy = true, keyViaCrate = true)
+            }
+        }
     }
 
-    /** @return 1 if [raw] is absent, the parsed value if it's a valid amount (>= 1), or null if it's present but invalid. */
+    private fun withAmount(raw: String?, type: TargetType, build: (Int) -> ParsedTarget): TargetParseResult {
+        val amount = parseAmount(raw)
+
+        return if (amount == null) {
+            TargetParseResult.Failure(TargetParseError.INVALID_AMOUNT, type)
+        } else {
+            TargetParseResult.Success(build(amount))
+        }
+    }
+
     private fun parseAmount(raw: String?): Int? =
         if (raw == null) 1 else raw.toIntOrNull()?.takeIf { it >= 1 }
 
