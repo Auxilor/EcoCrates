@@ -11,6 +11,12 @@ import org.bukkit.event.HandlerList
 /**
  * Fired when a player collects an envoy crate, after the reward has been
  * rolled but before it is given, so listeners can swap it.
+ *
+ * @property player The player collecting the crate.
+ * @property category The envoy.
+ * @property rarity The rarity of the crate.
+ * @property reward The reward to give.
+ * @property location Where the crate was.
  */
 class EnvoyOpenEvent(
     val player: Player,
@@ -21,9 +27,15 @@ class EnvoyOpenEvent(
 ) : Event() {
     override fun getHandlers(): HandlerList = handlerListInstance
 
+    /** Holds the handler list. */
     companion object {
         private val handlerListInstance = HandlerList()
 
+        /**
+         * Get the handler list.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList(): HandlerList = handlerListInstance
     }

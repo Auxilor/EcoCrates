@@ -6,8 +6,19 @@ import org.bukkit.entity.Player
 
 /** The loaded crates, and opening them. */
 interface CratesManager {
+    /**
+     * Get every loaded crate.
+     *
+     * @return The crates.
+     */
     fun getCrates(): Collection<Crate>
 
+    /**
+     * Get a crate by id.
+     *
+     * @param id The crate id.
+     * @return The crate, or null if none has that id.
+     */
     fun getCrate(id: String): Crate?
 
     /**

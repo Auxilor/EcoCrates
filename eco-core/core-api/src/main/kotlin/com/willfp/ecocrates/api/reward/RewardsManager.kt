@@ -5,8 +5,19 @@ import org.bukkit.entity.Player
 
 /** The loaded rewards, their weights and their win counts. */
 interface RewardsManager {
+    /**
+     * Get every loaded reward.
+     *
+     * @return The rewards.
+     */
     fun getRewards(): Collection<Reward>
 
+    /**
+     * Get a reward by id.
+     *
+     * @param id The reward id.
+     * @return The reward, or null if none has that id.
+     */
     fun getReward(id: String): Reward?
 
     /**

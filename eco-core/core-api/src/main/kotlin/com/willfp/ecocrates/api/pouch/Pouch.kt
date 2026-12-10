@@ -4,6 +4,7 @@ import org.bukkit.inventory.ItemStack
 
 /** A pouch from the `pouches/` folder: an item that opens like a crate when used. */
 interface Pouch {
+    /** The id, from the file name. */
     val id: String
 
     /** The formatted name. */

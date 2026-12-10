@@ -6,10 +6,28 @@ import org.bukkit.inventory.ItemStack
 
 /** The loaded keys, virtual key balances and physical keys. */
 interface KeysManager {
+    /**
+     * Get every loaded key.
+     *
+     * @return The keys.
+     */
     fun getKeys(): Collection<Key>
 
+    /**
+     * Get a key by id.
+     *
+     * @param id The key id.
+     * @return The key, or null if none has that id.
+     */
     fun getKey(id: String): Key?
 
+    /**
+     * Get how many virtual keys a player has.
+     *
+     * @param player The player.
+     * @param key The key.
+     * @return The virtual key balance.
+     */
     fun getVirtualKeys(player: OfflinePlayer, key: Key): Int
 
     /** Adds [amount] virtual keys, or takes them when negative, as `/ecocrates give ... virtual` does. */

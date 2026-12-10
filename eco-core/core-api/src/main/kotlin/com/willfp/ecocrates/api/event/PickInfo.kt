@@ -10,6 +10,7 @@ data class PickInfo(
     val pickNumber: Int,
     val isBonus: Boolean
 ) {
+    /** Holds the single-pick constant. */
     companion object {
         /** The only pick of a single-reward open. */
         val FIRST = PickInfo(1, false)

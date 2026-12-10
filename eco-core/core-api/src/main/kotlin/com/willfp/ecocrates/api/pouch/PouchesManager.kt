@@ -5,8 +5,19 @@ import org.bukkit.entity.Player
 
 /** The loaded pouches, and giving, taking and opening them. */
 interface PouchesManager {
+    /**
+     * Get every loaded pouch.
+     *
+     * @return The pouches.
+     */
     fun getPouches(): Collection<Pouch>
 
+    /**
+     * Get a pouch by id.
+     *
+     * @param id The pouch id.
+     * @return The pouch, or null if none has that id.
+     */
     fun getPouch(id: String): Pouch?
 
     /** How many times [player] has opened [pouch]. */

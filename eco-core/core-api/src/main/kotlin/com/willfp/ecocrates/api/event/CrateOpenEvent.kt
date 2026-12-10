@@ -8,6 +8,18 @@ import org.bukkit.event.Cancellable
 import org.bukkit.event.HandlerList
 import org.bukkit.event.player.PlayerEvent
 
+/**
+ * Fired for each pick of a crate open, before the reward is given.
+ *
+ * Cancelling stops this pick; [reward] can be swapped.
+ *
+ * @param player The player opening the crate.
+ * @property crate The crate being opened.
+ * @property method How the open was paid for.
+ * @property reward The reward picked.
+ * @property isReroll If the pick comes from a reroll.
+ * @property pick The pick this event describes.
+ */
 class CrateOpenEvent @JvmOverloads constructor(
     player: Player,
     override val crate: Crate,
@@ -26,9 +38,15 @@ class CrateOpenEvent @JvmOverloads constructor(
 
     override fun getHandlers(): HandlerList = Companion.handlers
 
+    /** Holds the handler list. */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Get the handler list.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList() = handlers
     }

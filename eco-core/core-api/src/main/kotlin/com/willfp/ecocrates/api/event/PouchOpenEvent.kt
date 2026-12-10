@@ -10,6 +10,11 @@ import org.bukkit.event.player.PlayerEvent
 /**
  * Fired before a pouch is opened, before anything is paid or consumed.
  * Cancelling stops the open entirely; [reward] can be swapped.
+ *
+ * @param player The player opening the pouch.
+ * @property pouch The pouch being opened.
+ * @property reward The reward picked.
+ * @property pick The pick this event describes.
  */
 class PouchOpenEvent @JvmOverloads constructor(
     player: Player,
@@ -27,9 +32,15 @@ class PouchOpenEvent @JvmOverloads constructor(
 
     override fun getHandlers(): HandlerList = Companion.handlers
 
+    /** Holds the handler list. */
     companion object {
         private val handlers = HandlerList()
 
+        /**
+         * Get the handler list.
+         *
+         * @return The handler list.
+         */
         @JvmStatic
         fun getHandlerList() = handlers
     }

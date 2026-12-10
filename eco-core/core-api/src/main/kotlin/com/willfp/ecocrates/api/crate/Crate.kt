@@ -2,6 +2,7 @@ package com.willfp.ecocrates.api.crate
 
 /** A crate from the `crates/` folder. */
 interface Crate {
+    /** The id, from the file name. */
     val id: String
 
     /** The formatted name. */
@@ -19,5 +20,6 @@ interface Crate {
     /** The bonus chance expressions, as percentages, beyond the guaranteed first reward. */
     val bonusChanceExpressions: List<String>
 
+    /** The open, payment, reroll and placed-crate settings. */
     val settings: CrateSettings
 }

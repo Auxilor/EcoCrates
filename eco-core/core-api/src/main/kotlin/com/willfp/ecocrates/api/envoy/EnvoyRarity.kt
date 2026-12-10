@@ -2,6 +2,7 @@ package com.willfp.ecocrates.api.envoy
 
 /** One rarity of an envoy's crates. */
 interface EnvoyRarity {
+    /** The rarity id, unique within its envoy. */
     val id: String
 
     /** The id of the envoy it belongs to. */

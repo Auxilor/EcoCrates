@@ -4,6 +4,7 @@ import org.bukkit.inventory.ItemStack
 
 /** A key from the `keys/` folder, shared by every crate that names it. */
 interface Key {
+    /** The id, from the file name. */
     val id: String
 
     /** The key item's name with colour codes stripped. */

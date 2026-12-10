@@ -8,8 +8,19 @@ interface EnvoysManager {
     /** The saved spawn points. */
     val points: EnvoyPointsManager
 
+    /**
+     * Get every loaded envoy.
+     *
+     * @return The envoys.
+     */
     fun getCategories(): Collection<EnvoyCategory>
 
+    /**
+     * Get an envoy by id.
+     *
+     * @param id The envoy id.
+     * @return The envoy, or null if none has that id.
+     */
     fun getCategory(id: String): EnvoyCategory?
 
     /** The running envoy, or null if none is running. */
