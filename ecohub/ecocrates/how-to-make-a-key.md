@@ -36,17 +36,18 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 
 ```yaml
 # === Item: the physical key ===
-item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Key" # The physical key item
-lore: # Lore applied to the physical key
+item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Key" # The physical key item.
+lore: # Lore applied to the physical key.
   - "&fUse this key to open"
   - "&fdemonstration crates"
-use-custom-item: false # If true, use an existing custom item as the key; lore is NOT applied
+use-custom-item: false # If true, use an existing custom item as the key. Lore is NOT applied.
 
 # === Crafting: optional recipe ===
-craftable: false # If this key can be crafted
-recipe-permission: "" # Optional; permission needed to use the recipe
-shapeless: false # Optional; if true, slot positions don't matter, defaults to false
-recipe: # The 3x3 recipe ingredients, use "" for empty slots
+tradeable: true # Whether players can send this key to other players with /ecocrates send.
+craftable: false # If this key can be crafted.
+recipe-permission: "" # Optional. Permission needed to use the recipe.
+shapeless: false # Optional. If true, slot positions don't matter, defaults to false.
+recipe: # The 3x3 recipe ingredients, use "" for empty slots.
   - "iron_ingot"
   - "iron_ingot"
   - "iron_ingot"
@@ -59,22 +60,21 @@ recipe: # The 3x3 recipe ingredients, use "" for empty slots
 
 # === Keys GUI: how it shows in /ecocrates keys ===
 keygui:
-  enabled: true # If this key appears in the GUI
-  crate: demo_crate # The crate to open/preview on click; defaults to the key ID
-  item: tripwire_hook unbreaking:1 hide_enchants name:"Demo Key" # The GUI display item
+  enabled: true # If this key appears in the GUI.
+  crate: demo_crate # The crate to open/preview on click. Defaults to the key ID.
+  item: tripwire_hook unbreaking:1 hide_enchants name:"Demo Key" # The GUI display item.
   lore:
     - "<g:#56ab2f>Demo Key</g:#a8e063>"
     - "&fYou have %keys% keys"
     - "&fGet more at &astore.example.net"
-  row: 2 # Row in the GUI, 1-indexed
-  column: 3 # Column in the GUI, 1-indexed
-  page: 1 # Page in the GUI, 1-indexed
-  right-click-previews: true # Right-click opens the crate preview
-  left-click-opens: true # Left-click opens the crate with a virtual key
-  shift-right-click-open-all: true # Shift right-click instantly opens all virtual keys held, skipping the roll animation
-  shift-left-click-message: # Message sent on shift-left-click
+  row: 2 # Row in the GUI, 1-indexed.
+  column: 3 # Column in the GUI, 1-indexed.
+  page: 1 # Page in the GUI, 1-indexed.
+  right-click-previews: true # Right-click opens the crate preview.
+  left-click-opens: true # Left-click opens the crate with a virtual key.
+  shift-right-click-open-all: true # Shift right-click instantly opens all virtual keys held, skipping the roll animation.
+  shift-left-click-message: # Message sent on shift-left-click.
     - "Buy a key here! &astore.example.net"
-  custom-slots: [] # GUI slots for extra buttons
 ```
 
 ### Item
@@ -82,11 +82,11 @@ keygui:
 The physical key players carry, with its lore.
 
 ```yaml
-item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Key" # The physical key item
-lore: # Lore applied to the physical key
+item: tripwire_hook unbreaking:1 hide_enchants name:"&aDemo Key" # The physical key item.
+lore: # Lore applied to the physical key.
   - "&fUse this key to open"
   - "&fdemonstration crates"
-use-custom-item: false # If true, use an existing custom item as the key; lore is NOT applied
+use-custom-item: false # If true, use an existing custom item as the key. Lore is NOT applied.
 ```
 
 :::info
@@ -102,10 +102,11 @@ Lore supports MiniMessage, including sprites such as `<sprite:items:item/diamond
 Optionally lets players craft the key with a recipe. Ingredients use the same item format as the rest of the plugin.
 
 ```yaml
-craftable: false # If this key can be crafted
-recipe-permission: "" # Optional; permission needed to use the recipe
-shapeless: false # Optional; if true, slot positions don't matter, defaults to false
-recipe: # The 3x3 recipe ingredients, use "" for empty slots
+tradeable: true # Whether players can send this key to other players with /ecocrates send.
+craftable: false # If this key can be crafted.
+recipe-permission: "" # Optional. Permission needed to use the recipe.
+shapeless: false # Optional. If true, slot positions don't matter, defaults to false.
+recipe: # The 3x3 recipe ingredients, use "" for empty slots.
   - "iron_ingot"
   - "iron_ingot"
   - "iron_ingot"
@@ -127,22 +128,23 @@ How the key appears in the `/ecocrates keys` GUI, including its slot and click b
 
 ```yaml
 keygui:
-  enabled: true # If this key appears in the GUI
-  crate: demo_crate # The crate to open/preview on click; defaults to the key ID
-  row: 2 # Row in the GUI, 1-indexed
-  column: 3 # Column in the GUI, 1-indexed
-  page: 1 # Page in the GUI, 1-indexed
-  right-click-previews: true # Right-click opens the crate preview
-  left-click-opens: true # Left-click opens the crate with a virtual key
-  shift-right-click-open-all: true # Shift right-click instantly opens all virtual keys held, skipping the roll animation
-  custom-slots: [] # GUI slots for extra buttons
+  enabled: true # If this key appears in the GUI.
+  crate: demo_crate # The crate to open/preview on click. Defaults to the key ID.
+  row: 2 # Row in the GUI, 1-indexed.
+  column: 3 # Column in the GUI, 1-indexed.
+  page: 1 # Page in the GUI, 1-indexed.
+  right-click-previews: true # Right-click opens the crate preview.
+  left-click-opens: true # Left-click opens the crate with a virtual key.
+  shift-right-click-open-all: true # Shift right-click instantly opens all virtual keys held, skipping the roll animation.
 ```
+
+Extra buttons in the keys GUI are set with `keygui.custom-slots` in [Plugin Config](plugin-config), not per key.
 
 ## Internal placeholders
 
 | Placeholder | Value |
 | --- | --- |
-| `%keys%` | The player's amount of this key type. |
+| `%keys%` | The player's amount of this key type. Only in `keygui.lore`, not the physical key's `lore`. |
 
 :::tip Troubleshooting
 - **Key not loading?** Check the file name is lowercase letters, numbers, and underscores only, and that it isn't prefixed with `_`.

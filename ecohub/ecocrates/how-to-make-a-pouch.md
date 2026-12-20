@@ -3,7 +3,7 @@ title: "How to Make a Pouch"
 sidebar_position: 6
 ---
 
-Pouches are single-use reward items. Right-clicking one uses it up, plays a GUI roll, and gives one reward, plus any bonus rewards you set up. A pouch defines the **item** players hold, an optional **price** and **open conditions**, a **preview GUI**, and the **rewards** it can give. This page walks you through making one from an empty file to a working item.
+Pouches are single-use reward items. Right-clicking one uses it up, plays a GUI roll, and gives one reward, plus any bonus rewards you set up. A pouch defines the **item** players hold, an optional **price** and **open conditions**, a **preview GUI**, and the **rewards** it can give. This page covers making one from scratch.
 
 ## Quick start
 
@@ -41,22 +41,22 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 
 ```yaml
 # === Basics: identity and behaviour ===
-name: "&aMining Pouch" # The display name of the pouch
-rarity: "&aCommon" # Display only
-roll: csgo # The opening animation; GUI rolls only
-preview-on-shift: true # Shift right-click opens the preview instead of the pouch
+name: "&aMining Pouch" # The display name of the pouch.
+rarity: "&aCommon" # Display only.
+roll: csgo # The opening animation. GUI rolls only.
+preview-on-shift: true # Shift right-click opens the preview instead of the pouch.
 
 # === Item: the pouch players hold ===
 item:
-  item: leather name:"&aMining Pouch" # The pouch item
-  lore: # Lore applied to the pouch
+  item: leather name:"&aMining Pouch" # The pouch item.
+  lore: # Lore applied to the pouch.
     - "&fRight click to open"
     - "&fShift + right click to preview"
-  crafting: # Optional; remove this block to make the pouch uncraftable
-    enabled: false # If this pouch can be crafted
-    permission: ecocrates.craft.pouch.mining # Optional; permission needed to use the recipe
-    shapeless: false # Optional; if true, slot positions don't matter, defaults to false
-    recipe: # The 3x3 recipe ingredients
+  crafting: # Optional. Remove this block to make the pouch uncraftable.
+    enabled: false # If this pouch can be crafted.
+    permission: ecocrates.craft.pouch.mining # Optional. Permission needed to use the recipe.
+    shapeless: false # Optional. If true, slot positions don't matter, defaults to false.
+    recipe: # The 3x3 recipe ingredients.
       - air
       - leather
       - air
@@ -69,9 +69,9 @@ item:
 
 # === Price: optional extra cost ===
 price:
-  type: coins # The currency to charge
-  value: 500 # The cost to open
-  display: "&e%value% coins" # How the price is shown to players
+  type: coins # The currency to charge.
+  value: 500 # The cost to open.
+  display: "&e%value% coins" # How the price is shown to players.
 
 # === Open conditions: requirements checked before the price or pouch is taken ===
 open-conditions: [ ]
@@ -79,29 +79,36 @@ open-conditions: [ ]
 # === Preview: the GUI players browse before opening ===
 preview:
   title: "Mining Pouch" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 3 # Number of rows, between 1 and 6
+  rows: 3 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
-  custom-slots: [] # GUI slots shared across all preview pages
-  forwards-arrow: # Shown on every page except the last
+  custom-slots: [] # GUI slots shared across all preview pages.
+  page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
+    enabled: true
+    sound: ui.button.click
+    pitch: 1.0
+    volume: 1.0
+  forwards-arrow: # The button for the next page.
     item: arrow name:"&fNext Page"
+    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
     row: 3
     column: 6
-  backwards-arrow: # Shown on every page except the first
+  backwards-arrow: # The button for the previous page.
     item: arrow name:"&fPrevious Page"
+    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
     row: 3
     column: 4
   pages:
     - page: 1
-      mask: # Decorative filler items
+      mask: # Decorative filler items.
         items:
           - gray_stained_glass_pane
         pattern:
           - "111111111"
           - "110101011"
           - "111111111"
-      custom-slots: [] # GUI slots for this page only
+      custom-slots: [] # GUI slots for this page only.
       rewards:
-        - id: diamond_sword # The reward ID to display here
+        - id: diamond_sword # The reward ID to display here.
           row: 2
           column: 3
         - id: stack_of_emeralds
@@ -135,10 +142,10 @@ rewards:
 The identity of the pouch: its name, rarity, roll animation, and what shift right-click does.
 
 ```yaml
-name: "&aMining Pouch" # The display name of the pouch
-rarity: "&aCommon" # Display only
-roll: csgo # The opening animation; GUI rolls only
-preview-on-shift: true # Shift right-click opens the preview instead of the pouch
+name: "&aMining Pouch" # The display name of the pouch.
+rarity: "&aCommon" # Display only.
+roll: csgo # The opening animation. GUI rolls only.
+preview-on-shift: true # Shift right-click opens the preview instead of the pouch.
 ```
 
 :::warning GUI rolls only
@@ -151,15 +158,15 @@ The pouch item players hold, with its lore and an optional crafting recipe.
 
 ```yaml
 item:
-  item: leather name:"&aMining Pouch" # The pouch item
-  lore: # Lore applied to the pouch
+  item: leather name:"&aMining Pouch" # The pouch item.
+  lore: # Lore applied to the pouch.
     - "&fRight click to open"
     - "&fShift + right click to preview"
-  crafting: # Optional; remove this block to make the pouch uncraftable
-    enabled: false # If this pouch can be crafted
-    permission: ecocrates.craft.pouch.mining # Optional; permission needed to use the recipe
-    shapeless: false # Optional; if true, slot positions don't matter, defaults to false
-    recipe: # The 3x3 recipe ingredients
+  crafting: # Optional. Remove this block to make the pouch uncraftable.
+    enabled: false # If this pouch can be crafted.
+    permission: ecocrates.craft.pouch.mining # Optional. Permission needed to use the recipe.
+    shapeless: false # Optional. If true, slot positions don't matter, defaults to false.
+    recipe: # The 3x3 recipe ingredients.
       - air
       - leather
       - air
@@ -181,9 +188,9 @@ An optional cost charged on top of using up the pouch. Remove the block and the 
 
 ```yaml
 price:
-  type: coins # The currency to charge
-  value: 500 # The cost to open
-  display: "&e%value% coins" # How the price is shown to players
+  type: coins # The currency to charge.
+  value: 500 # The cost to open.
+  display: "&e%value% coins" # How the price is shown to players.
 ```
 
 ### Open conditions
@@ -208,25 +215,32 @@ The GUI players see when they preview the pouch, opened with shift right-click o
 ```yaml
 preview:
   title: "Mining Pouch" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 3 # Number of rows, between 1 and 6
+  rows: 3 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
-  custom-slots: [] # GUI slots shared across all preview pages
-  forwards-arrow: # Shown on every page except the last
+  custom-slots: [] # GUI slots shared across all preview pages.
+  page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
+    enabled: true
+    sound: ui.button.click
+    pitch: 1.0
+    volume: 1.0
+  forwards-arrow: # The button for the next page.
     item: arrow name:"&fNext Page"
+    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
     row: 3
     column: 6
-  backwards-arrow: # Shown on every page except the first
+  backwards-arrow: # The button for the previous page.
     item: arrow name:"&fPrevious Page"
+    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
     row: 3
     column: 4
   pages:
     - page: 1
-      mask: # Decorative filler items
+      mask: # Decorative filler items.
         items:
           - gray_stained_glass_pane
-      custom-slots: [] # GUI slots for this page only
+      custom-slots: [] # GUI slots for this page only.
       rewards:
-        - id: diamond_sword # The reward ID to display here
+        - id: diamond_sword # The reward ID to display here.
           row: 2
           column: 3
 ```

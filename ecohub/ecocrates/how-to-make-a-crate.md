@@ -3,7 +3,7 @@ title: "How to Make a Crate"
 sidebar_position: 3
 ---
 
-Crates are the core of EcoCrates: each one ties together a **key**, a **preview GUI**, a set of **rewards**, and the **effects** that fire when it opens. This page walks you through making a crate from an empty file to a working, openable crate.
+Crates are the core of EcoCrates: each one ties together a **key**, a **preview GUI**, a set of **rewards**, and the **effects** that fire when it opens. This page covers making one from scratch.
 
 ## Quick start
 
@@ -11,7 +11,7 @@ Crates are the core of EcoCrates: each one ties together a **key**, a **preview 
 2. Copy `_example.yml` and rename it to your crate's ID, e.g. `demo_crate.yml`.
 3. Set the `name`, pick a `roll` animation, and point `key` at a key ID from your `/keys/` folder.
 4. List the reward IDs you want under `rewards`, and lay them out in the `preview` pages.
-5. Run `/ecocrates reload`, then `/ecocrates set <crate>` while looking at a block to place it, or `/ecocrates give <player> <crate>` to hand out a key.
+5. Run `/ecocrates reload`, then `/ecocrates set <crate>` while looking at a block to place it, or `/ecocrates give <player> key <key>` to hand out a key.
 6. Open the crate in game and confirm the roll plays and a reward is given.
 
 :::tip
@@ -40,36 +40,43 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 
 ```yaml
 # === Basics: identity and behaviour ===
-name: "Demo Crate" # The display name of the crate
-roll: csgo # The opening animation; see the Animations / Rolls page for options
-rerolls: # Reroll settings; see the Animations / Rolls page
+name: "Demo Crate" # The display name of the crate.
+roll: csgo # The opening animation. See the Animations / Rolls page for options.
+rerolls: # Reroll settings. See the Animations / Rolls page.
   enabled: true
   max-rerolls: 3
   price:
     type: emerald
-    value: "%reroll%*2" # %reroll% is the reroll number (1-based); scales the cost per reroll
+    value: "%reroll%*2" # %reroll% is the reroll number (1-based). Scales the cost per reroll.
     display: "&e%value% &7Emeralds"
-key: demo_crate # The key ID this crate uses (configure in /keys/demo_crate.yml); crates can share a key
+key: demo_key # The key ID this crate uses, from the keys folder. The key must exist or the crate will not load. Crates can share a key.
 
 # === Preview: the GUI players browse before opening ===
 preview:
   title: "Demo Crate (%page%/%max_page%)" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 6 # Number of rows, between 1 and 6
+  rows: 6 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
-  custom-slots: [] # GUI slots shared across all preview pages
-  forwards-arrow: # Shown on every page except the last
+  custom-slots: [] # GUI slots shared across all preview pages.
+  page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
+    enabled: true
+    sound: ui.button.click
+    pitch: 1.0
+    volume: 1.0
+  forwards-arrow: # The button for the next page.
     item: arrow name:"&fNext Page"
+    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
     row: 6
     column: 6
-    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
-  backwards-arrow: # Shown on every page except the first
+    locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
+  backwards-arrow: # The button for the previous page.
     item: arrow name:"&fPrevious Page"
+    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
     row: 6
     column: 4
-    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
+    locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
   pages:
     - page: 1
-      mask: # Decorative filler items
+      mask: # Decorative filler items.
         items:
           - gray_stained_glass_pane
           - black_stained_glass_pane
@@ -80,9 +87,9 @@ preview:
           - "211110112"
           - "211111112"
           - "222222222"
-      custom-slots: [] # GUI slots for this page only
+      custom-slots: [] # GUI slots for this page only.
       rewards:
-        - id: diamond_sword # The reward ID to display here
+        - id: diamond_sword # The reward ID to display here.
           row: 3
           column: 4
         - id: stack_of_emeralds
@@ -91,28 +98,28 @@ preview:
 
 # === Pay to open: optional currency alternative to keys ===
 pay-to-open:
-  enabled: false # If players can pay to open instead of using a key
-  price: 5000 # The cost to open
-  type: coins # The currency to charge
-  display: "%value_commas% coins" # Optional. How %price% shows in the confirm GUI
+  enabled: false # If players can pay to open instead of using a key.
+  price: 5000 # The cost to open.
+  type: coins # The currency to charge.
+  display: "%value_commas% coins" # Optional. How %price% shows in the confirm GUI.
 
 # === Placed: holograms and particles for physically placed crates ===
 placed:
-  shift-right-click-open-all: true # Shift right-click instantly opens the whole stack of physical keys held, skipping the roll animation
+  shift-right-click-open-all: true # Shift right-click instantly opens the whole stack of physical keys held, skipping the roll animation.
   open-all-effects-per-key: false # If true, open/finish effects fire for every key in the stack. If false (default), they fire once for the whole batch.
-  random-reward: # A floating item showing a possible reward
+  random-reward: # A floating item showing a possible reward.
     enabled: true
-    height: 1.5 # Height above the crate
-    delay: 30 # Ticks between cycling to a new item
-    name: "&fYou could win: %reward%" # Text above the item; %reward% is the reward name
-  particles: # Particle effects around the crate, add as many as you want
-    - particle: flame # A Bukkit particle name
-      animation: spiral # spiral, double_spiral, circle, or twirl
-  hologram: # Text hologram, requires a hologram plugin installed
-    height: 1.5 # Height above the crate
-    ticks: 200 # Total ticks to cycle all frames
+    height: 1.5 # Height above the crate.
+    delay: 30 # Ticks between cycling to a new item.
+    name: "&fYou could win: %reward%" # Text above the item; %reward% is the reward name.
+  particles: # Particle effects around the crate, add as many as you want.
+    - particle: flame # A Bukkit particle name.
+      animation: spiral # spiral, double_spiral, circle, twirl or tilted_rings. An unknown name uses spiral.
+  hologram: # Text hologram, requires a hologram plugin installed.
+    height: 1.5 # Height above the crate.
+    ticks: 200 # Total ticks to cycle all frames.
     frames:
-      - tick: 0 # The tick this frame starts showing
+      - tick: 0 # The tick this frame starts showing.
         lines:
           - "<g:#56ab2f>&lDEMO CRATE</g:#a8e063>"
           - "&b&lLeft Click to Preview"
@@ -148,16 +155,16 @@ rewards:
 The identity of the crate: its name, the roll animation, the key it consumes, and its reroll settings.
 
 ```yaml
-name: "Demo Crate" # The display name of the crate
-roll: csgo # The opening animation; see the Animations / Rolls page for options
-rerolls: # Reroll settings; see the Animations / Rolls page
+name: "Demo Crate" # The display name of the crate.
+roll: csgo # The opening animation. See the Animations / Rolls page for options.
+rerolls: # Reroll settings. See the Animations / Rolls page.
   enabled: true
   max-rerolls: 3
   price:
     type: emerald
-    value: "%reroll%*2" # %reroll% is the reroll number (1-based); scales the cost per reroll
+    value: "%reroll%*2" # %reroll% is the reroll number (1-based). Scales the cost per reroll.
     display: "&e%value% &7Emeralds"
-key: demo_crate # The key ID this crate uses (configure in /keys/demo_crate.yml); crates can share a key
+key: demo_key # The key ID this crate uses, from the keys folder. The key must exist or the crate will not load. Crates can share a key.
 ```
 
 ### Preview
@@ -167,28 +174,35 @@ The GUI players see when they preview the crate, laid out as one or more pages w
 ```yaml
 preview:
   title: "Demo Crate (%page%/%max_page%)" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 6 # Number of rows, between 1 and 6
+  rows: 6 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
-  custom-slots: [] # GUI slots shared across all preview pages
-  forwards-arrow: # Shown on every page except the last
+  custom-slots: [] # GUI slots shared across all preview pages.
+  page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
+    enabled: true
+    sound: ui.button.click
+    pitch: 1.0
+    volume: 1.0
+  forwards-arrow: # The button for the next page.
     item: arrow name:"&fNext Page"
+    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
     row: 6
     column: 6
-    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
-  backwards-arrow: # Shown on every page except the first
+    locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
+  backwards-arrow: # The button for the previous page.
     item: arrow name:"&fPrevious Page"
+    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
     row: 6
     column: 4
-    locations: [ ] # Optional list of row/column slots; if set, the button shows in each of them instead of row/column
+    locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
   pages:
     - page: 1
-      mask: # Decorative filler items
+      mask: # Decorative filler items.
         items:
           - gray_stained_glass_pane
           - black_stained_glass_pane
-      custom-slots: [] # GUI slots for this page only
+      custom-slots: [] # GUI slots for this page only.
       rewards:
-        - id: diamond_sword # The reward ID to display here
+        - id: diamond_sword # The reward ID to display here.
           row: 3
           column: 4
 ```
@@ -207,10 +221,10 @@ Lets players spend currency to open a placed crate instead of consuming a key. P
 
 ```yaml
 pay-to-open:
-  enabled: false # If players can pay to open instead of using a key
-  price: 5000 # The cost to open
-  type: coins # The currency to charge
-  display: "%value_commas% coins" # Optional. How %price% shows in the confirm GUI
+  enabled: false # If players can pay to open instead of using a key.
+  price: 5000 # The cost to open.
+  type: coins # The currency to charge.
+  display: "%value_commas% coins" # Optional. How %price% shows in the confirm GUI.
 ```
 
 ### Placed
@@ -223,21 +237,21 @@ A placed crate is protected: normal breaking, explosions, pistons and fire leave
 
 ```yaml
 placed:
-  shift-right-click-open-all: true # Shift right-click instantly opens the whole stack of physical keys held, skipping the roll animation
+  shift-right-click-open-all: true # Shift right-click instantly opens the whole stack of physical keys held, skipping the roll animation.
   open-all-effects-per-key: false # If true, open/finish effects fire for every key in the stack. If false (default), they fire once for the whole batch.
-  random-reward: # A floating item showing a possible reward
+  random-reward: # A floating item showing a possible reward.
     enabled: true
-    height: 1.5 # Height above the crate
-    delay: 30 # Ticks between cycling to a new item
-    name: "&fYou could win: %reward%" # Text above the item; %reward% is the reward name
-  particles: # Particle effects around the crate, add as many as you want
-    - particle: flame # A Bukkit particle name
-      animation: spiral # spiral, double_spiral, circle, or twirl
-  hologram: # Text hologram, requires a hologram plugin installed
-    height: 1.5 # Height above the crate
-    ticks: 200 # Total ticks to cycle all frames
+    height: 1.5 # Height above the crate.
+    delay: 30 # Ticks between cycling to a new item.
+    name: "&fYou could win: %reward%" # Text above the item; %reward% is the reward name.
+  particles: # Particle effects around the crate, add as many as you want.
+    - particle: flame # A Bukkit particle name.
+      animation: spiral # spiral, double_spiral, circle, twirl or tilted_rings. An unknown name uses spiral.
+  hologram: # Text hologram, requires a hologram plugin installed.
+    height: 1.5 # Height above the crate.
+    ticks: 200 # Total ticks to cycle all frames.
     frames:
-      - tick: 0 # The tick this frame starts showing
+      - tick: 0 # The tick this frame starts showing.
         lines:
           - "<g:#56ab2f>&lDEMO CRATE</g:#a8e063>"
           - "&b&lLeft Click to Preview"
