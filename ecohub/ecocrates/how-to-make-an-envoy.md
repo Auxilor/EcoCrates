@@ -3,7 +3,7 @@ title: "How to Make an Envoy"
 sidebar_position: 5
 ---
 
-An envoy is a timed event: reward crates spawn around the world and players race to find and open them. Envoy crates have no roll animation, no reroll, and need no key, physical or virtual — right-clicking one gives exactly one reward instantly. Only one envoy can run at a time, across the whole server. This page walks you through making one from an empty file to a running event.
+An envoy is a timed event: reward crates spawn around the world and players race to find and open them. Envoy crates have no roll animation, no reroll, and need no key, physical or virtual: right-clicking one gives exactly one reward instantly. Only one envoy can run at a time, across the whole server. This page covers making one from scratch.
 
 ## Quick start
 
@@ -16,7 +16,7 @@ An envoy is a timed event: reward crates spawn around the world and players race
 7. Right-click a spawned crate to confirm it gives a reward instantly.
 
 :::tip
-`_example.yml` is included as a reference and is **never loaded**, so copy or rename it to make a real envoy. Envoys are a `RegistrableCategory`, the same loading mechanism crates and keys use, so you can also organise envoys into subfolders inside `envoys/` and they'll still load.
+`_example.yml` is included as a reference and is **never loaded**, so copy or rename it to make a real envoy. You can also organise envoys into subfolders inside `envoys/`, and they'll still load.
 :::
 
 ## Naming and IDs
@@ -27,33 +27,185 @@ The file name without `.yml` is the envoy's ID. This is what you use in commands
 IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). No spaces, capitals, or hyphens, or the envoy will not load.
 :::
 
-## Name and duration
+## The structure of an envoy
 
-The display name and how long a session lasts, in ticks.
+| Part | What it controls |
+| --- | --- |
+| **Name and duration** | The display name and how long a session lasts |
+| **Starting** | When the envoy starts on its own |
+| **Location** | Where crates spawn, how many, and whether they fall from the sky |
+| **Rarities** | The kinds of crate that spawn, their rewards, looks and effects |
+| **Session effects** | Effects that run when a session starts and ends |
+| **Start flare** | An optional item players use to start the envoy |
+| **Compass** | An optional item that marks nearby crates on the locator bar |
+| **Bossbar** | The bar shown to every player during a session |
 
 ```yaml
-name: "Example Envoy" # The display name of the envoy
-duration: 6000 # How long a session lasts, in ticks (6000 = 5 minutes).
-               # The session also ends early if every crate gets collected.
+# === Name and duration: what it is called and how long it lasts ===
+name: "Example Envoy" # The display name of the envoy.
+duration: 6000 # How long a session lasts, in ticks (6000 = 5 minutes). The session also ends early if every crate gets collected.
+
+# === Starting: when it starts on its own ===
+start:
+  time: # A list of 24h HH:mm times. If this list is not empty, interval is ignored.
+    - "12:00"
+    - "18:30"
+  interval: 36000 # Ticks between automatic starts, only used when time is empty. Set to 0 to never auto-start.
+
+# === Location: where crates spawn ===
+location-type: radius # radius or points.
+radius: # Only used when location-type is radius.
+  center:
+    world: world
+    x: 0
+    y: 70
+    z: 0
+  x_radius: 200
+  y_radius: 20
+  z_radius: 200
+fall: # Optional. Crates float down from the sky instead of appearing in place.
+  enabled: false
+  height: 30 # How many blocks above its spawn point a crate starts falling from.
+  speed: 0.25 # How many blocks a crate falls each tick. Lower is slower.
+min-spawns: 8 # The fewest crates in one session.
+max-spawns: 15 # The most crates in one session.
+
+# === Rarities: the kinds of crate that spawn ===
+rarities:
+  - id: common # Unique within this envoy. Used by the envoy_type filter.
+    display_name: "&aCommon"
+    weight: 80 # Relative chance this rarity fills a given spawn slot.
+    collection_cooldown: 100 # Per-player ticks between collecting crates of this rarity. Not kept across restarts.
+    show_on_compass: true # Whether this rarity shows up on envoy compasses.
+    compass_color: "#a8e063" # The locator bar dot colour, a colour name or hex. Remove to use the client's default colour.
+    rewards: # Reward IDs from the rewards folder. One is picked per open, using each reward's own weight.
+      - 1000_coins
+      - stack_of_emeralds
+    block: chest # An eco block lookup string.
+    hologram:
+      message: "&a&lCOMMON ENVOY"
+      height: 1.5
+    item-display: # A floating item above the crate, cycling this rarity's rewards.
+      enabled: true
+      height: 1.0
+      delay: 30 # Ticks between showing a new item.
+      name: "&fYou could win:"
+    fireworks: # Fired when a crate of this rarity spawns.
+      enabled: true
+      amount: 1
+      type: ball # ball, large_ball, burst, star or creeper.
+      colors: # Colour names or hex codes.
+        - lime
+        - "#a8e063"
+    spawn-sound: # Played at the crate when it spawns. Remove it or set enabled to false to turn it off.
+      enabled: true
+      sound: entity_experience_orb_pickup
+      pitch: 1.0 # Can also be a range, e.g. "0.8..1.2".
+      volume: 1.0
+    open-effects: # Effects run when a player collects this crate.
+      - id: send_message
+        args:
+          message: "&aYou found a %envoy_rarity% &aenvoy and won %reward%&a!"
+
+# === Session effects: run once for the whole session ===
+start-effects: # Run when a session starts.
+  - id: broadcast
+    args:
+      message: "&6An %envoy_category% &6envoy has landed! &f%envoy_crates% &6crates are up for grabs."
+end-effects: # Run when a session ends, by timeout or by the last crate being collected.
+  - id: broadcast
+    args:
+      message: "&6The %envoy_category% &6envoy is over! &f%envoy_top_collector% &6collected the most, with &f%envoy_top_collector_amount%&6."
+
+# === Start flare: an item that starts the envoy ===
+start-flare:
+  enabled: true
+  item: firework_rocket name:"&6Envoy Flare" # An eco item lookup string.
+  lore:
+    - "&fRight click to call in an envoy!"
+  crafting: # Remove this whole block to make the flare uncraftable.
+    enabled: true
+    permission: ecocrates.craft.flare # Remove to let everyone craft it.
+    shapeless: false
+    recipe:
+      - air
+      - gunpowder
+      - air
+      - gunpowder
+      - firework_rocket
+      - gunpowder
+      - air
+      - gunpowder
+      - air
+  cooldown-ticks: 12000 # Per-player cooldown between flare uses (10 minutes).
+  reset-schedule: true # Whether using a flare resets this envoy's scheduled timer.
+  price: # Optional. An extra cost, on top of using up the flare item.
+    type: coins
+    value: 5000
+    display: "&e%value% coins"
+
+# === Compass: an item that marks nearby crates ===
+compass:
+  enabled: true
+  item: compass name:"&bEnvoy Compass" # An eco item lookup string.
+  lore:
+    - "&fRight click during an envoy to"
+    - "&ftrack the nearest crates."
+  crafting: # Remove this whole block to make the compass uncraftable.
+    enabled: true
+    permission: ecocrates.craft.compass # Remove to let everyone craft it.
+    shapeless: false
+    recipe:
+      - air
+      - redstone
+      - air
+      - redstone
+      - compass
+      - redstone
+      - air
+      - redstone
+      - air
+  duration: 1200 # How long one compass lasts once used, in ticks (1 minute).
+  cooldown-ticks: 2400 # Per-player cooldown between compass uses.
+  max-tracked: 3 # How many crates one compass marks at once, nearest first.
+  range: 500 # Only mark crates within this many blocks. 0 for unlimited.
+  price: # Optional. An extra cost, on top of using up the compass item.
+    type: coins
+    value: 1000
+    display: "&e%value% coins"
+
+# === Bossbar: shown to every player during a session ===
+bossbar:
+  enabled: true
+  name: "&6%envoy_category% &7- &f%envoy_remaining_crates%&7/&f%envoy_total_crates% crates left &7- &f%envoy_remaining_time%" # Defaults to the envoy's display name.
+  color: YELLOW # PINK, BLUE, RED, GREEN, YELLOW, PURPLE or WHITE.
+  style: SOLID # SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12 or SEGMENTED_20.
 ```
 
-## Starting
+### Name and duration
 
-Envoys can start automatically on a schedule, or be triggered manually (command, flare, or effect).
+```yaml
+name: "Example Envoy"
+duration: 6000
+```
+
+`duration` is in ticks. The session also ends early if every crate gets collected.
+
+### Starting
+
+Envoys can start automatically on a schedule, or be started by hand with a command, a flare or an effect.
 
 ```yaml
 start:
-  # A list of 24h HH:mm times. If this list is non-empty it takes priority
-  # and 'interval' below is ignored. Leave empty to use 'interval' instead.
   time:
     - "12:00"
     - "18:30"
-  interval: 36000 # Ticks between automatic starts (36000 = 30 minutes).
-                  # Only used when 'time' above is empty. Set to 0 to never
-                  # auto-start (command / flare only).
+  interval: 36000
 ```
 
-## Location type
+When `time` has entries, the envoy starts at those times and `interval` is ignored. Leave `time` empty to start every `interval` ticks instead, or set `interval` to `0` to start only by command or flare.
+
+### Location
 
 Where crates spawn. Pick exactly one mode.
 
@@ -81,18 +233,12 @@ radius:
 `envoypoints.yml` is internal storage, not something you hand-edit. Because points live outside `<envoy>.yml`, reloading the plugin or updating this file can never wipe the spawn points you've set.
 :::
 
-## Spawn counts
-
 ```yaml
-# The total number of crates in one session, rolled once at the start.
-# Which rarity fills each of those slots is decided by the rarity weights below.
 min-spawns: 8
 max-spawns: 15
 ```
 
-`min-spawns`/`max-spawns` are for the **whole session**, rolled once when it starts — not per rarity. Once the total is rolled, each individual slot is filled by whichever rarity wins the weighted roll below.
-
-## Falling crates
+`min-spawns` and `max-spawns` are for the **whole session**, rolled once when it starts, not per rarity. Once the total is rolled, each slot is filled by whichever rarity wins the weighted roll.
 
 ```yaml
 fall:
@@ -103,87 +249,25 @@ fall:
 
 With `fall` enabled, each crate starts `height` blocks above its spawn point and floats down `speed` blocks per tick, then lands with its fireworks and spawn sound. A crate can't be claimed until it lands. Leave the section out, or set `enabled: false`, for crates to appear in place. Crates restored after a restart are placed straight away.
 
-## Rarities
+### Rarities
 
-Each envoy needs at least one rarity. Every field below comes straight from `_example.yml`.
+Each envoy needs at least one rarity. Add as many as you want; the shipped example also has a `legendary` rarity with `show_on_compass: false`, so finding one is down to luck.
 
-```yaml
-rarities:
-  - id: common # Unique within this envoy. Used by the envoy_type filter.
-    display_name: "&aCommon"
-    weight: 80 # Relative chance this rarity fills a given spawn slot
-    collection_cooldown: 100 # Per-player, in ticks, between collecting crates
-                             # of THIS rarity. Not persisted across restarts.
-    show_on_compass: true # Whether this rarity shows up on envoy compasses
-    compass_color: "#a8e063" # The locator bar dot colour. Colour name or hex.
-                             # Remove to use the client's default colour.
-    rewards: # Reward IDs from the /rewards folder. One is picked per open,
-             # using each reward's own weight - the same as crates.
-      - 1000_coins
-      - stack_of_emeralds
-    block: chest # An eco block lookup string
-    hologram:
-      message: "&a&lCOMMON ENVOY"
-      height: 1.5
-    item-display: # A floating item above the crate, cycling this rarity's rewards
-      enabled: true
-      height: 1.0
-      delay: 30 # Ticks between showing a new item
-      name: "&fYou could win:"
-    fireworks: # Fired when a crate of this rarity spawns
-      enabled: true
-      amount: 1
-      type: ball # ball, large_ball, burst, star, creeper
-      colors: # Colour names or hex codes
-        - lime
-        - "#a8e063"
-    spawn-sound: # Played at the crate's location when it spawns. Remove or set enabled to false to disable.
-      enabled: true
-      sound: entity_experience_orb_pickup
-      pitch: 1.0 # Can also be a range, e.g. "0.8..1.2"
-      volume: 1.0
-    open-effects: # libreforge effects run when a player collects this crate.
-      - id: send_message
-        args:
-          message: "&aYou found a %envoy_rarity% &aenvoy and won %reward%&a!"
-```
+`weight` is the relative chance a rarity fills a spawn slot. `rewards` picks from the same reward pool as crates, using each reward's own weight.
 
-`collection_cooldown` is per-player, per-rarity, and lives in memory only — it resets on a plugin/server restart, unlike most other cooldowns in the plugin.
+`collection_cooldown` is per player, per rarity, and lives in memory only: it resets on a plugin or server restart, unlike most other cooldowns in the plugin.
 
-### `open-effects` placeholders
+`open-effects` run when a player collects a crate of this rarity. `%envoy_rarity%` also reaches the reward's own `win-effects`, so a reward config can announce which rarity it came from.
 
-Fired when a player collects a crate of this rarity.
+### Session effects
 
-| Placeholder | Meaning |
-| --- | --- |
-| `%envoy_category%` | The envoy's display name |
-| `%envoy_rarity%` | The rarity's display name |
-| `%reward%` | The won reward's name |
-| `%reward_id%` | The won reward's ID |
-
-:::info
-These are display names, not IDs. `%envoy_rarity%` also reaches the reward's own `win-effects`, so a reward config can announce which rarity it came from. Both `%envoy_category%` and `%envoy_rarity%` work in `lang.yml` messages that carry the same context, so the vocabulary is consistent everywhere.
-:::
-
-## Session-wide effects
-
-`start-effects` and `end-effects` run once for the whole session, with no single player attached — so player-scoped effects like `send_message` can't be used directly. Two ways round it:
+`start-effects` and `end-effects` run once for the whole session, with no single player attached, so player-scoped effects like `send_message` can't be used directly. Two ways round it:
 
 - `broadcast`, which needs no player at all.
-- `all_players`, which re-dispatches nested effects once per online player, carrying the envoy placeholders through so `%player%` and e.g. `%envoy_top_collector%` both resolve inside it.
+- `all_players`, which runs nested effects once per online player, carrying the envoy placeholders through so `%player%` and e.g. `%envoy_top_collector%` both resolve inside it.
 
 ```yaml
-start-effects: # Runs when a session starts.
-  - id: broadcast
-    args:
-      message: "&6An %envoy_category% &6envoy has landed! &f%envoy_crates% &6crates are up for grabs."
-
-end-effects: # Runs when a session ends, whether by timeout or by the last crate being collected.
-  - id: broadcast
-    args:
-      message: "&6The %envoy_category% &6envoy is over! &f%envoy_top_collector% &6collected the most, with &f%envoy_top_collector_amount%&6."
-  # Example of the all_players escape hatch: a personalised message plus a
-  # sound, both of which need a player.
+end-effects:
   - id: all_players
     args:
       effects:
@@ -197,362 +281,58 @@ end-effects: # Runs when a session ends, whether by timeout or by the last crate
             volume: 1.0
 ```
 
-`start-effects` placeholders:
-
-| Placeholder | Meaning |
-| --- | --- |
-| `%envoy_category%` | The envoy's display name |
-| `%envoy_crates%` | How many crates the session spawned |
-
-`end-effects` placeholders:
-
-| Placeholder | Meaning |
-| --- | --- |
-| `%envoy_category%` | The envoy's display name |
-| `%envoy_top_collector%` | Name of whoever collected the most |
-| `%envoy_top_collector_amount%` | How many they collected |
-| `%envoy_crates_collected%` | Total collected this session |
-| `%envoy_crates_remaining%` | Crates left standing when it ended |
-
-## Start flare
+### Start flare
 
 An optional item that lets players start this envoy themselves, without a command.
 
-```yaml
-start-flare:
-  enabled: true
-  item: firework_rocket name:"&6Envoy Flare" # An eco item lookup string
-  lore:
-    - "&fRight click to call in an envoy!"
-  crafting: # Remove this whole block to make the flare uncraftable.
-    enabled: true
-    permission: ecocrates.craft.flare # Remove to let everyone craft it
-    shapeless: false
-    recipe:
-      - air
-      - gunpowder
-      - air
-      - gunpowder
-      - firework_rocket
-      - gunpowder
-      - air
-      - gunpowder
-      - air
-  cooldown-ticks: 12000 # Per-player cooldown between flare uses (10 minutes)
-  reset-schedule: true # If using a flare should reset this envoy's own
-                       # scheduled timer, so it doesn't fire again immediately.
-  price: # Optional extra cost, on top of consuming the flare item.
-         # Remove this block for the item to be the only cost.
-    type: coins
-    value: 5000
-    display: "&e%value% coins"
-```
-
 :::warning Cumulative cost
-If `start-flare` is enabled, the flare item must be held and is **always** consumed on a successful start. If `price` is also configured, it's charged **first**, before the item is consumed — there's no "price-only" flare, the item is always required.
+If `start-flare` is enabled, the flare item must be held and is **always** used up on a successful start. If `price` is also configured, it's charged **first**, before the item is used up. There's no price-only flare: the item is always required.
 :::
 
-`reset-schedule: false` means using the flare doesn't push back the category's own scheduled timer — its next `time`/`interval` auto-start still happens on the original schedule.
+`reset-schedule: false` means using the flare doesn't push back the envoy's own scheduled timer: its next `time` or `interval` start still happens on the original schedule.
 
-## Compass
+### Compass
 
-An optional consumable item that marks nearby envoy crates on the vanilla locator bar.
+An optional item that marks nearby envoy crates on the vanilla locator bar.
 
 :::info Requirements
 The compass needs Minecraft **1.21.6+** (the vanilla locator bar) and eco **2026.31+**.
 :::
 
-```yaml
-compass:
-  enabled: true
-  item: compass name:"&bEnvoy Compass" # An eco item lookup string
-  lore:
-    - "&fRight click during an envoy to"
-    - "&ftrack the nearest crates."
-  crafting: # Remove this whole block to make the compass uncraftable.
-    enabled: true
-    permission: ecocrates.craft.compass # Remove to let everyone craft it
-    shapeless: false
-    recipe:
-      - air
-      - redstone
-      - air
-      - redstone
-      - compass
-      - redstone
-      - air
-      - redstone
-      - air
-  duration: 1200 # How long one compass lasts once used, in ticks (1 minute)
-  cooldown-ticks: 2400 # Per-player cooldown between compass uses
-  max-tracked: 3 # How many crates one compass marks at once (nearest first)
-  range: 500 # Only mark crates within this many blocks. 0 for unlimited.
-  price: # Optional extra cost on top of consuming the compass item.
-         # Remove this block for the item to be the only cost.
-    type: coins
-    value: 1000
-    display: "&e%value% coins"
-```
+- The compass is used up at **activation**, not at expiry. Relogging loses whatever time was left, and nothing is refunded.
+- It's per envoy: activating one while a *different* envoy's session is running, or with no session running at all, is refused.
+- It marks the nearest `max-tracked` crates within `range` blocks. If nothing is trackable when it's used, the item is **not** used up and a message explains why.
+- `show_on_compass` on a rarity only affects the compass. `/ecocrates envoy locate` still lists every crate, since it's admin tooling.
 
-A few behaviours worth knowing:
+### Bossbar
 
-- The compass is consumed at **activation**, not at expiry — relogging loses whatever time was left, and nothing is refunded.
-- It's per-category: activating one while a *different* envoy's session is running, or with no session running at all, is refused.
-- It marks the nearest `max-tracked` crates within `range` blocks. If nothing is trackable when it's used, the item is **not** consumed and a message explains why.
-- `show_on_compass` on a rarity only affects the compass — `/ecocrates envoy locate` still lists every crate, since it's admin tooling.
+Shown to every online player for the duration of the session, and cleared the instant it ends, for any reason. If `name` is left out, the bar shows the envoy's display name. Its placeholders are EcoCrates' own, not PlaceholderAPI, so they work without PlaceholderAPI installed.
 
-## Bossbar
+## Internal placeholders
 
-Shown to every online player for the duration of the session, and cleared the instant it ends, for any reason.
+| Placeholder | Where | What it returns |
+| --- | --- | --- |
+| `%envoy_category%` | Everywhere below, and matching `lang.yml` messages | The envoy's display name |
+| `%envoy_rarity%` | `open-effects`, reward `win-effects` | The rarity's display name |
+| `%reward%` | `open-effects` | The won reward's name |
+| `%reward_id%` | `open-effects` | The won reward's ID |
+| `%envoy_crates%` | `start-effects` | How many crates the session spawned |
+| `%envoy_top_collector%` | `end-effects` | Name of whoever collected the most |
+| `%envoy_top_collector_amount%` | `end-effects` | How many they collected |
+| `%envoy_crates_collected%` | `end-effects` | Total collected this session |
+| `%envoy_crates_remaining%` | `end-effects` | Crates left standing when it ended |
+| `%envoy_remaining_crates%` | `bossbar.name` | Crates still standing |
+| `%envoy_total_crates%` | `bossbar.name` | Crates the session spawned |
+| `%envoy_remaining_time%` | `bossbar.name` | Time left, as `m:ss` |
+| `%envoy_remaining_seconds%` | `bossbar.name` | Time left in seconds, for maths |
 
-```yaml
-bossbar:
-  enabled: true
-  name: "&6%envoy_category% &7- &f%envoy_remaining_crates%&7/&f%envoy_total_crates% crates left &7- &f%envoy_remaining_time%"
-  # Defaults to the envoy's display name if omitted.
-  color: YELLOW # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
-  style: SOLID # SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20
-```
-
-`name` supports its own hand-rolled placeholders, not PlaceholderAPI, so it works even without PAPI installed:
-
-| Placeholder | Meaning |
-| --- | --- |
-| `%envoy_category%` | The envoy's display name |
-| `%envoy_remaining_crates%` | Crates still standing |
-| `%envoy_total_crates%` | Crates the session spawned |
-| `%envoy_remaining_time%` | Time left, as `m:ss` |
-| `%envoy_remaining_seconds%` | Time left in seconds, for maths |
-
-If `name` is omitted, the bar just shows the envoy's display name.
-
-## Full example
-
-The complete, shipped `_example.yml`:
-
-```yaml
-# The ID of the envoy is the name of the .yml file,
-# for example airdrop.yml has the ID of airdrop.
-# You can place envoys anywhere in this folder, including in subfolders.
-# _example.yml is not loaded.
-#
-# An envoy is an event where crates spawn around the world and players race
-# to find and open them. Envoy crates have no roll animation, no rerolls, and
-# need no keys - right-clicking one instantly gives a reward.
-# Only one envoy session can run at a time across the whole server.
-
-name: "Example Envoy" # The display name of the envoy
-duration: 6000 # How long a session lasts, in ticks (6000 = 5 minutes).
-               # The session also ends early if every crate gets collected.
-
-start: # When this envoy automatically starts.
-  # A list of 24h HH:mm times. If this list is non-empty it takes priority
-  # and 'interval' below is ignored. Leave empty to use 'interval' instead.
-  time:
-    - "12:00"
-    - "18:30"
-  interval: 36000 # Ticks between automatic starts (36000 = 30 minutes).
-                  # Only used when 'time' above is empty. Set to 0 to never
-                  # auto-start (command / flare only).
-
-# 'radius' rolls a random point inside the box below, 'points' picks from the
-# fixed points you set with /ecocrates envoy set. Pick exactly one.
-location-type: radius
-
-radius:
-  # Only used when location-type is 'radius'.
-  # Points-mode spawn points are NOT configured here - set them in game with
-  # /ecocrates envoy set, and they're stored in envoypoints.yml so that
-  # reloading or updating this file can never wipe them.
-  center:
-    world: world
-    x: 0
-    y: 70
-    z: 0
-  x_radius: 200
-  y_radius: 20
-  z_radius: 200
-
-# The total number of crates in one session, rolled once at the start.
-# Which rarity fills each of those slots is decided by the rarity weights below.
-min-spawns: 8
-max-spawns: 15
-
-start-flare: # An item players can use to start this envoy themselves.
-  enabled: true
-  item: firework_rocket name:"&6Envoy Flare" # An eco item lookup string
-  lore:
-    - "&fRight click to call in an envoy!"
-  crafting: # Remove this whole block to make the flare uncraftable.
-    enabled: true
-    permission: ecocrates.craft.flare # Remove to let everyone craft it
-    shapeless: false
-    recipe:
-      - air
-      - gunpowder
-      - air
-      - gunpowder
-      - firework_rocket
-      - gunpowder
-      - air
-      - gunpowder
-      - air
-  cooldown-ticks: 12000 # Per-player cooldown between flare uses (10 minutes)
-  reset-schedule: true # If using a flare should reset this envoy's own
-                       # scheduled timer, so it doesn't fire again immediately.
-  price: # Optional extra cost, on top of consuming the flare item.
-         # Remove this block for the item to be the only cost.
-    type: coins
-    value: 5000
-    display: "&e%value% coins"
-
-compass: # A consumable item that marks nearby envoy crates on the locator bar.
-  enabled: true
-  item: compass name:"&bEnvoy Compass" # An eco item lookup string
-  lore:
-    - "&fRight click during an envoy to"
-    - "&ftrack the nearest crates."
-  crafting: # Remove this whole block to make the compass uncraftable.
-    enabled: true
-    permission: ecocrates.craft.compass # Remove to let everyone craft it
-    shapeless: false
-    recipe:
-      - air
-      - redstone
-      - air
-      - redstone
-      - compass
-      - redstone
-      - air
-      - redstone
-      - air
-  duration: 1200 # How long one compass lasts once used, in ticks (1 minute)
-  cooldown-ticks: 2400 # Per-player cooldown between compass uses
-  max-tracked: 3 # How many crates one compass marks at once (nearest first)
-  range: 500 # Only mark crates within this many blocks. 0 for unlimited.
-  price: # Optional extra cost on top of consuming the compass item.
-         # Remove this block for the item to be the only cost.
-    type: coins
-    value: 1000
-    display: "&e%value% coins"
-
-bossbar: # Shown to every online player for the duration of this envoy's session.
-  enabled: true
-  name: "&6%envoy_category% &7- &f%envoy_remaining_crates%&7/&f%envoy_total_crates% crates left &7- &f%envoy_remaining_time%"
-  # Defaults to the envoy's display name if omitted.
-  color: YELLOW # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
-  style: SOLID # SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20
-
-# Effects for the session as a whole. These run globally, with no single
-# player attached, so player-scoped effects like send_message can't be used
-# directly here. Two ways round it:
-#   - `broadcast`, which needs no player at all
-#   - `all_players`, which runs nested effects once per online player. The
-#     envoy placeholders carry through, and %player% resolves per recipient.
-start-effects: # Runs when a session starts.
-               # Placeholders: %envoy_category%, %envoy_crates%
-  - id: broadcast
-    args:
-      message: "&6An %envoy_category% &6envoy has landed! &f%envoy_crates% &6crates are up for grabs."
-
-end-effects: # Runs when a session ends, whether by timeout or by the last crate
-             # being collected.
-             # Placeholders: %envoy_category%, %envoy_top_collector%,
-             # %envoy_top_collector_amount%, %envoy_crates_collected%,
-             # %envoy_crates_remaining%
-  - id: broadcast
-    args:
-      message: "&6The %envoy_category% &6envoy is over! &f%envoy_top_collector% &6collected the most, with &f%envoy_top_collector_amount%&6."
-  # Example of the all_players escape hatch: a personalised message plus a
-  # sound, both of which need a player.
-  - id: all_players
-    args:
-      effects:
-        - id: send_message
-          args:
-            message: "&7%player%&7, the envoy is over. &f%envoy_top_collector% &7won it."
-        - id: play_sound
-          args:
-            sound: entity_player_levelup
-            pitch: 1.0
-            volume: 1.0
-
-rarities: # Add as many as you want.
-  - id: common # Unique within this envoy. Used by the envoy_type filter.
-    display_name: "&aCommon"
-    weight: 80 # Relative chance this rarity fills a given spawn slot
-    # Per-player cooldown, in ticks, between collecting crates of THIS rarity.
-    # Not persisted across restarts.
-    collection_cooldown: 100
-    show_on_compass: true # Whether this rarity shows up on envoy compasses
-    compass_color: "#a8e063" # The locator bar dot colour. Colour name or hex.
-                             # Remove to use the client's default colour.
-    rewards: # Reward IDs from the /rewards folder. One is picked per open,
-             # using each reward's own weight - the same as crates.
-      - 1000_coins
-      - stack_of_emeralds
-    block: chest # An eco block lookup string
-    hologram:
-      message: "&a&lCOMMON ENVOY"
-      height: 1.5
-    item-display: # A floating item above the crate, cycling this rarity's rewards
-      enabled: true
-      height: 1.0
-      delay: 30 # Ticks between showing a new item
-      name: "&fYou could win:"
-    fireworks: # Fired when a crate of this rarity spawns
-      enabled: true
-      amount: 1
-      type: ball # ball, large_ball, burst, star, creeper
-      colors: # Colour names or hex codes
-        - lime
-        - "#a8e063"
-    spawn-sound: # Played at the crate's location when it spawns. Remove or set enabled to false to disable.
-      enabled: true
-      sound: entity_experience_orb_pickup
-      pitch: 1.0 # Can also be a range, e.g. "0.8..1.2"
-      volume: 1.0
-    open-effects: # libreforge effects run when a player collects this crate.
-                  # Placeholders: %envoy_category%, %envoy_rarity%,
-                  # %reward%, %reward_id%
-      - id: send_message
-        args:
-          message: "&aYou found a %envoy_rarity% &aenvoy and won %reward%&a!"
-
-  - id: legendary
-    display_name: "&6&lLegendary"
-    weight: 20
-    collection_cooldown: 600
-    show_on_compass: false # Legendary crates are hidden from envoy compasses,
-                           # so finding one is down to luck, not tracking.
-    rewards:
-      - diamond_sword
-    block: ender_chest
-    hologram:
-      message: "&6&lLEGENDARY ENVOY"
-      height: 1.5
-    item-display:
-      enabled: true
-      height: 1.0
-      delay: 20
-      name: "&6You could win:"
-    fireworks:
-      enabled: true
-      amount: 1
-      type: burst
-      colors:
-        - orange
-        - yellow
-    spawn-sound:
-      enabled: true
-      sound: entity_ender_dragon_growl
-      pitch: 1.0
-      volume: 1.0
-    open-effects:
-      - id: send_message
-        args:
-          message: "&6You found a LEGENDARY envoy and won %reward%&6!"
-```
+:::tip Troubleshooting
+- **Envoy won't load?** Check the file name is lowercase letters, numbers, and underscores only, then run `/ecocrates reload`.
+- **No crates spawn in points mode?** Set points in game with `/ecocrates envoy set <envoy> <current|x y z>`.
+- **Envoy never starts on its own?** Check `start.time` or `start.interval`. An empty `time` list with `interval: 0` only starts by command or flare.
+- **`send_message` does nothing in `start-effects`?** Session effects have no player. Wrap it in `all_players`.
+- **Compass refused?** It only works while this envoy's session is running, and only when a crate is within `range`.
+:::
 
 <hr/>
 
@@ -561,4 +341,4 @@ rarities: # Add as many as you want.
 - **Rewards:** envoy rarities pick from the same reward pool as crates, see [How to Make a Reward](how-to-make-a-reward).
 - **Commands:** start, end, and locate envoys with [Commands and Permissions](commands-and-permissions).
 - **Placeholders:** show live envoy status anywhere with [PlaceholderAPI](placeholderapi).
-- **Defaults:** browse the shipped example configs [here](https://github.com/Auxilor/EcoCrates/tree/master/eco-core/core-plugin/src/main/resources/envoys).
+- **Defaults:** the shipped envoys live [here](https://github.com/Auxilor/EcoCrates/tree/master/eco-core/core-plugin/src/main/resources/envoys).

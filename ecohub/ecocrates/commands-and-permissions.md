@@ -6,7 +6,7 @@ sidebar_position: 9
 This page lists every EcoCrates command and permission, so you can hand out keys, place crates, and control who can open what. All commands run under `/ecocrates`, `/crates`, `/crate`, `/key`, or `/keys`.
 
 :::info
-Every `/ecocrates envoy <sub>` command below is also available as `/ecoenvoy <sub>`.
+Every `/ecocrates envoy <sub>` command below is also available as `/ecoenvoy <sub>`, or its aliases `/envoy` and `/envoys`.
 :::
 
 ## Commands
@@ -22,6 +22,7 @@ Every `/ecocrates envoy <sub>` command below is also available as `/ecoenvoy <su
 | `/ecocrates giveall <key\|envoy\|pouch> <id> [variant] [amount]` | Same as `give`, for all online players | `ecocrates.command.giveall` |
 | `/ecocrates giveoffline <key\|envoy\|pouch> <id> [variant] [amount]` | Same as `give`, for all online and offline players | `ecocrates.command.giveoffline` |
 | `/ecocrates take <player> <key\|envoy\|pouch> <id> [variant] [amount]` | Takes keys or items from an online player | `ecocrates.command.take` |
+| `/ecocrates send <player> <key name> [amount]` | Sends some of your virtual keys to another player. The key is matched by its name, not its ID, and must have `tradeable: true` | `ecocrates.command.send` |
 | `/ecocrates keys` | View your keys | `ecocrates.command.keys` |
 | `/ecocrates preview <crate\|pouch> <id>` | Opens the preview for a crate or pouch | `ecocrates.command.preview` |
 | `/ecocrates open <crate> [player]` | Opens a crate using virtual keys | `ecocrates.command.open` |
@@ -58,6 +59,7 @@ If a crate or envoy ID is itself `key`, `envoy`, `pouch` or `crate`, only the ne
 | --- | --- |
 | `ecocrates.open.<crate>` | Permission to open a specific crate |
 | `ecocrates.open.*` | Permission to open all crates |
+| `ecocrates.break` | Break a placed crate by sneaking |
 | `ecocrates.pouch.<pouch>` | Permission to open a specific pouch. Given by default |
 | `ecocrates.pouch.*` | Permission to open all pouches |
 | `ecocrates.reroll.<crate>` | Permission to reroll the crate reward (if enabled). Given by default; negate to prevent rerolls |
@@ -73,9 +75,9 @@ You can create permissions that give players a chance multiplier for rewards, in
 
 ```yaml
 permission-multipliers:
-  - permission: ecocrates.multiplier.vip # The permission node
-    multiplier: 1.5 # The chance multiplier applied to eligible rewards
-    priority: 1 # Higher priority wins when a player has several, e.g. 2 beats 1
+  - permission: ecocrates.multiplier.vip # The permission node.
+    multiplier: 1.5 # The chance multiplier applied to eligible rewards.
+    priority: 1 # Higher priority wins when a player has several, e.g. 2 beats 1.
 ```
 
 :::info

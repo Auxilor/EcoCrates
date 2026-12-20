@@ -45,7 +45,7 @@ rolls:
     hide-placed-crate: true
 ```
 
-When enabled, the hologram and floating preview item are hidden from the player opening the crate for as long as the roll runs, then restored when it finishes. Only that player is affected - everyone else still sees the crate as normal.
+When enabled, the hologram and floating preview item are hidden from the player opening the crate for as long as the roll runs, then restored when it finishes. Only that player is affected: everyone else still sees the crate as normal.
 
 | Roll | Default |
 | --- | --- |
@@ -64,7 +64,7 @@ When enabled, the hologram and floating preview item are hidden from the player 
 
 The two that default to `true` are the ones that take over the crate's own space: `cycle` swaps the preview item for a cycling one, and `hologram` replaces the crate's hologram with its own. The rest leave the crate alone unless you turn the option on.
 
-`csgo`, `slot_machine`, `elimination`, `pick`, `choose`, and `instant` have no `hide-placed-crate` option, because they play out in a GUI or don't animate at all - the crate's hologram never gets in their way. Adding the option to their config section does nothing.
+`csgo`, `slot_machine`, `elimination`, `match`, `pick`, `choose`, and `instant` have no `hide-placed-crate` option, because they play out in a GUI or don't animate at all, so the crate's hologram never gets in their way. Adding the option to their config section does nothing.
 
 The option is also inert when there's no placed crate to hide, such as opening with `/ecocrates open` or a virtual key.
 
@@ -76,11 +76,11 @@ There's no card size to set. A losing reward is dealt at most `to-match - 1` cop
 
 The winner is decided before the roll starts, as it is for every roll except `choose`, so the card is dealt around it. What the player finds is genuinely on the card, though: the reveal at the end flips the rest face-up and those near misses are the cards they didn't scratch, not invented afterwards.
 
-`min-scratches` stops an anticlimactic instant win. If the set would complete too early, the winner is quietly moved under a card that hasn't been scratched yet - unscratched cards give nothing away, and past the floor the card behaves exactly as dealt. If the player stops scratching, `auto-scratch` scratches for them so the roll always finishes.
+`min-scratches` stops an anticlimactic instant win. If the set would complete too early, the winner is quietly moved under a card that hasn't been scratched yet. Unscratched cards give nothing away, and past the floor the card behaves exactly as dealt. If the player stops scratching, `auto-scratch` scratches for them so the roll always finishes.
 
 ## Choosing your own reward
 
-`choose` is the one roll where the winner isn't decided beforehand. It opens a GUI listing every reward the player is currently eligible to win (the same eligibility every other roll's weighted pick respects - permission-gated rewards that a player can't win never appear), paginated if there are more than fit on one page. Whichever one they click is what they win.
+`choose` is the one roll where the winner isn't decided beforehand. It opens a GUI listing every reward the player is currently eligible to win (the same eligibility every other roll's weighted pick respects, so permission-gated rewards that a player can't win never appear), paginated if there are more than fit on one page. Whichever one they click is what they win.
 
 With several rewards the player makes one choice per reward, the first reward plus each bonus reward. Bonus choices hide rewards that are `bonus-eligible: false`, and rewards already chosen `max-per-open` times. A bonus choice with nothing left to offer is dropped: it isn't given and isn't counted in `%reward_amount%`. The number of choices comes from `bonus-chances`, and any entry under `100` makes the number of choices random, so a crate that must be fully non-random uses only `100` entries.
 

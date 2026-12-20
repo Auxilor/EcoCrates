@@ -37,8 +37,8 @@ IDs may only contain lowercase letters, numbers, and underscores (a-z, 0-9, _). 
 
 ```yaml
 # === Basics: name and what the player wins ===
-name: "&bDiamond Sword" # The name of the reward
-win-effects: # The effects to run when the reward is won
+name: "&bDiamond Sword" # The name of the reward.
+win-effects: # The effects to run when the reward is won.
   - id: give_item
     args:
       item: diamond_sword sharpness:5 unbreaking:3
@@ -48,19 +48,19 @@ win-effects: # The effects to run when the reward is won
 
 # === Weight: chance and win limits ===
 weight:
-  permission-multipliers: true # If permission multipliers affect this reward's chance
-  value: 1 # The chance weight; supports maths and placeholders, e.g. %player_y% * 25
-max-wins: -1 # Max times any player can win this reward; -1 for unlimited
+  permission-multipliers: true # If permission multipliers affect this reward's chance.
+  value: 1 # The chance weight. Supports maths and placeholders, e.g. %player_y% * 25.
+max-wins: -1 # Max times any player can win this reward; -1 for unlimited.
 max-per-open: -1 # Optional. The most times this reward can be won in one open. -1 or missing means no limit.
 bonus-eligible: true # Optional. If false, this reward can only be the first reward of an open, never a bonus reward.
 rerollable: true # Optional. If false, winning this reward skips the reroll offer for that pick.
 
 # === Display: how it looks in the preview ===
 display:
-  name: "&bDiamond Sword" # The item name
-  item: diamond_sword sharpness:5 unbreaking:3 # The shown item
-  dont-keep-lore: false # Optional; true shows only the custom lore below
-  lore: # Supports %chance% and %weight% placeholders
+  name: "&bDiamond Sword" # The item name.
+  item: diamond_sword sharpness:5 unbreaking:3 # The shown item.
+  dont-keep-lore: false # Optional. True shows only the custom lore below.
+  lore: # Supports %chance% and %weight% placeholders.
     - "&fChance: &a%chance%%"
     - "&fWeight: &b%weight%"
 ```
@@ -70,8 +70,8 @@ display:
 The reward's name and the effects that run the moment it is won.
 
 ```yaml
-name: "&bDiamond Sword" # The name of the reward
-win-effects: # The effects to run when the reward is won
+name: "&bDiamond Sword" # The name of the reward.
+win-effects: # The effects to run when the reward is won.
   - id: give_item
     args:
       item: diamond_sword sharpness:5 unbreaking:3
@@ -93,9 +93,9 @@ How likely the reward is to be picked, and a cap on how many times it can be won
 
 ```yaml
 weight:
-  permission-multipliers: true # If permission multipliers affect this reward's chance
-  value: 1 # The chance weight; supports maths and placeholders, e.g. %player_y% * 25
-max-wins: -1 # Max times any player can win this reward; -1 for unlimited
+  permission-multipliers: true # If permission multipliers affect this reward's chance.
+  value: 1 # The chance weight. Supports maths and placeholders, e.g. %player_y% * 25.
+max-wins: -1 # Max times any player can win this reward; -1 for unlimited.
 ```
 
 :::info
@@ -108,10 +108,10 @@ The item shown for this reward in the preview GUI and roll animation.
 
 ```yaml
 display:
-  name: "&bDiamond Sword" # The item name
-  item: diamond_sword sharpness:5 unbreaking:3 # The shown item
-  dont-keep-lore: false # Optional; true shows only the custom lore below
-  lore: # Supports %chance% and %weight% placeholders
+  name: "&bDiamond Sword" # The item name.
+  item: diamond_sword sharpness:5 unbreaking:3 # The shown item.
+  dont-keep-lore: false # Optional. True shows only the custom lore below.
+  lore: # Supports %chance% and %weight% placeholders.
     - "&fChance: &a%chance%%"
     - "&fWeight: &b%weight%"
 ```
