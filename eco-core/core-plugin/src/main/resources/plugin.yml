@@ -52,6 +52,7 @@ permissions:
       ecocrates.command.giveall: true
       ecocrates.command.giveoffline: true
       ecocrates.command.top: true
+      ecocrates.command.send: true
       ecocrates.rewards.*: true
       ecocrates.break: true
       ecocrates.open.*: true
@@ -100,6 +101,9 @@ permissions:
     default: true
   ecocrates.command.keys:
     description: Allows viewing owned keys with /ecocrates keys
+    default: true
+  ecocrates.command.send:
+    description: Allows sending virtual keys to other players with /ecocrates send
     default: true
   ecocrates.command.set:
     description: Allows marking a block as a crate
