@@ -13,7 +13,7 @@ import wiki.ecohub.ecocrates.rewards.model.MultiRewardSettings
 import wiki.ecohub.ecocrates.rewards.service.BonusChances
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
-import wiki.ecohub.ecocrates.rewards.service.SourceTypes
+import wiki.ecohub.ecocrates.rewards.service.SourceType
 import org.bukkit.Location
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
@@ -37,7 +37,7 @@ class Crate(
     preview: (RewardSource) -> Menu,
     internal val services: CrateServices
 ) : KRegistrable, RewardSource, CrateApi {
-    override val sourceType = SourceTypes.CRATE
+    override val sourceType = SourceType.CRATE.id
 
     val sharedKey: SharedKey
         get() = definition.sharedKey
@@ -54,7 +54,7 @@ class Crate(
     override val rollHeight: Double
         get() = definition.placement.randomReward.height
 
-    val rollFactory: RollFactory<*>
+    val rollFactory: RollFactory
         get() = definition.rewards.rollFactory
 
     val permission: Permission

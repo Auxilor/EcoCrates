@@ -13,8 +13,8 @@ import java.util.concurrent.ThreadLocalRandom
  * [expressions] are the chance expressions, as percentages.
  */
 class BonusChances(val expressions: List<String>) {
-    @Suppress("U003")
-    val size: Int
+    /** The most bonus rewards one open can give. */
+    val maxBonuses: Int
         get() = expressions.size
 
     val isEmpty: Boolean

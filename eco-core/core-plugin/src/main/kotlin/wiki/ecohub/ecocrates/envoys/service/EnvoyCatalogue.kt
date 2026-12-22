@@ -26,7 +26,7 @@ class EnvoyCatalogue(
     override fun getRemainingCrates(): Int = sessions.remaining()
 
     override fun getTicksUntilStart(category: EnvoyCategoryApi): Int? =
-        find(category.id)?.let { sessions.ticksUntilStart(it) }
+        find(category.id)?.let { sessions.timers.ticksUntilStart(it) }
 
     override fun getCollected(player: OfflinePlayer): Int = sessions.active?.collectionsFor(player) ?: 0
 

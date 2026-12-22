@@ -66,10 +66,10 @@ class EnvoyPlaceholders(
     ): List<Placeholder> =
         listOf(
             PlayerlessPlaceholder(plugin, "envoy_${category.id}_time_to_start") {
-                sessions.ticksUntilStart(category)?.let { formatClock(it / TICKS_PER_SECOND) } ?: none()
+                sessions.timers.ticksUntilStart(category)?.let { formatClock(it / TICKS_PER_SECOND) } ?: none()
             },
             PlayerlessPlaceholder(plugin, "envoy_${category.id}_seconds_to_start") {
-                ((sessions.ticksUntilStart(category) ?: 0) / TICKS_PER_SECOND).coerceAtLeast(0).toString()
+                ((sessions.timers.ticksUntilStart(category) ?: 0) / TICKS_PER_SECOND).coerceAtLeast(0).toString()
             },
             PlayerlessPlaceholder(plugin, "envoy_${category.id}_name") {
                 category.name

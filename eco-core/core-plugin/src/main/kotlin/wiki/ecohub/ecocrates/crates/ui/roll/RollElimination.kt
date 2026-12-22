@@ -3,7 +3,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 import wiki.ecohub.ecocrates.crates.model.roll.GuiRollLayout
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -12,7 +11,6 @@ import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.helper.getConfigItem
 import wiki.ecohub.modules.menus.helper.menu
@@ -26,7 +24,7 @@ private const val WIN_PITCH = 1.4f
  * Shows a row of candidates and knocks them out one by one until only the winners remain.
  * With several rewards, each remaining candidate shows its own reward.
  */
-class RollElimination private constructor(
+class RollElimination(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -35,7 +33,6 @@ class RollElimination private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -136,14 +133,5 @@ class RollElimination private constructor(
 
     override fun onFinish() {
         player.closeInventory()
-    }
-
-    class Factory(private val plugin: EcoPlugin) : RollFactory<RollElimination>("elimination") {
-        override val isGuiRoll = true
-
-        override val maxRewards: Int
-            get() = GuiRollLayout.eliminationCapacity(plugin.configYml.getInt("rolls.elimination.candidates"))
-
-        override fun create(options: RollOptions): RollElimination = RollElimination(options)
     }
 }

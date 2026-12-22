@@ -4,7 +4,6 @@ import wiki.ecohub.ecocrates.crates.model.roll.RewardStagger
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.placed.PlacedCrate
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -24,7 +23,7 @@ private const val REVEAL_PITCH = 1.2f
  * crate's real hologram gets out of the way while this one plays. With several
  * rewards the hologram shows one block of lines per reward, locking in turn.
  */
-class RollHologram private constructor(
+class RollHologram(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -32,7 +31,6 @@ class RollHologram private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
     override val placedCrate: PlacedCrate? = options.placedCrate
 
@@ -112,11 +110,5 @@ class RollHologram private constructor(
     override fun onFinish() {
         hologram?.remove()
         hologram = null
-    }
-
-    object Factory : RollFactory<RollHologram>("hologram") {
-        override val maxRewards = 5
-
-        override fun create(options: RollOptions): RollHologram = RollHologram(options)
     }
 }

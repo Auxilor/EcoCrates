@@ -62,7 +62,7 @@ class CrateLoader(
         id: String,
         config: Config,
         sharedKey: SharedKey,
-        rollFactory: RollFactory<*>,
+        rollFactory: RollFactory,
         effects: CrateEffects
     ): Crate {
         val crate = Crate(
@@ -111,7 +111,7 @@ class CrateLoader(
         )
     )
 
-    private fun rewards(id: String, config: Config, rollFactory: RollFactory<*>) = CrateRewards(
+    private fun rewards(id: String, config: Config, rollFactory: RollFactory) = CrateRewards(
         rewards = config.getStrings("rewards").mapNotNull { rewardId ->
             references.rewards.find(rewardId).also { reward ->
                 if (reward == null) {
@@ -124,7 +124,7 @@ class CrateLoader(
         rollFactory = rollFactory
     )
 
-    private fun placement(id: String, config: Config, rollFactory: RollFactory<*>): CratePlacement {
+    private fun placement(id: String, config: Config, rollFactory: RollFactory): CratePlacement {
         val frames = config.getSubsections("placed.hologram.frames")
             .map { HologramFrame(it.getInt("tick"), it.getFormattedStrings("lines")) }
         val isShowingRandomReward = config.getBool("placed.random-reward.enabled")

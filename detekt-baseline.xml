@@ -1,14 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ComplexInterface:Roll.kt:Roll</ID>
-    <ID>F001:RollMatch.kt:RollMatch$mutableListOf&lt;Reward&gt;()</ID>
-    <ID>F009:EnvoySessionStore.kt:EnvoySessionStore$@Synchronized</ID>
-    <ID>PropertyUsedBeforeDeclaration:RollMatch.kt:RollMatch$gui</ID>
-    <ID>PropertyUsedBeforeDeclaration:RollPick.kt:RollPick$gui</ID>
-    <ID>TooGenericExceptionCaught:ActiveRolls.kt:ActiveRolls$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:RollSession.kt:RollSession$e: Exception</ID>
-    <ID>TooManyFunctions:EnvoySessions.kt:EnvoySessions</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

@@ -1,62 +1,15 @@
 package wiki.ecohub.ecocrates.envoys.service.session
 
-import wiki.ecohub.ecocrates.envoys.service.EnvoyCategory
-import wiki.ecohub.ecocrates.envoys.service.EnvoyRarity
 import org.bukkit.Bukkit
-import org.bukkit.Location
 import wiki.ecohub.core.platform.runGlobal
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.core.plugin.startup.Prerequisite
+import wiki.ecohub.ecocrates.envoys.service.EnvoyCategory
 import wiki.ecohub.game.entity.player.PlayerUtils
 import wiki.ecohub.game.world.isInLoadedChunk
 import wiki.ecohub.game.world.runOwned
-import java.time.LocalTime
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
-
-private fun placeEach(
-    plugin: EcoPlugin,
-    spawner: EnvoySpawner,
-    session: EnvoySession,
-    planned: List<Pair<EnvoyRarity, Location>>,
-    complete: () -> Unit
-) {
-    val pending = AtomicInteger(planned.size)
-
-    if (planned.isEmpty()) {
-        complete()
-    }
-
-    for ((rarity, candidate) in planned) {
-        plugin.scheduler.atLocation(candidate).run {
-            placeThen(spawner, session, rarity to candidate) {
-                if (pending.decrementAndGet() == 0) {
-                    plugin.scheduler.global().run { complete() }
-                }
-            }
-        }
-    }
-}
-
-private fun placeThen(
-    spawner: EnvoySpawner,
-    session: EnvoySession,
-    spawn: Pair<EnvoyRarity, Location>,
-    after: () -> Unit
-) {
-    try {
-        spawner.placeSpawn(session, spawn.first, spawn.second)
-    } finally {
-        after()
-    }
-}
 
 /**
  * The one place that knows whether an envoy is running.
- *
- * `placeEach`: Places each planned spawn on the region that owns it, then runs `complete` on the
- * global region once every placement has finished, or straight away if there are none.
  *
  * Only one session may be active globally. Starting one while another runs
  * fails - an admin or a schedule stepping on a live player-facing event
@@ -67,21 +20,17 @@ private fun placeThen(
 class EnvoySessions(
     private val plugin: EcoPlugin,
     private val store: EnvoySessionStore,
-    private val spawner: EnvoySpawner,
+    spawner: EnvoySpawner,
     private val onClose: () -> Unit
 ) {
     @Volatile
     var active: EnvoySession? = null
         private set
 
-    // Bookkeeping for the auto-start scheduler, per category.
-    private val lastStartTick = ConcurrentHashMap<String, Long>()
-    private val lastStartTime = ConcurrentHashMap<String, LocalTime>()
+    /** When each category last started. */
+    val timers = EnvoyTimers()
 
-    @Volatile
-    private var currentTick = 0L
-
-    private val starting = AtomicBoolean(false)
+    private val starter = EnvoyStarter(plugin, spawner, { active != null }, ::activate)
 
     fun isActive(categoryId: String? = null): Boolean {
         val session = active ?: return false
@@ -101,58 +50,8 @@ class EnvoySessions(
      * and [onResult] receives the outcome on the global region. Elsewhere both
      * are the outcome, and [onResult] runs before this returns.
      */
-    fun start(category: EnvoyCategory, onResult: (Boolean) -> Unit = {}): Boolean {
-        if (Prerequisite.HAS_FOLIA.isMet) {
-            return startRegionized(category, onResult)
-        }
-
-        val started = startNow(category)
-        onResult(started)
-        return started
-    }
-
-    private fun startNow(category: EnvoyCategory): Boolean {
-        if (active != null) {
-            return false
-        }
-
-        val session = EnvoySession(category, category.duration)
-
-        for (candidate in spawner.candidates(category)) {
-            val rarity = category.randomRarity() ?: continue
-
-            spawner.placeSpawn(session, rarity, candidate)
-        }
-
-        return activate(session)
-    }
-
-    private fun startRegionized(category: EnvoyCategory, onResult: (Boolean) -> Unit): Boolean {
-        if (active != null || !starting.compareAndSet(false, true)) {
-            onResult(false)
-            return false
-        }
-
-        Bukkit.getServer().runGlobal(plugin) {
-            val session = EnvoySession(category, category.duration)
-            val planned = spawner.candidates(category).mapNotNull { candidate ->
-                category.randomRarity()?.let { it to candidate }
-            }
-
-            placeEach(plugin, spawner, session, planned) {
-                val started = active == null && activate(session)
-
-                if (!started) {
-                    session.despawnAll()
-                }
-
-                starting.set(false)
-                onResult(started)
-            }
-        }
-
-        return true
-    }
+    fun start(category: EnvoyCategory, onResult: (Boolean) -> Unit = {}): Boolean =
+        starter.start(category, onResult)
 
     private fun activate(session: EnvoySession): Boolean {
         val category = session.category
@@ -167,7 +66,7 @@ class EnvoySessions(
         session.totalSpawned = session.spawns.size
 
         active = session
-        markStarted(category.id)
+        timers.markStarted(category.id)
         store.save(session)
 
         category.triggerStartEffects(session.totalSpawned)
@@ -227,7 +126,7 @@ class EnvoySessions(
     }
 
     fun tick(tick: Int) {
-        currentTick++
+        timers.advance()
 
         val session = active ?: return
 
@@ -269,7 +168,7 @@ class EnvoySessions(
         }
 
         active = session
-        markStarted(session.category.id)
+        timers.markStarted(session.category.id)
         store.save(session)
     }
 
@@ -278,7 +177,7 @@ class EnvoySessions(
      * intact so [restore] can bring the session back.
      */
     fun shutdown() {
-        starting.set(false)
+        starter.reset()
 
         val session = active ?: return
 
@@ -288,30 +187,4 @@ class EnvoySessions(
         active = null
     }
 
-    fun markStarted(categoryId: String) {
-        lastStartTick[categoryId] = currentTick
-        lastStartTime[categoryId] = LocalTime.now()
-    }
-
-    /**
-     * Undoes the scheduler bookkeeping from a start, so that a flare with
-     * reset-schedule: false leaves the category's own timer running.
-     */
-    fun clearStartMark(categoryId: String) {
-        lastStartTick.remove(categoryId)
-        lastStartTime.remove(categoryId)
-    }
-
-    fun lastStartTicks(categoryId: String): Long =
-        currentTick - (lastStartTick[categoryId] ?: 0L)
-
-    fun lastStartTime(categoryId: String): LocalTime? = lastStartTime[categoryId]
-
-    /**
-     * Ticks until this category next auto-starts, or null if it has no
-     * schedule. Returns 0 while a session is already running, since the
-     * schedule is skipped rather than queued.
-     */
-    fun ticksUntilStart(category: EnvoyCategory): Int? =
-        category.schedule.takeIf { it.isEnabled }?.ticksUntilNext(LocalTime.now(), lastStartTicks(category.id))
 }

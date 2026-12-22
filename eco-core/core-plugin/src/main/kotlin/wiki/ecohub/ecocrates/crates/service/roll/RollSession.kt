@@ -51,10 +51,8 @@ class RollSession(
 
             openingPlayers.add(player)
 
-            try {
-                roll.roll()
-            } catch (e: Exception) {
-                plugin.logger.log(Level.WARNING, "Error while starting roll for ${player.name}, cancelling", e)
+            runCatching { roll.roll() }.onFailure { error ->
+                plugin.logger.log(Level.WARNING, "Error while starting roll for ${player.name}, cancelling", error)
 
                 rollTask.cancel()
                 running.finish(true)

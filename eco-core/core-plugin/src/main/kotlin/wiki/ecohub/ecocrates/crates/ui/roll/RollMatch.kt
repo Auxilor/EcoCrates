@@ -3,7 +3,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 import wiki.ecohub.ecocrates.crates.model.roll.ChoiceRolls
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -12,10 +11,10 @@ import org.bukkit.Material
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.helper.getConfigItem
 import wiki.ecohub.modules.menus.helper.menu
+import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
@@ -52,7 +51,7 @@ private const val SET_PITCH_RANGE = 0.6
  * In `moveWinnerElsewhere`: Straight swap, so the cards are only ever rearranged - every reward keeps
  * the number of copies it was dealt, and no loser can grow into a set.
  */
-class RollMatch private constructor(
+class RollMatch(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -61,7 +60,6 @@ class RollMatch private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -92,16 +90,11 @@ class RollMatch private constructor(
     private val losingCards = run {
         val capacity = ChoiceRolls.matchLoserCapacity(toMatch = toMatch, rewards = rewards.size)
         val copies = fillerRewards.associateWithTo(mutableMapOf()) { 0 }
-        val dealt = mutableListOf<Reward>()
-        var next = copies.filterValues { it < maxCopiesPerFiller }.keys.randomOrNull()
 
-        while (dealt.size < capacity && next != null) {
-            copies[next] = copies.getValue(next) + 1
-            dealt.add(next)
-            next = copies.filterValues { it < maxCopiesPerFiller }.keys.randomOrNull()
-        }
-
-        dealt
+        generateSequence { copies.filterValues { it < maxCopiesPerFiller }.keys.randomOrNull() }
+            .onEach { copies[it] = copies.getValue(it) + 1 }
+            .take(capacity)
+            .toList()
     }
 
     private val cardCount = losingCards.size + rewards.size * toMatch
@@ -182,8 +175,8 @@ class RollMatch private constructor(
                         }
                     }
 
-                    onLeftClick { _, _, _ ->
-                        scratch(index)
+                    onLeftClick { _, _, menu ->
+                        scratch(index, menu)
                     }
                 }
             )
@@ -194,7 +187,7 @@ class RollMatch private constructor(
         }
     }
 
-    private fun scratch(index: Int) {
+    private fun scratch(index: Int, menu: Menu) {
         if (hasMatched() || scratched[index]) {
             return
         }
@@ -232,7 +225,7 @@ class RollMatch private constructor(
             }
         }
 
-        gui.refresh(player)
+        menu.refresh(player)
     }
 
     private fun setProgressAt(index: Int): Int =
@@ -277,7 +270,7 @@ class RollMatch private constructor(
             scratched.indices
                 .filter { !scratched[it] }
                 .randomOrNull()
-                ?.let { scratch(it) }
+                ?.let { scratch(it, gui) }
         }
     }
 
@@ -285,14 +278,5 @@ class RollMatch private constructor(
 
     override fun onFinish() {
         player.closeInventory()
-    }
-
-    class Factory(private val plugin: EcoPlugin) : RollFactory<RollMatch>("match") {
-        override val isGuiRoll = true
-
-        override val maxRewards: Int
-            get() = ChoiceRolls.matchCapacity(ChoiceRolls.matchToMatch(plugin.configYml.getInt("rolls.match.to-match")))
-
-        override fun create(options: RollOptions): RollMatch = RollMatch(options)
     }
 }

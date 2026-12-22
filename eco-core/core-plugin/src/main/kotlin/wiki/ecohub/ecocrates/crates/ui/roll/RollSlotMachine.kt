@@ -3,7 +3,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 import wiki.ecohub.ecocrates.crates.model.roll.GuiRollLayout
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -27,7 +26,7 @@ private const val WIN_PITCH = 1.4f
  * one payline per reward: the middle reel row first, then the rows above and below it.
  * Each payline ends showing its reward on every reel.
  */
-class RollSlotMachine private constructor(
+class RollSlotMachine(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -36,7 +35,6 @@ class RollSlotMachine private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -160,14 +158,6 @@ class RollSlotMachine private constructor(
 
     override fun onFinish() {
         player.closeInventory()
-    }
-
-    object Factory : RollFactory<RollSlotMachine>("slot_machine") {
-        override val isGuiRoll = true
-
-        override val maxRewards = GuiRollLayout.slotMachineCapacity
-
-        override fun create(options: RollOptions): RollSlotMachine = RollSlotMachine(options)
     }
 }
 

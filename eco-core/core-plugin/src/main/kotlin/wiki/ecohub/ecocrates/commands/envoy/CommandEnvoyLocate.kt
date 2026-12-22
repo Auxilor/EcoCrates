@@ -9,7 +9,6 @@ import org.bukkit.Location
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import wiki.ecohub.core.command.CommandBuilder
-import wiki.ecohub.core.plugin.startup.Prerequisite
 import wiki.ecohub.game.world.TeleportationService
 import wiki.ecohub.ui.text.StringUtils
 
@@ -70,17 +69,11 @@ private fun CommandServices.locateLine(number: Int, spawn: SpawnedEnvoy): TextCo
     }
 }
 
-@Suppress("F004")
 private fun CommandServices.teleport(player: Player, location: Location, message: String) {
-    if (Prerequisite.HAS_FOLIA.isMet) {
-        TeleportationService.teleport(player, location)
-            .thenAccept { player.sendMessage(message) }
-            .exceptionally { error ->
-                plugin.logger.warning("Could not teleport to envoy: $error")
-                null
-            }
-    } else {
-        player.teleport(location)
-        player.sendMessage(message)
-    }
+    TeleportationService.teleport(player, location)
+        .thenAccept { player.sendMessage(message) }
+        .exceptionally { error ->
+            plugin.logger.warning("Could not teleport to envoy: $error")
+            null
+        }
 }

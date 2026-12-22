@@ -27,8 +27,8 @@ class EnvoyScheduler(
             categories().firstOrNull { category ->
                 category.schedule.isEnabled && category.schedule.isDueAt(
                     now,
-                    sessions.lastStartTime(category.id),
-                    sessions.lastStartTicks(category.id)
+                    sessions.timers.lastStartTime(category.id),
+                    sessions.timers.lastStartTicks(category.id)
                 )
             }
         }

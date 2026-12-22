@@ -3,7 +3,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 import wiki.ecohub.ecocrates.crates.model.roll.RewardStagger
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -29,7 +28,7 @@ private const val AMBIENT_VOLUME = 0.6f
  * be any vanilla type or a custom entity from another plugin. With several rewards the
  * one courier carries them all and hands them over one after another.
  */
-class RollDelivery private constructor(
+class RollDelivery(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -38,7 +37,6 @@ class RollDelivery private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -197,11 +195,5 @@ class RollDelivery private constructor(
 
         courier?.remove()
         courier = null
-    }
-
-    object Factory : RollFactory<RollDelivery>("delivery") {
-        override val maxRewards = Int.MAX_VALUE
-
-        override fun create(options: RollOptions): RollDelivery = RollDelivery(options)
     }
 }

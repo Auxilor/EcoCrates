@@ -21,7 +21,6 @@ interface SessionSource {
      * @param player The opening player.
      * @param context Where and how the open happens.
      * @param rewards The rewards the roll shows.
-     * @param isReroll If the roll replays one pick after a reroll.
      * @param pickContext Where [rewards] sit in the open.
      * @return The roll, not yet started.
      */
@@ -29,7 +28,6 @@ interface SessionSource {
         player: Player,
         context: OpenContext,
         rewards: List<Reward>,
-        isReroll: Boolean,
         pickContext: RollPickContext
     ): Roll
 

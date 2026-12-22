@@ -42,11 +42,10 @@ class ActiveRolls(
             val roll = active.remove(uuid) ?: continue
 
             roll.player.runOwned(plugin) {
-                try {
-                    roll.finalize(queueForLater)
-                } catch (e: Exception) {
+                runCatching { roll.finalize(queueForLater) }.onFailure { error ->
                     plugin.logger.warning(
-                        "Error while force-finishing a crate roll: ${e.javaClass.simpleName}: ${e.message.orEmpty()}"
+                        "Error while force-finishing a crate roll: " +
+                            "${error.javaClass.simpleName}: ${error.message.orEmpty()}"
                     )
                 }
             }

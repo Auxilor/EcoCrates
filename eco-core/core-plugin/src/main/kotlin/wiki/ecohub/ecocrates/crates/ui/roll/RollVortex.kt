@@ -2,7 +2,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -11,7 +10,6 @@ import org.bukkit.Sound
 import org.bukkit.entity.Item
 import org.bukkit.entity.Player
 import org.bukkit.util.Vector
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.teleportRegionAware
 import wiki.ecohub.math.NumberUtils
 import wiki.ecohub.math.lerp
@@ -32,7 +30,7 @@ private const val EJECT_PITCH = 0.6f
  * It throws out one loser per pass, keeping the winners until the funnel closes.
  * The funnel is topped up with filler rewards. One slot is reserved for each winning reward.
  */
-class RollVortex private constructor(
+class RollVortex(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -41,7 +39,6 @@ class RollVortex private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -163,12 +160,5 @@ class RollVortex private constructor(
     override fun onFinish() {
         orbiting.forEach { it.remove() }
         ejected.forEach { it.remove() }
-    }
-
-    class Factory(private val plugin: EcoPlugin) : RollFactory<RollVortex>("vortex") {
-        override val maxRewards: Int
-            get() = RingItems.capacity(plugin.configYml.getInt("rolls.vortex.items"))
-
-        override fun create(options: RollOptions): RollVortex = RollVortex(options)
     }
 }

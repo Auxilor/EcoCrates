@@ -73,7 +73,7 @@ class PouchLoader(
         rollFactory = rollFactory(id, config)
     )
 
-    private fun rollFactory(id: String, config: Config): RollFactory<*> {
+    private fun rollFactory(id: String, config: Config): RollFactory {
         val rolls = references.rolls
         val resolution = RollValidation.resolveGuiRoll(config.getString("roll")) { rolls[it]?.isGuiRoll }
         resolution.warning?.let { plugin.logger.warning("Pouch '$id' $it") }

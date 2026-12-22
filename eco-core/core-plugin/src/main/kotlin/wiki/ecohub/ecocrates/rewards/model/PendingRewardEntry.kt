@@ -1,6 +1,6 @@
 package wiki.ecohub.ecocrates.rewards.model
 
-import wiki.ecohub.ecocrates.rewards.service.SourceTypes
+import wiki.ecohub.ecocrates.rewards.service.SourceType
 
 private const val PART_COUNT = 3
 
@@ -25,7 +25,7 @@ data class PendingRewardEntry(
             }
 
             return when (parts.size) {
-                2 -> PendingRewardEntry(sourceType = SourceTypes.CRATE, sourceId = parts[0], rewardId = parts[1])
+                2 -> PendingRewardEntry(sourceType = SourceType.CRATE.id, sourceId = parts[0], rewardId = parts[1])
                 PART_COUNT -> PendingRewardEntry(sourceType = parts[0], sourceId = parts[1], rewardId = parts[2])
                 else -> null
             }

@@ -7,8 +7,8 @@ class RewardSources(
 ) {
     fun resolve(sourceType: String, id: String): RewardSource? =
         when (sourceType) {
-            SourceTypes.CRATE -> findCrate(id)
-            SourceTypes.POUCH -> findPouch(id)
+            SourceType.CRATE.id -> findCrate(id)
+            SourceType.POUCH.id -> findPouch(id)
             else -> null
         }
 }

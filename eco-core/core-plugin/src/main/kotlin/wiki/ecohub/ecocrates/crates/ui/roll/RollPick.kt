@@ -3,7 +3,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 import wiki.ecohub.ecocrates.crates.model.roll.ChoiceRolls
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -15,6 +14,7 @@ import org.bukkit.inventory.ItemStack
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.helper.getConfigItem
 import wiki.ecohub.modules.menus.helper.menu
+import wiki.ecohub.modules.menus.menu.Menu
 import wiki.ecohub.modules.menus.helper.slot
 import wiki.ecohub.modules.menus.slot.mask.FillerMask
 import wiki.ecohub.modules.menus.slot.mask.MaskItems
@@ -28,7 +28,7 @@ private const val TICK_SOUND_INTERVAL = 10
  * A row of boxes: the player picks one box per reward, and each picked box reveals the next reward
  * in the order picked. The boxes the player didn't pick then open to show near misses.
  */
-class RollPick private constructor(
+class RollPick(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -37,7 +37,6 @@ class RollPick private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -98,8 +97,8 @@ class RollPick private constructor(
                         }
                     }
 
-                    onLeftClick { _, _, _ ->
-                        pick(index)
+                    onLeftClick { _, _, menu ->
+                        pick(index, menu)
                     }
                 }
             )
@@ -112,14 +111,14 @@ class RollPick private constructor(
 
     private fun hasPickedAll(): Boolean = picksMade >= rewards.size
 
-    private fun pick(index: Int) {
+    private fun pick(index: Int, menu: Menu) {
         if (hasPickedAll() || revealedRewardIndex[index] != UNPICKED) {
             return
         }
 
         revealedRewardIndex[index] = picksMade
         picksMade++
-        gui.refresh(player)
+        menu.refresh(player)
 
         player.playSound(player.location, Sound.BLOCK_CHEST_OPEN, 1.0f, 1.0f)
         player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, WIN_PITCH)
@@ -145,7 +144,7 @@ class RollPick private constructor(
 
         if (tick >= autoPickTime) {
             while (!hasPickedAll()) {
-                pick(slotColumns.indices.filter { revealedRewardIndex[it] == UNPICKED }.random())
+                pick(slotColumns.indices.filter { revealedRewardIndex[it] == UNPICKED }.random(), gui)
             }
             return
         }
@@ -164,13 +163,5 @@ class RollPick private constructor(
 
     private companion object {
         const val UNPICKED = -1
-    }
-
-    object Factory : RollFactory<RollPick>("pick") {
-        override val isGuiRoll = true
-
-        override val maxRewards = ChoiceRolls.PICK_MAX_REWARDS
-
-        override fun create(options: RollOptions): RollPick = RollPick(options)
     }
 }

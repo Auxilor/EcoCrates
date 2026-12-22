@@ -3,7 +3,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 import wiki.ecohub.ecocrates.crates.model.roll.RewardLine
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -18,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger
 
 private const val ARRIVAL_DISTANCE = 0.1
 
-class RollQuick private constructor(
+class RollQuick(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -27,7 +26,6 @@ class RollQuick private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -99,11 +97,5 @@ class RollQuick private constructor(
 
     override fun onFinish() {
         risingItems.forEach { it.item.remove() }
-    }
-
-    object Factory : RollFactory<RollQuick>("quick") {
-        override val maxRewards = 5
-
-        override fun create(options: RollOptions): RollQuick = RollQuick(options)
     }
 }

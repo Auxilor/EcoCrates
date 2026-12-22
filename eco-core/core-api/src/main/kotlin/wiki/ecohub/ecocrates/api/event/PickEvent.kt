@@ -12,7 +12,6 @@ interface PickEvent {
         get() = pick.pickNumber
 
     /** If the pick was an extra one beyond the first. */
-    @Suppress("U003")
     val isBonus: Boolean
         get() = pick.isBonus
 }

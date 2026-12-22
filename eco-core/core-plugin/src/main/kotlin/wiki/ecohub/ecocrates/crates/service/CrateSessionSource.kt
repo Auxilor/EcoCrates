@@ -32,10 +32,9 @@ class CrateSessionSource(
         player: Player,
         context: OpenContext,
         rewards: List<Reward>,
-        isReroll: Boolean,
         pickContext: RollPickContext
     ): Roll = crate.rollFactory.create(
-        RollOptions(rewards, crate, player, context, isReroll, state.rollEnvironment)
+        RollOptions(rewards, crate, player, context, state.rollEnvironment)
             .apply { this.pickContext = pickContext }
     )
 

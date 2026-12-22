@@ -1,33 +1,17 @@
 package wiki.ecohub.ecocrates.rewards.service
 
+import org.bukkit.entity.Player
 import wiki.ecohub.ecocrates.rewards.model.MultiRewardSettings
 import wiki.ecohub.ecocrates.rewards.model.PickRule
 import wiki.ecohub.ecocrates.rewards.model.PickRules
-import org.bukkit.entity.Player
-import wiki.ecohub.math.weight.weightedRandom
-
-/** The source-type IDs used in pending-reward storage and permissions. */
-@Suppress("U001")
-object SourceTypes {
-    const val CRATE = "crate"
-    const val POUCH = "pouch"
-}
 
 /**
  * Anything a roll can be run for: a crate or a pouch.
  * Rolls only ever talk to this, never to a concrete type.
  */
-@Suppress("ComplexInterface")
-interface RewardSource {
-    val id: String
-
+interface RewardSource : RewardPool {
     /** The formatted display name. */
     val name: String
-
-    /** One of [SourceTypes]. */
-    val sourceType: String
-
-    val rewards: List<Reward>
 
     /** How far above the roll location world-based rolls should hover items. */
     val rollHeight: Double
@@ -43,19 +27,6 @@ interface RewardSource {
     /** Gives [reward] to [player] (or queues it if they're offline), firing events and finish-effects. */
     fun handleFinish(player: Player, reward: Reward)
 
-    fun getRewardWeights(player: Player): List<RewardWeight> =
-        rewards.map { it.getRewardWeight(player) }
-
-    fun getRandomReward(player: Player): Reward =
-        pickRandomReward(getRewardWeights(player))
-
-    fun getRandomRewards(player: Player, amount: Int): List<Reward> {
-        val weights = getRewardWeights(player)
-        return List(amount.coerceAtLeast(0)) { pickRandomReward(weights) }
-    }
-
-    fun hasRanOutOfRewards(player: Player): Boolean =
-        rewards.all { it.getWeight(player) <= 0 }
 }
 
 /**
@@ -103,10 +74,3 @@ internal fun pickRule(player: Player): PickRule<Reward> = PickRule(
     isBonusEligible = { it.isBonusEligible },
     maxWinsLeft = { if (it.maxWins > 0) it.maxWins - it.getWins(player) else Int.MAX_VALUE }
 )
-
-private fun RewardSource.pickRandomReward(weights: List<RewardWeight>): Reward =
-    weights.filter { it.weight > 0 }
-        .ifEmpty { weights }
-        .weightedRandom { it.effectiveWeight }
-        ?.reward
-        ?: error("$sourceType '$id' has no rewards")

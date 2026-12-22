@@ -25,7 +25,7 @@ class PouchRewards(
     val rewards: List<Reward>,
     val bonusChances: BonusChances,
     val multiRewardSettings: MultiRewardSettings,
-    val rollFactory: RollFactory<*>
+    val rollFactory: RollFactory
 )
 
 /** Who can open a pouch and what it costs. */

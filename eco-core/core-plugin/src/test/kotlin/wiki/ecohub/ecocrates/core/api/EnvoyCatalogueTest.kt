@@ -46,7 +46,7 @@ class EnvoyCatalogueTest {
         every { session.category } returns category
         every { session.collectionsFor(player) } returns 2
         every { sessions.remaining() } returns 5
-        every { sessions.ticksUntilStart(category) } returns 40
+        every { sessions.timers } returns mockk { every { ticksUntilStart(category) } returns 40 }
         assertSame(expected = category, actual = catalogue.getActive())
         assertEquals(expected = 5, actual = catalogue.getRemainingCrates())
         assertEquals(expected = 2, actual = catalogue.getCollected(player))

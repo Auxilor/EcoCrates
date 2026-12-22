@@ -37,25 +37,29 @@ class EnvoySessionStore(
      * Collection counts drive the top-collector placeholder and the
      * end-effects, so a reload mid-session must not reset the scoreboard.
      */
-    @Synchronized
-    fun save(session: EnvoySession?) {
-        if (session == null) {
-            clear()
-            return
-        }
-
-        envoySessionYml["session.category"] = session.category.id
-        envoySessionYml["session.ticks-remaining"] = session.ticksRemaining
-        envoySessionYml["session.total-spawned"] = session.totalSpawned
-        envoySessionYml["session.spawns"] = session.spawns.map { spawn ->
+    fun save(session: EnvoySession) {
+        val spawns = session.spawns.map { spawn ->
             mapOf(
                 "location" to spawn.blockLocation.toShortString(),
                 "rarity" to spawn.rarity.id
             )
         }
+        val collections = session.collectionEntries().mapKeys { "collections.${it.key}" }
 
-        for ((uuid, amount) in session.collectionEntries()) {
-            envoySessionYml["session.collections.$uuid"] = amount
+        write(
+            mapOf(
+                "category" to session.category.id,
+                "ticks-remaining" to session.ticksRemaining,
+                "total-spawned" to session.totalSpawned,
+                "spawns" to spawns
+            ) + collections
+        )
+    }
+
+    @Synchronized
+    private fun write(values: Map<String, Any>) {
+        for ((key, value) in values) {
+            envoySessionYml["session.$key"] = value
         }
 
         envoySessionYml.save()

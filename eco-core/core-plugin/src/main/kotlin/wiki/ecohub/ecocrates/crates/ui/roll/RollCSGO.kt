@@ -3,7 +3,6 @@ package wiki.ecohub.ecocrates.crates.ui.roll
 import wiki.ecohub.ecocrates.crates.model.roll.GuiRollLayout
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -25,7 +24,7 @@ import wiki.ecohub.modules.menus.slot.mask.MaskItems
  * and the lanes stop in turn from the top down. Each lane stops with its reward
  * under the selector.
  */
-class RollCSGO private constructor(
+class RollCSGO(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -34,7 +33,6 @@ class RollCSGO private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -158,13 +156,5 @@ class RollCSGO private constructor(
 
     override fun onFinish() {
         player.closeInventory()
-    }
-
-    object Factory : RollFactory<RollCSGO>("csgo") {
-        override val isGuiRoll = true
-
-        override val maxRewards = GuiRollLayout.CSGO_MAX_LANES
-
-        override fun create(options: RollOptions): RollCSGO = RollCSGO(options)
     }
 }

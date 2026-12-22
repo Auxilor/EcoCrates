@@ -4,7 +4,6 @@ import wiki.ecohub.ecocrates.crates.model.roll.RewardLine
 import wiki.ecohub.ecocrates.crates.model.roll.RewardStagger
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.envoys.ui.EnvoyFireworks
 import wiki.ecohub.ecocrates.rewards.service.Reward
@@ -34,7 +33,7 @@ private const val REVEAL_PITCH = 0.8f
  * and a lightning strike reveals the winner. Lightning is cosmetic - nothing burns.
  * With several rewards the items rise side by side and are struck in turn, left to right.
  */
-class RollStrike private constructor(
+class RollStrike(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -43,7 +42,6 @@ class RollStrike private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -164,11 +162,5 @@ class RollStrike private constructor(
 
     override fun onFinish() {
         strikeItems.forEach { it.item.remove() }
-    }
-
-    object Factory : RollFactory<RollStrike>("strike") {
-        override val maxRewards = 5
-
-        override fun create(options: RollOptions): RollStrike = RollStrike(options)
     }
 }

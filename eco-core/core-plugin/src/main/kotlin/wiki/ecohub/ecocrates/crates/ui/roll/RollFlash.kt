@@ -5,7 +5,6 @@ import wiki.ecohub.ecocrates.crates.model.roll.RewardLine
 import wiki.ecohub.ecocrates.crates.model.roll.RewardStagger
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -24,7 +23,7 @@ private const val FLASH_INTERVAL = 5
 private const val SOUND_INTERVAL = 4
 private const val FLASH_PITCH = 0.5f
 
-class RollFlash private constructor(
+class RollFlash(
     options: RollOptions
 ) : Roll {
     private val plugin = options.environment.plugin
@@ -33,7 +32,6 @@ class RollFlash private constructor(
     override val source: RewardSource = options.source
     override val player: Player = options.player
     override val location: Location = options.location
-    override val isReroll: Boolean = options.isReroll
     override val method: OpenMethod = options.method
 
     override val reward: Reward = rewards.first()
@@ -164,11 +162,5 @@ class RollFlash private constructor(
         }
 
         flashItems.forEach { it.item.remove() }
-    }
-
-    object Factory : RollFactory<RollFlash>("flash") {
-        override val maxRewards = 5
-
-        override fun create(options: RollOptions): RollFlash = RollFlash(options)
     }
 }

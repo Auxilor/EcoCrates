@@ -99,7 +99,7 @@ class FlareListener(
         cooldowns.applyFlare(player, categoryId, flare.cooldownTicks)
 
         if (!flare.resetsSchedule) {
-            sessions.clearStartMark(categoryId)
+            sessions.timers.clearStartMark(categoryId)
         }
 
         player.sendMessage(

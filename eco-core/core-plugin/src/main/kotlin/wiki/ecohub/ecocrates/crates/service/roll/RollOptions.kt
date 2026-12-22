@@ -20,7 +20,6 @@ class RollOptions(
     val source: RewardSource,
     val player: Player,
     val context: OpenContext,
-    val isReroll: Boolean,
     val environment: RollEnvironment
 ) {
     /** The roll's main reward. */

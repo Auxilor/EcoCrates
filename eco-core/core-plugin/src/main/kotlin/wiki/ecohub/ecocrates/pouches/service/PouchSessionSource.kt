@@ -29,10 +29,9 @@ class PouchSessionSource(
         player: Player,
         context: OpenContext,
         rewards: List<Reward>,
-        isReroll: Boolean,
         pickContext: RollPickContext
     ): Roll = pouch.rollFactory.create(
-        RollOptions(rewards, pouch, player, context, isReroll, environment)
+        RollOptions(rewards, pouch, player, context, environment)
             .apply { this.pickContext = pickContext }
     )
 

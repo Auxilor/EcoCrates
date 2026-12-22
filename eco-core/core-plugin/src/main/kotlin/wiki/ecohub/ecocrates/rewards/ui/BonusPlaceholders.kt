@@ -79,7 +79,7 @@ object BonusPlaceholders {
     fun hasPlaceholder(text: String): Boolean =
         text.contains(MAX_REWARDS) || text.contains(BONUS_CHANCE_PREFIX)
 
-    private fun maxRewards(source: RewardSource): Int = 1 + source.bonusChances.size
+    private fun maxRewards(source: RewardSource): Int = 1 + source.bonusChances.maxBonuses
 
     private fun replaceMaxRewards(text: String, maxRewards: Int): String =
         text.replace(oldValue = MAX_REWARDS, newValue = maxRewards.toString())

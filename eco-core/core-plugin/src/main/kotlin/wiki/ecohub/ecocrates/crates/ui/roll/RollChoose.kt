@@ -4,7 +4,6 @@ import wiki.ecohub.ecocrates.crates.model.roll.ChoiceSequence
 import wiki.ecohub.ecocrates.crates.service.OpenMethod
 import wiki.ecohub.ecocrates.crates.service.roll.ChoiceRoll
 import wiki.ecohub.ecocrates.crates.service.roll.Roll
-import wiki.ecohub.ecocrates.crates.service.roll.RollFactory
 import wiki.ecohub.ecocrates.crates.service.roll.RollOptions
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
@@ -47,7 +46,7 @@ private const val TICK_VOLUME = 0.7f
  * option stay empty, as they always have. With several choices each option slot shows whatever the
  * current choice offers there, and the pages are sized for every reward the player could win.
  */
-class RollChoose private constructor(
+class RollChoose(
     private val options: RollOptions
 ) : Roll, ChoiceRoll {
     private val plugin = options.environment.plugin
@@ -60,9 +59,6 @@ class RollChoose private constructor(
 
     override val location: Location
         get() = options.location
-
-    override val isReroll: Boolean
-        get() = options.isReroll
 
     override val method: OpenMethod
         get() = options.method
@@ -207,15 +203,5 @@ class RollChoose private constructor(
 
     override fun onFinish() {
         player.closeInventory()
-    }
-
-    object Factory : RollFactory<RollChoose>("choose") {
-        override val isGuiRoll = true
-
-        /** Unlimited: each choice offers whatever the open's pick rules still allow. */
-        override val maxRewards = Int.MAX_VALUE
-
-        override fun create(options: RollOptions): RollChoose =
-            RollChoose(options)
     }
 }

@@ -203,7 +203,6 @@ class OpenSession(
             player = player,
             context = context,
             rewards = batch.map { it.reward },
-            isReroll = isReroll,
             pickContext = RollPickContext(
                 bonusSlots = batch.map { it.isBonus },
                 otherPicks = others.map { it.reward },

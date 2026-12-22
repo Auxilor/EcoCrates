@@ -13,7 +13,7 @@ import wiki.ecohub.ecocrates.rewards.model.MultiRewardSettings
 import wiki.ecohub.ecocrates.rewards.service.BonusChances
 import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.ecocrates.rewards.service.RewardSource
-import wiki.ecohub.ecocrates.rewards.service.SourceTypes
+import wiki.ecohub.ecocrates.rewards.service.SourceType
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
@@ -44,7 +44,7 @@ class Pouch(
     preview: (RewardSource) -> Menu,
     private val services: PouchServices
 ) : RewardSource, KRegistrable, PouchApi {
-    override val sourceType = SourceTypes.POUCH
+    override val sourceType = SourceType.POUCH.id
 
     /** GUI rolls never read it. */
     override val rollHeight: Double = 0.0
@@ -62,7 +62,7 @@ class Pouch(
     override val multiRewardSettings: MultiRewardSettings
         get() = definition.rewards.multiRewardSettings
 
-    val rollFactory: RollFactory<*>
+    val rollFactory: RollFactory
         get() = definition.rewards.rollFactory
 
     val item: PouchItem
