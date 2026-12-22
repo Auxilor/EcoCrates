@@ -3,6 +3,7 @@ package wiki.ecohub.ecocrates.core.permission
 import org.bukkit.Bukkit
 import org.bukkit.permissions.Permission
 import org.bukkit.permissions.PermissionDefault
+import wiki.ecohub.core.platform.registerPermission
 
 /** Registers the per-entry permissions crates, rewards and pouches add under a wildcard parent. */
 object ChildPermissions {
@@ -18,8 +19,7 @@ object ChildPermissions {
         pluginManager.getPermission(name)?.let { return it }
 
         val permission = Permission(name, description, PermissionDefault.TRUE)
-        pluginManager.getPermission(parent)?.let { permission.addParent(it, true) }
-        pluginManager.addPermission(permission)
+        pluginManager.registerPermission(permission, pluginManager.getPermission(parent))
 
         return permission
     }
