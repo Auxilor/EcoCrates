@@ -34,7 +34,7 @@ class RollSession(
         val player = roll.player
         val running = RunningRoll(roll, onFinalize)
 
-        val rollTask = plugin.scheduler.on(player)
+        val rollTask = plugin.scheduler.onEntity(player)
             .onRetired { running.finish(false) }
             .runTimer({ task ->
                 running.tick()?.let { forced ->

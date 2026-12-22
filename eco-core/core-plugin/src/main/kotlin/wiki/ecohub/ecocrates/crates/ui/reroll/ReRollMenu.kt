@@ -63,7 +63,7 @@ class ReRollMenu(private val plugin: EcoPlugin) {
                 if (player.hasMetadata(META_KEY)) {
                     player.removeMetadata(META_KEY, plugin)
                 } else {
-                    plugin.scheduler.on(player)
+                    plugin.scheduler.onEntity(player)
                         .onRetired { session.accept(pick) }
                         .runLater(1) { session.accept(pick) }
                 }

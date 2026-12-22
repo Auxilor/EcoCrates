@@ -67,7 +67,7 @@ class RollSemiInstant private constructor(
 
     override fun onFinish() {
         items.forEach { item ->
-            plugin.scheduler.on(item).runLater(itemLifespan.toLong()) {
+            plugin.scheduler.onEntity(item).runLater(itemLifespan.toLong()) {
                 item.remove()
             }
         }

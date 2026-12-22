@@ -37,7 +37,7 @@ class PlacedCrateListener(
         try {
             clickPlacedCrate(event, player, block)
         } finally {
-            plugin.scheduler.on(player)
+            plugin.scheduler.onEntity(player)
                 .onRetired { preventDoubles.remove(player.uniqueId) }
                 .run { preventDoubles.remove(player.uniqueId) }
         }

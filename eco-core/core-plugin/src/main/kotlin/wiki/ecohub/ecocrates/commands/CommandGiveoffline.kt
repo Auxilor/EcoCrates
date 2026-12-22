@@ -30,7 +30,7 @@ internal fun CommandBuilder<CommandSender>.giveOfflineCommand(services: CommandS
         val (target, resolved) = services.targets.resolveGive(this, parsed)
 
         val givenOnline = Bukkit.getOnlinePlayers().map { online ->
-            services.plugin.scheduler.on(online)
+            services.plugin.scheduler.onEntity(online)
                 .onRetired { target.queueParsed(online, resolved) }
                 .run {
                     if (!target.giveParsed(online, resolved)) {
@@ -77,7 +77,7 @@ private fun CommandServices.queueAndHandToLateJoiner(
     target.queueParsed(offline, resolved)
 
     Bukkit.getPlayer(offline.uniqueId)?.let { joined ->
-        plugin.scheduler.on(joined).run {
+        plugin.scheduler.onEntity(joined).run {
             if (joined.isOnline) {
                 grantPending(joined)
             }

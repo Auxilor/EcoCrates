@@ -29,7 +29,7 @@ private fun placeEach(
     }
 
     for ((rarity, candidate) in planned) {
-        plugin.scheduler.at(candidate).run {
+        plugin.scheduler.atLocation(candidate).run {
             placeThen(spawner, session, rarity to candidate) {
                 if (pending.decrementAndGet() == 0) {
                     plugin.scheduler.global().run { complete() }

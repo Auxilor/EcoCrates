@@ -3,7 +3,7 @@ package wiki.ecohub.ecocrates.crates.integration
 import wiki.ecohub.ecocrates.crates.service.Crate
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.modules.leaderboards.leaderboard.Leaderboards
-import wiki.ecohub.modules.leaderboards.placeholder.registerCategoryTopPlaceholders
+import wiki.ecohub.modules.leaderboards.placeholder.registerCategoryPlaceholders
 import wiki.ecohub.modules.leaderboards.placeholder.registerStandardPlaceholders
 import wiki.ecohub.ui.text.formatEco
 
@@ -15,7 +15,7 @@ class CrateLeaderboards(
 ) {
     /** Registers `%ecocrates_top_opens_<crate>_<n>%`, once on enable. */
     fun registerTopPlaceholders() {
-        registerCategoryTopPlaceholders(
+        registerCategoryPlaceholders(
             plugin,
             plugin.langYml.getString("top.empty-position").formatEco(),
             listOf("opens")
