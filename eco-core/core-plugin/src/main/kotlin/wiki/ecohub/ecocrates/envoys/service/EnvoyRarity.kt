@@ -74,8 +74,12 @@ class EnvoyRarity(
     val compassColor: Color?
         get() = look.compass.color
 
+    /** A reward that [player] can still win, or null if none is left. */
     fun randomReward(player: Player): Reward? =
-        rewards.weightedRandom { it.getEffectiveWeight(player) }
+        rewards.map { it.getRewardWeight(player) }
+            .filter { it.weight > 0 }
+            .weightedRandom { it.effectiveWeight }
+            ?.reward
 
     fun triggerOpenEffects(player: Player, location: Location, reward: Reward) {
         drop.openEffects?.trigger(
