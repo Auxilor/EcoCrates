@@ -89,7 +89,7 @@ class EnvoySessions(
         val remaining = session.spawns.size
         val collected = session.collectedCount
         val topCollector = session.topCollector?.let { PlayerUtils.getSavedDisplayName(it) }
-            ?: plugin.langYml.getMessage("envoy-no-top-collector")
+            ?: plugin.langYml.getFormattedString("messages.envoy-no-top-collector")
         val topAmount = session.topCollectorAmount
 
         active = null

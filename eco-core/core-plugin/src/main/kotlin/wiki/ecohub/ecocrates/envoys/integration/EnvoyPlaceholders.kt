@@ -18,7 +18,7 @@ class EnvoyPlaceholders(
     private val categories: () -> Collection<EnvoyCategory>
 ) : PlaceholderSource {
     override fun externalPlaceholders(plugin: EcoPlugin): List<Placeholder> {
-        val none = { plugin.langYml.getMessage("envoy-placeholder-none") }
+        val none = { plugin.langYml.getFormattedString("messages.envoy-placeholder-none") }
 
         return activePlaceholders(plugin, none) + categories().flatMap { categoryPlaceholders(plugin, it, none) }
     }
