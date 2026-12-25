@@ -14,6 +14,8 @@ class EffectEndEnvoy(
 
     override val categories = setOf("special")
 
+    override val isPermanent = false
+
     override fun onTrigger(config: Config, data: TriggerData, compileData: NoCompileData): Boolean {
         if (!sessions.isActive()) {
             return false

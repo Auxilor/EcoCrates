@@ -19,6 +19,8 @@ class EffectStartEnvoy(
 
     override val categories = setOf("special")
 
+    override val isPermanent = false
+
     override val arguments = arguments {
         require(
             name = "category",
