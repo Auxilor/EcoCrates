@@ -33,7 +33,7 @@ class LoadContext(
      */
     fun <T> unknown(param: String, value: String, known: Collection<String>): T? {
         val alternatives = known.sorted().joinToString(", ")
-        violation(param, "'$value' not found - known: [$alternatives]")
+        violation(param, "$violationContext references unknown $param '$value' - known: [$alternatives]")
         return null
     }
 }
