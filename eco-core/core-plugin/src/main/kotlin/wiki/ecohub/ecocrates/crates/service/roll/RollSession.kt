@@ -25,6 +25,8 @@ class RollSession(
      * repeating tasks that throw, so without this the tick counter would never advance and the
      * roll would repeat the same tick (and its effects) forever.
      *
+     * The rewards of a player who leaves are queued: on Folia the player still counts as online here.
+     *
      * @param roll The roll to run.
      * @param onFinalize Runs after the roll has finished and the player is no
      * longer marked as opening. `forced` is true if the roll was aborted by an
@@ -35,7 +37,7 @@ class RollSession(
         val running = RunningRoll(roll, onFinalize)
 
         val rollTask = plugin.scheduler.onEntity(player)
-            .onRetired { running.finish(false) }
+            .onRetired { running.finish(forced = true, queueForLater = true) }
             .runTimer({ task ->
                 running.tick()?.let { forced ->
                     task.cancel()
