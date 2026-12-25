@@ -41,7 +41,5 @@ internal fun CommandBuilder<CommandSender>.resetWinsCommand(services: CommandSer
 }
 
 private fun resetWins(services: CommandServices, player: OfflinePlayer) {
-    for (crate in services.crates.all()) {
-        crate.rewards.forEach { it.resetWins(player) }
-    }
+    services.rewards.all().forEach { it.resetWins(player) }
 }
