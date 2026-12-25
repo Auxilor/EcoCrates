@@ -31,6 +31,7 @@ class RollQuick(
     override val reward: Reward = rewards.first()
 
     private val riseVelocity = plugin.configYml.getDouble("rolls.quick.rise-velocity")
+    private val arrivalDistance = riseVelocity.coerceAtLeast(ARRIVAL_DISTANCE)
     private val height = plugin.configYml.getDouble("rolls.quick.height")
     private val suspend = plugin.configYml.getInt("rolls.quick.suspend")
     private val risingItems = CopyOnWriteArrayList<RisingItem>()
@@ -62,7 +63,7 @@ class RollQuick(
                 return
             }
 
-            if (item.location.toVector().distance(end) < ARRIVAL_DISTANCE) {
+            if (item.location.toVector().distance(end) < arrivalDistance) {
                 item.teleportRegionAware(end.toLocation(item.world))
                 item.velocity = Vector(0, 0, 0)
 
