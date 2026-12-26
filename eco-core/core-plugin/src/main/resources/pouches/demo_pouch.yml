@@ -34,7 +34,6 @@ open-conditions: [ ]
 
 preview: # The preview GUI, shown on shift + right click or /ecocrates preview pouch <id>
   title: "Mining Pouch"
-  rows: 3
   custom-slots: [ ]
   page-change-sound:
     enabled: true
@@ -42,13 +41,21 @@ preview: # The preview GUI, shown on shift + right click or /ecocrates preview p
     pitch: 1.0
     volume: 1.0
   forwards-arrow:
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 3
     column: 6
   backwards-arrow:
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page"
+    item:
+      active: arrow
+      inactive: gray_dye
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 3
     column: 4
   pages:

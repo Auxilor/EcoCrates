@@ -312,7 +312,7 @@ Shown to every online player for the duration of the session, and cleared the in
 
 | Placeholder | Where | What it returns |
 | --- | --- | --- |
-| `%envoy_category%` | Everywhere below, and matching `lang.yml` messages | The envoy's display name |
+| `%envoy_category%` | Everywhere below, and matching language file messages | The envoy's display name |
 | `%envoy_rarity%` | `open-effects`, reward `win-effects` | The rarity's display name |
 | `%reward%` | `open-effects` | The won reward's name |
 | `%reward_id%` | `open-effects` | The won reward's ID |

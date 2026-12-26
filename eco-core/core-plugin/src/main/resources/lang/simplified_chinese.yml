@@ -1,0 +1,175 @@
+# Simplified Chinese text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#6dd5ed&lEcoCrates&r &8» &r"
+  no-permission: "&c你没有权限执行此操作！"
+  not-player: "&c此命令只能由玩家执行"
+  invalid-command: "&c未知的子命令！"
+  reloaded: "重载完成，耗时 %time%ms！已加载 %crates% 个箱子、%rewards% 个奖励和 %keys% 把钥匙。"
+  not-enough-keys: "&c你没有足够的钥匙打开 %crate%&c！"
+  player-not-enough-keys: "&c%player%&c 没有足够的钥匙打开 %crate%&c！"
+  cannot-afford: "&c你没有足够的钱打开 %crate%&c！"
+  must-specify-crate: "&c你必须指定一个有效的箱子！"
+  invalid-crate: "&c未知的箱子！"
+  must-specify-player: "&c你必须指定一名玩家！"
+  invalid-player: "&c未知的玩家！"
+  must-target-block: "&c你必须看着一个方块！"
+  set-block-as-crate: "已将方块设为箱子！"
+  removed-crate: "已移除箱子！"
+  cannot-break-crate: "&c这个方块是箱子！拥有权限时潜行并破坏它即可移除。"
+  all-rewards-used: "&c你已经赢得了这个箱子里的所有物品！"
+  resetting-wins: "&f正在重置 %user%&f 的获奖记录..."
+  reset-wins: "&f已重置 %user%&f 的获奖记录！"
+  must-specify-reward: "&c你必须指定一个奖励或 all！"
+  invalid-reward: "&c未知的奖励！"
+  reset-total-wins: "&f已重置 %reward%&f 的总获奖次数！"
+  no-crate-permission: "&c你没有权限打开 %crate%&c！"
+  must-specify-converter: "&c你必须指定一个有效的转换器！"
+  invalid-converter: "&c未知的转换器！"
+  converted: "&a转换成功！"
+  converting: "正在尝试转换..."
+  offline-keys-received: "你在离线期间收到了 %amount%&f 把 %crate%&f 钥匙！"
+  offline-reward-received: "你从离开前打开的 %crate%&f 中获得了 %reward%&f！"
+  key-trade-sent: "&a已给予 %player% %amount%x 把 %key% 钥匙。"
+  key-trade-received: "&a你从 %player% 处收到了 %amount%x 把 %key% 钥匙！"
+  key-not-tradeable: "&c这把钥匙无法交易。"
+  key-trade-insufficient: "&c你没有足够的 %key% 钥匙！"
+  must-specify-key: "&c你必须指定一把有效的钥匙！"
+  invalid-key: "&c未知的钥匙！"
+  # %envoy_category%, %envoy_rarity% and
+  # %envoy_category% and %envoy_rarity% are available in every envoy message
+  # below that has the relevant context - the same names the effect chains use.
+  # Both carry display names, not IDs.
+  envoy-already-active: "&c空投已在进行中！请先使用 /ecocrates envoy end。"
+  envoy-not-active: "&c当前没有正在进行的空投。"
+  envoy-start-failed: "&c无法启动该空投 - 请查看控制台了解详情。"
+  envoy-no-top-collector: "无人"
+  envoy-started: "&f已启动 %envoy_category% &f空投，共 %amount% &f个箱子！"
+  envoy-ended: "&f已结束 %envoy_category% &f空投。"
+  envoy-on-cooldown: "&c你必须等待 %seconds%s 才能再打开一个 %envoy_rarity% &c空投箱！"
+  envoy-no-rewards: "&c%envoy_rarity% &c空投箱没有配置任何奖励！"
+  flare-on-cooldown: "&c你必须等待 %seconds%s 才能再使用信号弹！"
+  flare-cannot-afford: "&c你负担不起使用此信号弹的费用！花费：%price%"
+  compass-activated: "&b空投指南针已激活 %seconds%s！"
+  compass-expired: "&7你的空投指南针已失效。"
+  compass-already-active: "&c你已经有一个正在使用的指南针！"
+  compass-on-cooldown: "&c你必须等待 %seconds%s 才能再使用指南针！"
+  compass-cannot-afford: "&c你负担不起使用此指南针的费用！花费：%price%"
+  compass-wrong-envoy: "&c该指南针对 %envoy_category% &c空投无效。"
+  compass-nothing-to-track: "&c当前这个世界中没有可追踪的空投箱。"
+  envoy-item-not-enabled: "&c%envoy_category% &c空投未启用该物品。"
+  offline-envoy-items-received: "你在离线期间收到了 %amount%&f 个 %item%&f！"
+  must-specify-envoy: "&c你必须指定一个有效的空投！"
+  invalid-envoy: "&c未知的空投！"
+  envoy-not-points-mode: "&c该空投使用半径生成 - 没有可设置的点位。"
+  envoy-point-set: "&f已为 %envoy_category% &f空投设置点位 &a#%number%&f。"
+  envoy-point-unset: "&f已从 %envoy_category% &f空投移除点位 &a#%number%&f。"
+  envoy-point-not-found: "&c该空投没有这个编号的点位。"
+  must-specify-point: "&c你必须指定一个点位编号！"
+  envoy-locate-header: "&f剩余的 %envoy_category% &f空投箱 &7(点击传送)&f："
+  envoy-locate-line: "&8 - &f#%number% &7%envoy_rarity% &8| &f%world% &7%x%, %y%, %z%"
+  envoy-locate-empty: "&c已经没有剩余的空投箱了。"
+  envoy-teleported: "&f已传送到空投箱 &a#%number%&f。"
+  invalid-coordinates: "&c这些坐标不是有效的数字！"
+  envoy-placeholder-none: "无" # Shown by envoy placeholders when no envoy is running
+  invalid-pouch: "&c该袋子已不存在！"
+  no-pouch-permission: "&c你没有权限打开 %name%&c！"
+  pouch-cannot-afford: "&c你负担不起打开 %name%&c 的费用！花费：%price%"
+  offline-items-received: "你在离线期间收到了 %amount%&f 个 %item%&f！"
+  must-specify-type: "&c你必须指定一个类型：%types%"
+  invalid-type: "&c未知的类型！可用类型：%types%"
+  must-specify-id: "&c你必须指定一个 ID！"
+  invalid-variant: "&c无效的选项！可用选项：%variants%"
+  invalid-amount: "&c无效的数量或选项！数量必须是大于 0 的整数。"
+  deprecated-command-syntax: "&e此命令语法已弃用，将在未来的更新中移除。请使用：&f%command%"
+  gave-item: "已给予 %user%&f %amount%&f 个 %item%&f！"
+  gave-item-all: "已给予所有在线玩家 %amount%&f 个 %item%&f！"
+  gave-item-offline: "已给予所有在线和离线玩家 %amount%&f 个 %item%&f！"
+  took-item: "已从 %user%&f 处收回 %amount%&f 个 %item%&f！"
+  not-enough-took-item: "&c%user%&f 没有 %amount%&f 个 %item%&f 可收回！"
+  invalid-page: "&c无效的页码！"
+  last-winner-none: "无人" # Shown by the last winner placeholders when nobody has won from a crate yet.
+
+top-line-format: "%rank%. %player% - %opens%"
+top:
+  empty-position: "&c暂无"
+  format:
+    - "---- %crate%&r 排行榜 ----"
+    - "%lines%"
+
+configs:
+  config:
+    reroll:
+      title: "接受你的奖励？"
+      reroll:
+        name: "&6重新抽取"
+        lore:
+          - "&f对你的物品不满意？"
+          - "&f点击再试一次，"
+          - "&f有机会获得其他物品！"
+          - ""
+          - "&f花费：&e%price%"
+      multi:
+        title: "接受你的奖励？"
+        accept:
+          name: "&a全部接受"
+        reroll-lore:
+          - ""
+          - "&f点击重新抽取此奖励"
+          - "&f花费：&e%price%"
+    pay-to-open-confirm:
+      title: "打开 %crate%？"
+      confirm:
+        name: "&a确认"
+        lore:
+          - "&f花费 &e%price% &f打开 %crate%"
+      cancel:
+        name: "&c取消"
+    keygui:
+      title: "你的钥匙 (%page%/%max_page%)"
+      forwards-arrow:
+        name:
+          active: "&f下一页"
+          inactive: "&7下一页"
+      backwards-arrow:
+        name:
+          active: "&f上一页"
+          inactive: "&7上一页"
+    rolls:
+      elimination:
+        eliminated:
+          name: "&c已淘汰！"
+      pick:
+        title: "选择一个盒子！"
+        box:
+          name: "&e&l点击选择！"
+      choose:
+        title: "选择你的奖励！(%page%/%max_page%)"
+        forwards-arrow:
+          name:
+            active: "&f下一页"
+            inactive: "&7下一页"
+        backwards-arrow:
+          name:
+            active: "&f上一页"
+            inactive: "&7上一页"
+      match:
+        title: "找出一对！"
+        card:
+          name: "&e&l刮开！"
+      hologram:
+        winner:
+          - "&a&l你赢了！"
+          - "&f%reward%"

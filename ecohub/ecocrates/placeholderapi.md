@@ -40,10 +40,10 @@ EcoCrates exposes placeholders you can use anywhere PlaceholderAPI is read, e.g.
 
 Anything with no running envoy falls back to `None`/`0`/`false` as appropriate.
 
-The last winner placeholders show `last-winner-none` from `lang.yml` until someone wins from that crate. They are shared by every server on the same database.
+The last winner placeholders show `last-winner-none` from your language file until someone wins from that crate. They are shared by every server on the same database.
 
 :::info Leaderboards
-The crate leaderboards rank players by how many times they have opened each crate. Turn them off with `leaderboard.enabled: false` in `config.yml`, which also removes their placeholders and `/ecocrates top`. Refresh timing, entry caps and rank display are set in the `leaderboards:` section of eco's own `config.yml`. Positions with no player show `top.empty-position` from `lang.yml`.
+The crate leaderboards rank players by how many times they have opened each crate. Turn them off with `leaderboard.enabled: false` in `config.yml`, which also removes their placeholders and `/ecocrates top`. Refresh timing, entry caps and rank display are set in the `leaderboards:` section of eco's own `config.yml`. Positions with no player show `top.empty-position` from your language file.
 :::
 
 :::info

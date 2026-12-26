@@ -12,9 +12,6 @@ Changing `use-local-storage` only takes full effect after a server restart, sinc
 ## Default config.yml
 
 ```yaml
-# Even if eco is set up to use a database, you can
-# force EcoCrates to save to local storage to disable
-# cross-server sync.
 use-local-storage: false
 
 no-key-velocity: 1.5 # The speed at which a player should be launched away from a crate if they try to open it without a key. Set to 0 to disable.
@@ -24,6 +21,9 @@ chance-decimal-places: 2 # How many decimal places to show in the %chance% place
 
 leaderboard:
   enabled: true # Whether the per-crate opens leaderboards, their placeholders and /ecocrates top are on.
+
+  # The leaderboards are refreshed by eco, on the schedule set by the
+  # leaderboards: section of eco's own config.yml.
 
 # If a reward allows permission multipliers, the weights
 # will be multiplied by highest-priority multiplier that a player
@@ -37,10 +37,7 @@ permission-multipliers:
     multiplier: 2
     priority: 2
 
-# The reroll GUI, shown after a win when the crate allows rerolling.
-# Use %price% in the reroll button's name/lore to show the cost of the next reroll (empty for free rerolls).
 reroll:
-  rows: 3 # Rows in the reroll GUI.
   mask: # Decorative filler items.
     items:
       - black_stained_glass_pane
@@ -69,9 +66,8 @@ reroll:
   # The menu shown after a roll that shows several rewards at once.
   # Each reward is rerolled on its own; closing the menu accepts every reward.
   multi:
-    title: "Accept your rewards?" # The GUI title is shown at the top.
-    rows: 4 # The number of rows in the menu.
-    mask: # Decorative filler items fill the empty slots.
+    title: "Accept your rewards?"
+    mask:
       items:
         - black_stained_glass_pane
         - green_stained_glass_pane
@@ -96,11 +92,12 @@ reroll:
       - { row: 3, column: 6 }
       - { row: 3, column: 7 }
       - { row: 3, column: 8 }
-    accept: # The button to keep every reward.
+    accept:
       row: 4
       column: 5
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
-      item: 'lime_stained_glass_pane name:"&aAccept all"'
+      item: lime_stained_glass_pane
+      name: "&aAccept all"
     # Lines added to the lore of each reward that can be rerolled. %price% shows the cost of its next reroll.
     reroll-lore:
       - ""
@@ -122,10 +119,8 @@ multi-reward:
   # independent: each entry rolls on its own; the number of hits is the bonus count.
   bonus-chance-mode: overall
 
-# The confirm GUI, shown before a player pays to open a placed crate. Set enabled to false to charge straight away.
 pay-to-open-confirm:
   enabled: true # If players must confirm in a GUI before paying to open a crate.
-  rows: 3 # Rows in the confirm GUI.
   mask: # Decorative filler items.
     items:
       - black_stained_glass_pane
@@ -149,11 +144,9 @@ pay-to-open-confirm:
     item: red_stained_glass_pane
     name: "&cCancel"
     lore: [ ]
-  custom-slots: [] # Custom GUI slots. See https://hub.auxilor.io/wiki/eco/pages
+  custom-slots: [ ] # Custom GUI slots. See https://hub.auxilor.io/wiki/eco/pages
 
-# The /ecocrates keys GUI that lists a player's keys.
 keygui:
-  rows: 3 # Rows in the keys GUI.
   mask: # Decorative filler items.
     items:
       - black_stained_glass_pane
@@ -170,20 +163,28 @@ keygui:
     volume: 1.0
 
   forwards-arrow: # The arrow for switching to the next page.
-    item: arrow name:"&fNext Page" # Shown when there is a next page.
-    item-inactive: gray_dye name:"&7Next Page" # Shown on the last page. Remove to hide the button instead.
+    item: # Shown when there is a next page.
+      active: arrow # Shown when there is a next page
+      inactive: gray_dye # Shown on the last page. Remove to hide the button instead.
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 2
     column: 9
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
 
   backwards-arrow: # The arrow for switching to the previous page.
-    item: arrow name:"&fPrevious Page" # Shown when there is a previous page.
-    item-inactive: gray_dye name:"&7Previous Page" # Shown on the first page. Remove to hide the button instead.
+    item: # Shown when there is a previous page.
+      active: arrow # Shown when there is a previous page
+      inactive: gray_dye # Shown on the first page. Remove to hide the button instead.
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 2
     column: 1
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
 
-  custom-slots: [] # Custom GUI slots. See https://hub.auxilor.io/wiki/eco/pages
+  custom-slots: [ ] # Custom GUI slots. See https://hub.auxilor.io/wiki/eco/pages
 
 # Particle animations used by placed crates. Referenced by name in a crate's placed.particles.
 animations:
@@ -225,8 +226,12 @@ rolls:
   # player who is rolling, for the duration of the roll. Only applies when opening
   # a physically placed crate, and only to the player opening it.
   csgo:
-    filler: black_stained_glass_pane name:"" # Item filling non-selected slots.
-    selector: lime_stained_glass_pane name:"" # Item marking the selected slot.
+    filler: # Item filling non-selected slots.
+      item: black_stained_glass_pane
+      name: ""
+    selector: # Item marking the selected slot.
+      item: lime_stained_glass_pane
+      name: ""
     bias: 0.65 # How strongly the scroll eases toward the winner, 0 to 1.
     scrolls: 35 # Number of items scrolled past before stopping.
     max-delay: 25 # Max ticks between scroll steps near the end.
@@ -255,16 +260,24 @@ rolls:
     candidates: 7 # Rewards on show, including the winner. Capped at 7.
     interval: 12 # Ticks between each elimination.
     reveal-time: 30 # Ticks the winner is left on screen.
-    filler: black_stained_glass_pane name:"" # Decorative filler items.
-    eliminated: red_stained_glass_pane name:"&cEliminated!" # Shown in place of a knocked out reward.
+    filler: # Decorative filler items.
+      item: black_stained_glass_pane
+      name: ""
+    eliminated: # Shown in place of a knocked out reward.
+      item: red_stained_glass_pane
+      name: "&cEliminated!"
   pick:
     boxes: 3 # Number of boxes to choose from. Capped at 7.
     solo-reveal-time: 25 # Ticks only the picked box is open for, before the rest open.
     reveal-time: 40 # Ticks the opened boxes are left on screen after the rest open.
     auto-pick: 200 # Ticks before a box is picked for the player.
     title: "Pick a box!" # The GUI title. Supports %crate%.
-    box: chest name:"&e&lClick to pick!" # The face-down box item.
-    filler: black_stained_glass_pane name:"" # Decorative filler items.
+    box: # The face-down box item.
+      item: chest
+      name: "&e&lClick to pick!"
+    filler: # Decorative filler items.
+      item: black_stained_glass_pane
+      name: ""
   choose:
     reveal-time: 40 # Ticks the GUI stays open after picking, before the crate finishes.
     auto-pick: 200 # Ticks before a reward is picked for the player.
@@ -279,20 +292,28 @@ rolls:
         - "1iiiiiii1"
         - "211111112"
         - "222222222"
-    page-change-sound: # The sound played when changing pages. Remove or set enabled to false to disable.
+    page-change-sound:
       enabled: true
       sound: ui.button.click
       pitch: 1.0
       volume: 1.0
     forwards-arrow: # The arrow for switching to the next page.
-      item: arrow name:"&fNext Page"
-      item-inactive: gray_dye name:"&7Next Page" # Shown on the last page. Remove to hide the button instead.
+      item:
+        active: arrow
+        inactive: gray_dye
+      name:
+        active: "&fNext Page"
+        inactive: "&7Next Page"
       row: 5
       column: 6
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
     backwards-arrow: # The arrow for switching to the previous page.
-      item: arrow name:"&fPrevious Page"
-      item-inactive: gray_dye name:"&7Previous Page" # Shown on the first page. Remove to hide the button instead.
+      item:
+        active: arrow
+        inactive: gray_dye
+      name:
+        active: "&fPrevious Page"
+        inactive: "&7Previous Page"
       row: 5
       column: 4
       locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
@@ -302,8 +323,12 @@ rolls:
     reveal-time: 40 # Ticks the finished card is left on screen.
     auto-scratch: 100 # Ticks of no clicking before a card is scratched for the player.
     title: "Find a pair!" # The GUI title. Supports %crate%.
-    card: gray_stained_glass_pane name:"&e&lScratch!" # The unscratched card item.
-    filler: black_stained_glass_pane name:"" # Decorative filler items.
+    card: # The unscratched card item.
+      item: gray_stained_glass_pane
+      name: "&e&lScratch!"
+    filler: # Decorative filler items.
+      item: black_stained_glass_pane
+      name: ""
   hologram:
     duration: 80 # Ticks spent cycling through rewards.
     wait: 20 # Ticks the winner is held before finishing.
@@ -390,8 +415,12 @@ rolls:
     item-lifespan: 30 # Ticks the item exists before finishing.
     hide-placed-crate: false
   slot_machine:
-    filler: black_stained_glass_pane name:"" # Item filling non-selected slots.
-    selector: yellow_stained_glass_pane name:"" # Item marking the selected row.
+    filler: # Item filling non-selected slots.
+      item: black_stained_glass_pane
+      name: ""
+    selector: # Item marking the selected row.
+      item: yellow_stained_glass_pane
+      name: ""
     symbols: 18 # Symbols on the reel.
     spin-ticks: 36 # Ticks the reel spins.
     reel-stop-delay: 8 # Ticks between each reel stopping.
@@ -426,8 +455,7 @@ The menu shown after an animation that shows several rewards at once. It lists e
 | Key | What it does |
 | --- | --- |
 | `title` | The GUI title. |
-| `rows` | Rows in the menu. |
-| `mask` | The decorative filler items and pattern. |
+| `mask` | The decorative filler items and pattern. The menu has one row for each pattern line. |
 | `rewards` | A list of `row` and `column` slots the rewards show in, in order. Rewards beyond the last slot are not shown, so they can't be rerolled, but they are still given. |
 | `accept` | The button that keeps every reward. |
 | `reroll-lore` | Lines added to the lore of each reward that can be rerolled. `%price%` shows the cost of its next reroll. Rewards that can't be rerolled show without these lines. |
