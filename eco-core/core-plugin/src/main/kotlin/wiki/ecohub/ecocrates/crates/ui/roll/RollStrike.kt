@@ -109,7 +109,12 @@ class RollStrike(
             val impact = item.location
 
             world.strikeLightningEffect(start)
-            world.spawnParticle(Particle.FLASH, impact, FLASH_COUNT, flashColor)
+            // Older versions have no colour for this particle, and refuse one.
+            if (Particle.FLASH.dataType == Color::class.java) {
+                world.spawnParticle(Particle.FLASH, impact, FLASH_COUNT, flashColor)
+            } else {
+                world.spawnParticle(Particle.FLASH, impact, FLASH_COUNT)
+            }
             world.spawnParticle(
                 Particle.ELECTRIC_SPARK,
                 impact,
