@@ -1,5 +1,5 @@
 options:
-  resource-id: 2149
+  ecohub-id: ecocrates
   bstats-id: 14691
   color: '&#6dd5ed'
   eco-api-version: ${ecoApiVersion}
