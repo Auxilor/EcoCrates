@@ -5,7 +5,7 @@
 # _example.yml is not loaded.
 
 name: "Demo Crate" # The display name of the crate
-roll: csgo # The opening style, check here: https://hub.auxilor.io/ecocrates/ecocrates/animationsandrolls
+roll: csgo # The opening style, check here: https://ecohub.wiki/wiki/ecocrates/roll-animations
 # DEPRECATED: `can-reroll: true` still works (one free reroll) but is replaced by the `rerolls:` block below.
 # If `rerolls:` is present it takes priority and `can-reroll` is ignored.
 rerolls:
@@ -21,7 +21,7 @@ key: demo_key # The ID of the key for this crate (configure in /keys/demo_key.ym
 preview: # The preview GUI, when left-clicking a crate or using /crates preview
   title: "Demo Crate (%page%/%max_page%)" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
   hide-unobtainable: false # If rewards should be hidden for players who cannot win them, such as after reaching max-wins
-  # Custom GUI slots shared across all preview pages; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
+  # Custom GUI slots shared across all preview pages; see here for a how-to: https://ecohub.wiki/wiki/eco/pages#custom-gui-slots
   custom-slots: [ ]
   page-change-sound: # The sound played when changing pages. Remove or set enabled to false to disable.
     enabled: true
@@ -59,7 +59,7 @@ preview: # The preview GUI, when left-clicking a crate or using /crates preview
           - "211110112"
           - "211111112"
           - "222222222"
-      # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
+      # Custom GUI slots; see here for a how-to: https://ecohub.wiki/wiki/eco/pages#custom-gui-slots
       custom-slots: [ ]
       rewards: # Where to put rewards in the GUI
         - id: diamond_sword # The reward ID
@@ -80,7 +80,7 @@ preview: # The preview GUI, when left-clicking a crate or using /crates preview
           - "211011112"
           - "211111112"
           - "222222222"
-      # Custom GUI slots; see here for a how-to: https://hub.auxilor.io/wiki/eco/pages#custom-gui-slots
+      # Custom GUI slots; see here for a how-to: https://ecohub.wiki/wiki/eco/pages#custom-gui-slots
       custom-slots: [ ]
       rewards: # Where to put rewards in the GUI
         - id: bedrock

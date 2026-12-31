@@ -16,7 +16,7 @@ Run the matching command while both EcoCrates and the source plugin are enabled.
 
 ## Requesting another converter
 
-If your current crate plugin isn't listed, you can request a converter for it in our [Discord Server](https://hub.auxilor.io/discord).
+If your current crate plugin isn't listed, you can request a converter for it in our [Discord Server](https://ecohub.wiki/discord).
 
 <hr/>
 
