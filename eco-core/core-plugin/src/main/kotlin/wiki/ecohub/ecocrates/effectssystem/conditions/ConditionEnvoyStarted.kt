@@ -1,15 +1,15 @@
-package wiki.ecohub.ecocrates.libreforge.conditions
+package wiki.ecohub.ecocrates.effectssystem.conditions
 
-import wiki.ecohub.ecocrates.envoys.service.session.EnvoySessions
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrates.envoys.service.session.EnvoySessions
 import wiki.ecohub.rules.condition.Condition
 import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder
 
-/** Libreforge condition `envoy_started`: [description]. */
+/** Condition `envoy_started`: [description]. */
 class ConditionEnvoyStarted(
     private val sessions: EnvoySessions
 ) : Condition<NoCompileData>("envoy_started") {

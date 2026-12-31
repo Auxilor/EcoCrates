@@ -1,13 +1,13 @@
-package wiki.ecohub.ecocrates.libreforge.triggers
+package wiki.ecohub.ecocrates.effectssystem.triggers
 
-import wiki.ecohub.ecocrates.api.event.EnvoyOpenEvent
 import org.bukkit.event.EventHandler
+import wiki.ecohub.ecocrates.api.event.EnvoyOpenEvent
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
 
-/** Libreforge trigger `open_envoy`: [description]. */
+/** Trigger `open_envoy`: [description]. */
 object TriggerOpenEnvoy : Trigger("open_envoy") {
     override val description = "Fires when the player collects an envoy crate."
 

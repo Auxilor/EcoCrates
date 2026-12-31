@@ -23,7 +23,7 @@ abstract class OpenMethod(
 
     override fun hashCode(): Int = Objects.hashCode(this.type)
 
-    /** The name used in configs and libreforge. */
+    /** The name used in configs and effects. */
     val id: String
         get() = type.id
 

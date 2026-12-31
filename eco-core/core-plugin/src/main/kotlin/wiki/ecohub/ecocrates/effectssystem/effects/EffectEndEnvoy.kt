@@ -1,12 +1,12 @@
-package wiki.ecohub.ecocrates.libreforge.effects
+package wiki.ecohub.ecocrates.effectssystem.effects
 
-import wiki.ecohub.ecocrates.envoys.service.session.EnvoySessions
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrates.envoys.service.session.EnvoySessions
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.trigger.TriggerData
 
-/** Libreforge effect `end_envoy`: [description]. */
+/** Effect `end_envoy`: [description]. */
 class EffectEndEnvoy(
     private val sessions: EnvoySessions
 ) : Effect<NoCompileData>("end_envoy") {

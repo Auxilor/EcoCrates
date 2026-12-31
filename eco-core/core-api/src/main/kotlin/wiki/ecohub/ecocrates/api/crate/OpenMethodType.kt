@@ -2,7 +2,7 @@ package wiki.ecohub.ecocrates.api.crate
 
 /** How an open was paid for. */
 enum class OpenMethodType(
-    /** The name used in configs and libreforge. */
+    /** The name used in configs and effects. */
     val id: String
 ) {
     /** Opened with a physical key item. */

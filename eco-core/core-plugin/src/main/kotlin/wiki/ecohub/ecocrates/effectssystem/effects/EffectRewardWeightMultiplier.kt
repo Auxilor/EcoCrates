@@ -1,11 +1,11 @@
-package wiki.ecohub.ecocrates.libreforge.effects
+package wiki.ecohub.ecocrates.effectssystem.effects
 
-import wiki.ecohub.ecocrates.api.event.RewardWeightEvent
-import wiki.ecohub.ecocrates.core.registry.ConfigDrivenRegistry
-import wiki.ecohub.ecocrates.rewards.service.Reward
 import org.bukkit.event.EventHandler
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.arguments
+import wiki.ecohub.ecocrates.api.event.RewardWeightEvent
+import wiki.ecohub.ecocrates.core.registry.ConfigDrivenRegistry
+import wiki.ecohub.ecocrates.rewards.service.Reward
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.effect.MultiMultiplierEffect
 

@@ -1,12 +1,12 @@
-package wiki.ecohub.ecocrates.libreforge.filters
+package wiki.ecohub.ecocrates.effectssystem.filters
 
-import wiki.ecohub.ecocrates.api.event.PouchOpenEvent
-import wiki.ecohub.ecocrates.api.event.PouchRewardEvent
-import wiki.ecohub.ecocrates.api.pouch.Pouch
 import org.bukkit.ChatColor
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrates.api.event.PouchOpenEvent
+import wiki.ecohub.ecocrates.api.event.PouchRewardEvent
+import wiki.ecohub.ecocrates.api.pouch.Pouch
 import wiki.ecohub.rules.filter.Filter
 import wiki.ecohub.rules.trigger.TriggerData
 
