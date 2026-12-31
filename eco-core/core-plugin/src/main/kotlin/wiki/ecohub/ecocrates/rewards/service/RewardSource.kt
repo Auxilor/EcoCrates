@@ -1,0 +1,76 @@
+package wiki.ecohub.ecocrates.rewards.service
+
+import org.bukkit.entity.Player
+import wiki.ecohub.ecocrates.rewards.model.MultiRewardSettings
+import wiki.ecohub.ecocrates.rewards.model.PickRule
+import wiki.ecohub.ecocrates.rewards.model.PickRules
+
+/**
+ * Anything a roll can be run for: a crate or a pouch.
+ * Rolls only ever talk to this, never to a concrete type.
+ */
+interface RewardSource : RewardPool {
+    /** The formatted display name. */
+    val name: String
+
+    /** How far above the roll location world-based rolls should hover items. */
+    val rollHeight: Double
+
+    /** The chances of each bonus reward beyond the guaranteed first one. */
+    val bonusChances: BonusChances
+        get() = BonusChances(emptyList())
+
+    /** The multi-reward options, local overrides resolved against config.yml. */
+    val multiRewardSettings: MultiRewardSettings
+        get() = MultiRewardSettings.DEFAULT
+
+    /** Gives [reward] to [player] (or queues it if they're offline), firing events and finish-effects. */
+    fun handleFinish(player: Player, reward: Reward)
+
+}
+
+/**
+ * Pick one reward by weight, leaving out rewards that the rest of the open rules out.
+ *
+ * @param player The opening player.
+ * @param taken The rewards already picked in this open.
+ * @param isBonus If this is a bonus pick.
+ * @param isReroll If this replaces a pick already made. A first pick that is not a reroll falls back to
+ * every reward when nothing is eligible, so the open always has a reward.
+ * @param pending The rewards of [taken] not yet given, counted against max-wins.
+ * @return The reward, or null if nothing with a weight above 0 is eligible for a bonus pick or a reroll.
+ */
+fun RewardSource.pickReward(
+    player: Player,
+    taken: List<Reward>,
+    isBonus: Boolean,
+    isReroll: Boolean = false,
+    pending: List<Reward> = taken
+): Reward? {
+    val weights = getRewardWeights(player)
+    val candidates = PickRules.eligible(
+        candidates = rewards,
+        taken = taken,
+        isBonus = isBonus,
+        rule = pickRule(player),
+        pending = pending
+    ).let { eligible -> weights.filter { it.reward in eligible } }
+
+    return if (isBonus || isReroll) {
+        candidates.filter { it.weight > 0 }.takeIf { it.isNotEmpty() }?.let { pickRandomReward(it) }
+    } else {
+        pickRandomReward(candidates.ifEmpty { weights })
+    }
+}
+
+/**
+ * The pick rules of one open for [player]: each reward's max-per-open, bonus-eligible and wins left before max-wins.
+ *
+ * @param player The opening player.
+ * @return The rules.
+ */
+internal fun pickRule(player: Player): PickRule<Reward> = PickRule(
+    maxPerOpen = { it.maxPerOpen },
+    isBonusEligible = { it.isBonusEligible },
+    maxWinsLeft = { if (it.maxWins > 0) it.maxWins - it.getWins(player) else Int.MAX_VALUE }
+)

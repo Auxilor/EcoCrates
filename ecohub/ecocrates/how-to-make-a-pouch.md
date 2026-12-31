@@ -79,7 +79,6 @@ open-conditions: [ ]
 # === Preview: the GUI players browse before opening ===
 preview:
   title: "Mining Pouch" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 3 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages.
   page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
@@ -88,13 +87,21 @@ preview:
     pitch: 1.0
     volume: 1.0
   forwards-arrow: # The button for the next page.
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the last page. Leave it out to hide the button instead.
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 3
     column: 6
   backwards-arrow: # The button for the previous page.
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the first page. Leave it out to hide the button instead.
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 3
     column: 4
   pages:
@@ -215,7 +222,6 @@ The GUI players see when they preview the pouch, opened with shift right-click o
 ```yaml
 preview:
   title: "Mining Pouch" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 3 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages.
   page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
@@ -224,13 +230,21 @@ preview:
     pitch: 1.0
     volume: 1.0
   forwards-arrow: # The button for the next page.
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the last page. Leave it out to hide the button instead.
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 3
     column: 6
   backwards-arrow: # The button for the previous page.
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the first page. Leave it out to hide the button instead.
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 3
     column: 4
   pages:
@@ -244,6 +258,8 @@ preview:
           row: 2
           column: 3
 ```
+
+The older form, with the name inline in the lookup string (`item: arrow name:"&fNext Page"`) and an `item-inactive` key, still works.
 
 :::info
 With `hide-unobtainable: true`, a reward is hidden for each player who cannot win it, for example after reaching its `max-wins`, or when it is not in this `rewards` list. The page mask shows in its place. A very rare reward whose chance only rounds to 0.00% stays visible.

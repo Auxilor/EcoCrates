@@ -54,7 +54,6 @@ key: demo_key # The key ID this crate uses, from the keys folder. The key must e
 # === Preview: the GUI players browse before opening ===
 preview:
   title: "Demo Crate (%page%/%max_page%)" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 6 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages.
   page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
@@ -63,14 +62,22 @@ preview:
     pitch: 1.0
     volume: 1.0
   forwards-arrow: # The button for the next page.
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the last page. Leave it out to hide the button instead.
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 6
     column: 6
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
   backwards-arrow: # The button for the previous page.
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the first page. Leave it out to hide the button instead.
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 6
     column: 4
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
@@ -174,7 +181,6 @@ The GUI players see when they preview the crate, laid out as one or more pages w
 ```yaml
 preview:
   title: "Demo Crate (%page%/%max_page%)" # The title of the preview GUI. Supports %page% and %max_page% placeholders.
-  rows: 6 # Number of rows, between 1 and 6.
   hide-unobtainable: false # Hides rewards from players who cannot win them. Off by default.
   custom-slots: [] # GUI slots shared across all preview pages.
   page-change-sound: # The sound played when changing pages. Remove it or set enabled to false to turn it off.
@@ -183,14 +189,22 @@ preview:
     pitch: 1.0
     volume: 1.0
   forwards-arrow: # The button for the next page.
-    item: arrow name:"&fNext Page"
-    item-inactive: gray_dye name:"&7Next Page" # Optional. Shown on the last page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the last page. Leave it out to hide the button instead.
+    name:
+      active: "&fNext Page"
+      inactive: "&7Next Page"
     row: 6
     column: 6
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
   backwards-arrow: # The button for the previous page.
-    item: arrow name:"&fPrevious Page"
-    item-inactive: gray_dye name:"&7Previous Page" # Optional. Shown on the first page. Leave it out to hide the button instead.
+    item:
+      active: arrow
+      inactive: gray_dye # Optional. Shown on the first page. Leave it out to hide the button instead.
+    name:
+      active: "&fPrevious Page"
+      inactive: "&7Previous Page"
     row: 6
     column: 4
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
@@ -206,6 +220,8 @@ preview:
           row: 3
           column: 4
 ```
+
+The older form, with the name inline in the lookup string (`item: arrow name:"&fNext Page"`) and an `item-inactive` key, still works.
 
 :::info
 With `hide-unobtainable: true`, a reward is hidden for each player who cannot win it, for example after reaching its `max-wins`, or when it is not in this `rewards` list. The page mask shows in its place. A very rare reward whose chance only rounds to 0.00% stays visible.

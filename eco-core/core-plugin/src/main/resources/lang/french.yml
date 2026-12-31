@@ -1,0 +1,175 @@
+# French text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&#6dd5ed&lEcoCrates&r &8» &r"
+  no-permission: "&cTu n'as pas la permission de faire ça !"
+  not-player: "&cCette commande doit être exécutée par un joueur"
+  invalid-command: "&cSous-commande inconnue !"
+  reloaded: "Rechargé en %time%ms ! %crates% caisses, %rewards% récompenses et %keys% clés chargées."
+  not-enough-keys: "&cTu n'as pas assez de clés pour ouvrir %crate%&c !"
+  player-not-enough-keys: "&c%player%&c n'a pas assez de clés pour ouvrir %crate%&c !"
+  cannot-afford: "&cTu n'as pas assez d'argent pour ouvrir %crate%&c !"
+  must-specify-crate: "&cTu dois indiquer une caisse valide !"
+  invalid-crate: "&cCaisse inconnue !"
+  must-specify-player: "&cTu dois indiquer un joueur !"
+  invalid-player: "&cJoueur inconnu !"
+  must-target-block: "&cTu dois regarder un bloc !"
+  set-block-as-crate: "Bloc défini comme caisse !"
+  removed-crate: "Caisse supprimée !"
+  cannot-break-crate: "&cCe bloc est une caisse ! Accroupis-toi et casse-le avec la permission pour la retirer."
+  all-rewards-used: "&cTu as déjà tout gagné dans cette caisse !"
+  resetting-wins: "&fRéinitialisation des gains de %user%&f..."
+  reset-wins: "&fGains de %user%&f réinitialisés !"
+  must-specify-reward: "&cTu dois indiquer une récompense ou all !"
+  invalid-reward: "&cRécompense inconnue !"
+  reset-total-wins: "&fGains totaux de %reward%&f réinitialisés !"
+  no-crate-permission: "&cTu n'as pas la permission d'ouvrir %crate%&c !"
+  must-specify-converter: "&cTu dois indiquer un convertisseur valide !"
+  invalid-converter: "&cConvertisseur inconnu !"
+  converted: "&aConversion réussie !"
+  converting: "Tentative de conversion..."
+  offline-keys-received: "Tu as reçu %amount%&f clé(s) %crate%&f pendant ton absence !"
+  offline-reward-received: "Tu as reçu %reward%&f de la caisse %crate%&f ouverte avant ton départ !"
+  key-trade-sent: "&a%amount%x clés %key% données à %player%."
+  key-trade-received: "&aTu as reçu %amount%x clés %key% de %player% !"
+  key-not-tradeable: "&cCette clé ne peut pas être échangée."
+  key-trade-insufficient: "&cTu n'as pas assez de clés %key% !"
+  must-specify-key: "&cTu dois indiquer une clé valide !"
+  invalid-key: "&cClé inconnue !"
+  # %envoy_category%, %envoy_rarity% and
+  # %envoy_category% and %envoy_rarity% are available in every envoy message
+  # below that has the relevant context - the same names the effect chains use.
+  # Both carry display names, not IDs.
+  envoy-already-active: "&cUn envoy est déjà en cours ! Utilise d'abord /ecocrates envoy end."
+  envoy-not-active: "&cAucun envoy n'est en cours."
+  envoy-start-failed: "&cImpossible de lancer cet envoy - consulte la console pour plus de détails."
+  envoy-no-top-collector: "Personne"
+  envoy-started: "&fEnvoy %envoy_category% &flancé avec %amount% &fcaisses !"
+  envoy-ended: "&fEnvoy %envoy_category% &fterminé."
+  envoy-on-cooldown: "&cTu dois attendre %seconds%s avant d'ouvrir une autre caisse d'envoy %envoy_rarity%&c !"
+  envoy-no-rewards: "&cLa caisse d'envoy %envoy_rarity% &cn'a aucune récompense configurée !"
+  flare-on-cooldown: "&cTu dois attendre %seconds%s avant d'utiliser une autre fusée éclairante !"
+  flare-cannot-afford: "&cTu n'as pas les moyens d'utiliser cette fusée éclairante ! Coût : %price%"
+  compass-activated: "&bBoussole d'envoy active pendant %seconds%s !"
+  compass-expired: "&7Ta boussole d'envoy est épuisée."
+  compass-already-active: "&cTu as déjà une boussole active !"
+  compass-on-cooldown: "&cTu dois attendre %seconds%s avant d'utiliser une autre boussole !"
+  compass-cannot-afford: "&cTu n'as pas les moyens d'utiliser cette boussole ! Coût : %price%"
+  compass-wrong-envoy: "&cCette boussole ne fonctionne pas avec l'envoy %envoy_category%&c."
+  compass-nothing-to-track: "&cIl n'y a aucune caisse d'envoy à suivre dans ce monde pour le moment."
+  envoy-item-not-enabled: "&cL'envoy %envoy_category% &cn'a pas cet objet activé."
+  offline-envoy-items-received: "Tu as reçu %amount%&f %item%&f pendant ton absence !"
+  must-specify-envoy: "&cTu dois indiquer un envoy valide !"
+  invalid-envoy: "&cEnvoy inconnu !"
+  envoy-not-points-mode: "&cCet envoy apparaît dans un rayon - il n'a pas de points à définir."
+  envoy-point-set: "&fPoint &a#%number% &fdéfini pour l'envoy %envoy_category%&f."
+  envoy-point-unset: "&fPoint &a#%number% &fretiré de l'envoy %envoy_category%&f."
+  envoy-point-not-found: "&cCet envoy n'a aucun point avec ce numéro."
+  must-specify-point: "&cTu dois indiquer un numéro de point !"
+  envoy-locate-header: "&fCaisses de l'envoy %envoy_category% &frestantes &7(clique pour te téléporter)&f :"
+  envoy-locate-line: "&8 - &f#%number% &7%envoy_rarity% &8| &f%world% &7%x%, %y%, %z%"
+  envoy-locate-empty: "&cIl ne reste aucune caisse d'envoy."
+  envoy-teleported: "&fTéléporté à la caisse d'envoy &a#%number%&f."
+  invalid-coordinates: "&cCes coordonnées ne sont pas des nombres valides !"
+  envoy-placeholder-none: "Aucun" # Shown by envoy placeholders when no envoy is running
+  invalid-pouch: "&cCette bourse n'existe plus !"
+  no-pouch-permission: "&cTu n'as pas la permission d'ouvrir %name%&c !"
+  pouch-cannot-afford: "&cTu n'as pas les moyens d'ouvrir %name%&c ! Coût : %price%"
+  offline-items-received: "Tu as reçu %amount%&f %item%&f pendant ton absence !"
+  must-specify-type: "&cTu dois indiquer un type : %types%"
+  invalid-type: "&cType inconnu ! Utilise l'un de ceux-ci : %types%"
+  must-specify-id: "&cTu dois indiquer un ID !"
+  invalid-variant: "&cOption invalide ! Utilise l'une de celles-ci : %variants%"
+  invalid-amount: "&cQuantité ou option invalide ! La quantité doit être un nombre entier supérieur à 0."
+  deprecated-command-syntax: "&eCette syntaxe de commande est obsolète et sera supprimée dans une future mise à jour. Utilise : &f%command%"
+  gave-item: "%amount%&f %item%&f donné(s) à %user%&f !"
+  gave-item-all: "%amount%&f %item%&f donné(s) à tous les joueurs en ligne !"
+  gave-item-offline: "%amount%&f %item%&f donné(s) à tous les joueurs, en ligne et hors ligne !"
+  took-item: "%amount%&f %item%&f retiré(s) à %user%&f !"
+  not-enough-took-item: "&c%user%&f n'a pas %amount%&f %item%&f à retirer !"
+  invalid-page: "&cPage invalide !"
+  last-winner-none: "Personne" # Shown by the last winner placeholders when nobody has won from a crate yet.
+
+top-line-format: "%rank%. %player% - %opens%"
+top:
+  empty-position: "&cN/A"
+  format:
+    - "---- Classement %crate%&r ----"
+    - "%lines%"
+
+configs:
+  config:
+    reroll:
+      title: "Accepter ta récompense ?"
+      reroll:
+        name: "&6Relancer"
+        lore:
+          - "&fPas satisfait de ton objet ?"
+          - "&fClique pour retenter ta chance"
+          - "&fet obtenir autre chose !"
+          - ""
+          - "&fCoût : &e%price%"
+      multi:
+        title: "Accepter tes récompenses ?"
+        accept:
+          name: "&aTout accepter"
+        reroll-lore:
+          - ""
+          - "&fClique pour relancer cette récompense"
+          - "&fCoût : &e%price%"
+    pay-to-open-confirm:
+      title: "Ouvrir %crate% ?"
+      confirm:
+        name: "&aConfirmer"
+        lore:
+          - "&fOuvrir %crate% &fpour &e%price%"
+      cancel:
+        name: "&cAnnuler"
+    keygui:
+      title: "Tes clés (%page%/%max_page%)"
+      forwards-arrow:
+        name:
+          active: "&fPage suivante"
+          inactive: "&7Page suivante"
+      backwards-arrow:
+        name:
+          active: "&fPage précédente"
+          inactive: "&7Page précédente"
+    rolls:
+      elimination:
+        eliminated:
+          name: "&cÉliminé !"
+      pick:
+        title: "Choisis une boîte !"
+        box:
+          name: "&e&lClique pour choisir !"
+      choose:
+        title: "Choisis ta récompense ! (%page%/%max_page%)"
+        forwards-arrow:
+          name:
+            active: "&fPage suivante"
+            inactive: "&7Page suivante"
+        backwards-arrow:
+          name:
+            active: "&fPage précédente"
+            inactive: "&7Page précédente"
+      match:
+        title: "Trouve une paire !"
+        card:
+          name: "&e&lGratte !"
+      hologram:
+        winner:
+          - "&a&lTu as gagné !"
+          - "&f%reward%"

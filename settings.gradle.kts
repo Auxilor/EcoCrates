@@ -2,7 +2,7 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         mavenLocal()
-        maven("https://repo.auxilor.io/repository/maven-public/")
+        maven("https://ecohub.wiki/maven/api/")
         maven("https://repo.papermc.io/repository/maven-public/")
     }
 }
@@ -13,6 +13,6 @@ plugins {
 
 rootProject.name = "EcoCrates"
 
-// Core
 include(":eco-core")
+include(":eco-core:core-api")
 include(":eco-core:core-plugin")
