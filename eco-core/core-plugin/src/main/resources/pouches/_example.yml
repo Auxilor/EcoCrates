@@ -44,7 +44,7 @@ price: # Optional extra cost, on top of consuming the pouch item.
   value: 500
   display: "&e%value% coins"
 
-# Libreforge conditions that must all be met to open this pouch.
+# Conditions that must all be met to open this pouch.
 # Checked before the price is taken or the item consumed.
 open-conditions:
   - id: in_world

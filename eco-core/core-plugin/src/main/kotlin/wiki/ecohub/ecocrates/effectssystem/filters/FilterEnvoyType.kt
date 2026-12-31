@@ -1,13 +1,13 @@
-package wiki.ecohub.ecocrates.libreforge.filters
+package wiki.ecohub.ecocrates.effectssystem.filters
 
-import wiki.ecohub.ecocrates.api.event.EnvoyOpenEvent
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrates.api.event.EnvoyOpenEvent
 import wiki.ecohub.rules.filter.Filter
 import wiki.ecohub.rules.trigger.TriggerData
 
-/** Libreforge filter `envoy_type`: [description]. */
+/** Filter `envoy_type`: [description]. */
 object FilterEnvoyType : Filter<NoCompileData, Collection<String>>("envoy_type") {
     override val description =
         "Matches when the envoy rarity involved in the triggering event is one of the given rarity IDs."

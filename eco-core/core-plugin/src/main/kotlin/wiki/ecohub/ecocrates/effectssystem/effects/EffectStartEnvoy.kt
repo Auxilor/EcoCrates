@@ -1,16 +1,16 @@
-package wiki.ecohub.ecocrates.libreforge.effects
+package wiki.ecohub.ecocrates.effectssystem.effects
 
-import wiki.ecohub.ecocrates.envoys.service.EnvoyCategory
-import wiki.ecohub.ecocrates.envoys.service.session.EnvoySessions
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.config.section.getFormattedString
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecocrates.envoys.service.EnvoyCategory
+import wiki.ecohub.ecocrates.envoys.service.session.EnvoySessions
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.trigger.TriggerData
 
-/** Libreforge effect `start_envoy`: [description]. */
+/** Effect `start_envoy`: [description]. */
 class EffectStartEnvoy(
     private val sessions: EnvoySessions,
     private val findCategory: (String) -> EnvoyCategory?

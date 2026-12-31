@@ -28,7 +28,7 @@ item:
 
 preview-on-shift: true # Shift + right click opens the preview instead of the pouch
 
-# Libreforge conditions that must all be met to open this pouch.
+# Conditions that must all be met to open this pouch.
 # Checked before the price is taken or the item consumed.
 open-conditions: [ ]
 

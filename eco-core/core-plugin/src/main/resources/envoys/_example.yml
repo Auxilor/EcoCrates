@@ -185,7 +185,7 @@ rarities: # Add as many as you want.
       sound: entity_experience_orb_pickup
       pitch: 1.0 # Can also be a range, e.g. "0.8..1.2"
       volume: 1.0
-    open-effects: # libreforge effects run when a player collects this crate.
+    open-effects: # Effects run when a player collects this crate.
                   # Placeholders: %envoy_category%, %envoy_rarity%,
                   # %reward%, %reward_id%
       - id: send_message

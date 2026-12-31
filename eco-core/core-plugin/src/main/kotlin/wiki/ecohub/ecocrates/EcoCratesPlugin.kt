@@ -1,5 +1,11 @@
 package wiki.ecohub.ecocrates
 
+import org.bukkit.event.Listener
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.category.NativeConfigCategory
+import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.platform.PermissionMultipliers
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecocrates.api.EcoCratesApi
 import wiki.ecohub.ecocrates.commands.CommandCatalogue
 import wiki.ecohub.ecocrates.commands.CommandServices
@@ -37,10 +43,10 @@ import wiki.ecohub.ecocrates.crates.ui.PayToOpenConfirmMenu
 import wiki.ecohub.ecocrates.crates.ui.placed.CrateDisplay
 import wiki.ecohub.ecocrates.crates.ui.placed.crateParticleAnimations
 import wiki.ecohub.ecocrates.crates.ui.roll.builtInRolls
+import wiki.ecohub.ecocrates.effectssystem.EffectsSystemRegistrations
 import wiki.ecohub.ecocrates.envoys.integration.EnvoyComponents
 import wiki.ecohub.ecocrates.keys.integration.KeyComponents
 import wiki.ecohub.ecocrates.keys.integration.PendingItemsListener
-import wiki.ecohub.ecocrates.libreforge.LibreforgeRegistrations
 import wiki.ecohub.ecocrates.pouches.integration.PouchComponents
 import wiki.ecohub.ecocrates.pouches.integration.PouchReferences
 import wiki.ecohub.ecocrates.pouches.service.Pouch
@@ -58,12 +64,6 @@ import wiki.ecohub.ecocrates.rewards.service.RewardServices
 import wiki.ecohub.ecocrates.rewards.service.RewardSources
 import wiki.ecohub.ecocrates.rewards.ui.ChanceFormat
 import wiki.ecohub.ecocrates.rewards.ui.PreviewMenus
-import org.bukkit.event.Listener
-import org.bukkit.plugin.ServicePriority
-import wiki.ecohub.config.category.NativeConfigCategory
-import wiki.ecohub.core.command.EcoCommand
-import wiki.ecohub.core.platform.PermissionMultipliers
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.block.guard.guardBlocks
 import wiki.ecohub.game.block.guard.preventPlacing
 import wiki.ecohub.provider.ExternalProviderLoader
@@ -182,7 +182,7 @@ class EcoCratesPlugin : EcoPlugin() {
         guardBlocks(stopsPistons = true, stopsFire = true) { placedCrates.getCrateAt(it.location) != null }
         preventPlacing { keys.isKey(it) || pouches.isPouch(it) }
 
-        LibreforgeRegistrations(
+        EffectsSystemRegistrations(
             crates = crateRegistry,
             rewards = rewardRegistry,
             pouches = pouches.registry,
