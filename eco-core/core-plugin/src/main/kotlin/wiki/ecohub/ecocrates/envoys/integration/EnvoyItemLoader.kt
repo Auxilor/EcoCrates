@@ -9,6 +9,7 @@ import wiki.ecohub.data.PersistentDataKey
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.crafting.CraftingRecipe
 
@@ -21,7 +22,7 @@ class EnvoyItemLoader(
     private val tags: EnvoyItemTags
 ) {
     fun flare(categoryId: String, config: Config, toGetKey: PersistentDataKey<Int>): EnvoyItem {
-        val item = CustomItem(
+        val item = @LookupKey("ecocrates:<envoy>_flare") CustomItem(
             plugin.namespacedKeyFactory.create("${categoryId}_flare"),
             { tags.isFlareFor(it, categoryId) },
             baseItem(config).apply { tags.setFlareCategoryId(this, categoryId) }
@@ -31,7 +32,7 @@ class EnvoyItemLoader(
     }
 
     fun compass(categoryId: String, config: Config, toGetKey: PersistentDataKey<Int>): EnvoyItem {
-        val item = CustomItem(
+        val item = @LookupKey("ecocrates:<envoy>_compass") CustomItem(
             plugin.namespacedKeyFactory.create("${categoryId}_compass"),
             { tags.isCompassFor(it, categoryId) },
             baseItem(config).apply { tags.setCompassCategoryId(this, categoryId) }

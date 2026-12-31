@@ -26,6 +26,7 @@ import wiki.ecohub.core.price.ConfiguredPrice
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.crafting.CraftingRecipe
 import wiki.ecohub.rules.chain.NormalExecutorFactory
@@ -81,7 +82,7 @@ class PouchLoader(
     }
 
     private fun item(id: String, config: Config): PouchItem {
-        val testableItem = CustomItem(
+        val testableItem = @LookupKey("ecocrates:pouch_<pouch>") CustomItem(
             plugin.namespacedKeyFactory.create("pouch_$id"),
             { itemTag.read(it) == id },
             ItemStackBuilder(Items.lookup(config.getString("item")))

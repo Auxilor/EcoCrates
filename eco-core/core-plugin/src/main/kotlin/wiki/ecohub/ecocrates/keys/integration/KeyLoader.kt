@@ -17,6 +17,7 @@ import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.game.item.lookup.TestableItem
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.modules.recipe.crafting.Recipes
 import wiki.ecohub.modules.recipe.crafting.CraftingRecipe
 
@@ -50,6 +51,7 @@ class KeyLoader(
         if (isCustomItem) {
             Items.lookup(config.getString("item"))
         } else {
+            @LookupKey("ecocrates:<key>_key")
             CustomItem(
                 plugin.namespacedKeyFactory.create("${id}_key"),
                 { itemTag.readId(it) == id && itemTag.read(it) != null },
