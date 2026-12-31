@@ -144,7 +144,7 @@ pay-to-open-confirm:
     item: red_stained_glass_pane
     name: "&cCancel"
     lore: [ ]
-  custom-slots: [ ] # Custom GUI slots. See https://hub.auxilor.io/wiki/eco/pages
+  custom-slots: [ ] # Custom GUI slots. See https://ecohub.wiki/wiki/eco/pages
 
 keygui:
   mask: # Decorative filler items.
@@ -184,7 +184,7 @@ keygui:
     column: 1
     locations: [ ] # Optional list of row/column slots. If set, the button shows in each of them instead of row/column.
 
-  custom-slots: [ ] # Custom GUI slots. See https://hub.auxilor.io/wiki/eco/pages
+  custom-slots: [ ] # Custom GUI slots. See https://ecohub.wiki/wiki/eco/pages
 
 # Particle animations used by placed crates. Referenced by name in a crate's placed.particles.
 animations:
