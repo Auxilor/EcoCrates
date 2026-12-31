@@ -55,6 +55,7 @@ class RollStrike(
         plugin.configYml.getString("rolls.strike.flash-color")
     ) ?: Color.WHITE
 
+    private val flashTakesColor = Particle.FLASH.dataType == Color::class.java
     private val strikeTick = riseTime + hangTime
 
     private val strikeItems = CopyOnWriteArrayList<StrikeItem>()
@@ -109,8 +110,7 @@ class RollStrike(
             val impact = item.location
 
             world.strikeLightningEffect(start)
-            // Older versions have no colour for this particle, and refuse one.
-            if (Particle.FLASH.dataType == Color::class.java) {
+            if (flashTakesColor) {
                 world.spawnParticle(Particle.FLASH, impact, FLASH_COUNT, flashColor)
             } else {
                 world.spawnParticle(Particle.FLASH, impact, FLASH_COUNT)
